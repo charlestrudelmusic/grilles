@@ -80,7 +80,7 @@ body.pres .mini{display:none}
 .h+.h .ch,.m.two .ch{font-size:22px}
 .ch .ac{font-size:.72em;margin-left:1px}
 .ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
-.sim{font-size:26px;color:#aab1bd}
+.sim{width:34px;height:26px;fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
 /* ---------- présentation ---------- */
 body.pres .pan{display:none}
@@ -89,7 +89,7 @@ body.pres .bar .opt{display:none}
 body.pres .m{height:15vh}
 body.pres .ch{font-size:4.2vw}
 body.pres .h+.h .ch,body.pres .m.two .ch{font-size:3.2vw}
-body.pres .sim{font-size:3.5vw}
+body.pres .sim{width:4.2vw;height:3.2vw}
 body.pres .sl{font-size:2.4vw}
 body.pres .sec{grid-template-columns:3.5vw 1fr}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none}
@@ -427,8 +427,8 @@ function render() {
       const s0 = (n - 1 - barBase) * 2, H = (x, i, inn) => `<div class="h"${x ? ' draggable="true"' : ''} data-p="${pi}" data-s="${s0 + i}">${inn}</div>`;
       if (a && b) inner = H(1, 0, chordHTML(a.c)) + H(1, 1, chordHTML(b.c));
       else if (a) inner = H(1, 0, chordHTML(a.c));
-      else if (b) inner = H(0, 0, '<span class="sim">%</span>') + H(1, 1, chordHTML(b.c));
-      else inner = H(0, 0, h.empty ? '' : '<span class="sim">%</span>');
+      else if (b) inner = H(0, 0, '<svg class="sim" viewBox="0 0 40 30" aria-label="répéter la mesure"><path d="M5 30 L28 0 L35 0 L12 30 Z"/><circle cx="9" cy="8" r="3.4"/><circle cx="31" cy="22" r="3.4"/></svg>') + H(1, 1, chordHTML(b.c));
+      else inner = H(0, 0, h.empty ? '' : '<svg class="sim" viewBox="0 0 40 30" aria-label="répéter la mesure"><path d="M5 30 L28 0 L35 0 L12 30 Z"/><circle cx="9" cy="8" r="3.4"/><circle cx="31" cy="22" r="3.4"/></svg>');
       html += `<div class="m${a && b ? ' two' : ''}${h.empty ? ' vide' : ''}" data-i="${n - 1}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
