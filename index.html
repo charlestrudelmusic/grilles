@@ -90,7 +90,16 @@ body.look-m .bars{background:transparent;border:0;border-radius:0;overflow:visib
 body.look-m .m{border:0;border-right:2px solid var(--ink);background:transparent}
 body.look-m .m:nth-child(4n+1){border-left:2px solid var(--ink)}
 body.look-m .h+.h{border-left:0}
-body.look-m .m.vide{background:transparent}
+body.look-m .vtools{position:fixed;top:12px;right:12px;display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5}
+body.vmove .vtools{opacity:1}
+body.viewer{background:#fff}
+body.viewer .bar,body.viewer .pan{display:none}
+body.viewer .sheet{padding:3vh 3vw}
+body.viewer .sl .mini{display:none}
+body.viewer .m{cursor:default}
+body.viewer .h[draggable]{cursor:default}
+body.viewer .h[draggable]:hover{background:transparent}
+.m.vide{background:transparent}
 body.look-m .h.hl{background:#fff6dc;box-shadow:none}
 body.look-m .rp{top:0;bottom:0}
 body.look-m .rp.l{left:-2px}
@@ -239,6 +248,7 @@ body.pres .sec{grid-template-columns:3.5vw 1fr}
       <span class="opt" style="width:8px"></span>
       <span class="zm"><button class="ib" data-a="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-a="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
       <button class="ib opt" data-a="copy" title="Copier la grille en texte"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+      <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg>Écran élève</button>
       <button class="ib" data-a="pres" id="presB" title="Présentation (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     </div>
     <div class="sheet" id="sheet"></div>
@@ -283,7 +293,10 @@ const QUALS = QFAM.flatMap(f => f[1]);
 const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
-const save = () => localStorage.setItem('ctm-grilles', JSON.stringify(S));
+const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
+const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringify(S)); };
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
+const send = m => { if (bc && !VUE) bc.postMessage(m); };
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -541,6 +554,7 @@ const IC = {
   ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function render() {
+  send({ t: 'state', cur, look: S.look });
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
@@ -635,6 +649,7 @@ function stop() {
   document.getElementById('playI').innerHTML = '<path d="M7 4v16l13-8z"/>';
   document.querySelectorAll('.m.cur').forEach(m => m.classList.remove('cur'));
   document.querySelectorAll('#dots i').forEach(i => i.classList.remove('on'));
+  send({ t: 'bar', bar: -1 });
 }
 function playSeq() {
   if (!cur) return [0];
@@ -658,6 +673,7 @@ function tick() {
   const m = document.querySelector(`.m[data-i="${bar}"]`);
   if (m) { m.classList.add('cur'); if (b === 0) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === b));
+  send({ t: 'bar', bar });
   beat++;
 }
 function play() {
@@ -688,12 +704,14 @@ const act = {
     const clr = hlMode === 'hl' ? { hl: [] } : hlMode === 'rep' ? { reps: [] } : { hl: [], reps: [] };
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
+  vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
-function setZoom(z) { S.zoom = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; save(); document.documentElement.style.setProperty('--z', S.zoom); }
+function setZoom(z) { S.zoom = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; if (VUE) localStorage.setItem('ctm-grilles-vue-zoom', S.zoom); else save(); document.documentElement.style.setProperty('--z', S.zoom); }
+if (VUE) S.zoom = +localStorage.getItem('ctm-grilles-vue-zoom') || 1.2;
 setZoom(S.zoom);
 let drag = null, hlMode = null, hlDrag = null;
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('pres'); });
+document.addEventListener('fullscreenchange', () => { if (!VUE && !document.fullscreenElement) document.body.classList.remove('pres'); });
 const slotsOfH = h => h.dataset.w === '2' ? [+h.dataset.s, +h.dataset.s + 1] : [+h.dataset.s];
 function hlPaint(to) {
   if (hlDrag.rep) {   // reprises : seulement dans la même ligne/section que le départ
@@ -740,12 +758,18 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
+  if (VUE) return;
   const b = e.target.closest('.mini');
   if (!b) { if (hlMode) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
+  if (VUE) {
+    if (e.key === '+' || e.key === '=') act.zin(); else if (e.key === '-' || e.key === '_') act.zout();
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'p' || e.key === 'P') vueFull();
+    return;
+  }
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
   else if (e.key === 'ArrowLeft') act.back();
   else if (e.key === 'p' || e.key === 'P') act.pres();
@@ -757,7 +781,28 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') play();
 });
 
-paint(); generate();
+function vueFull() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
+if (VUE) {
+  document.body.classList.add('viewer', 'pres');
+  document.title = 'Grilles — écran élève';
+  document.getElementById('sheet').innerHTML = '<div class="empty">En attente de la fenêtre principale…</div>';
+  document.body.insertAdjacentHTML('beforeend', `<div class="vtools"><button class="ib" data-v="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-v="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button><button class="ib" data-v="fs" title="Plein écran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>`);
+  document.querySelector('.vtools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; b.dataset.v === 'fs' ? vueFull() : act[b.dataset.v](); });
+  let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
+  if (bc) {
+    bc.onmessage = ({ data: m }) => {
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; render(); }
+      else if (m.t === 'bar') {
+        document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
+        const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      }
+    };
+    bc.postMessage({ t: 'hello' });
+  }
+} else {
+  if (bc) bc.onmessage = ({ data: m }) => { if (m.t === 'hello') send({ t: 'state', cur, look: S.look }); };
+  paint(); generate();
+}
 </script>
 </body>
 </html>
