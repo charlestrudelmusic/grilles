@@ -98,6 +98,9 @@ body.viewer{background:#fff}
 body.viewer .bar,body.viewer .pan{display:none}
 body.viewer .sheet{padding:3vh 3vw}
 body.viewer .sl .mini{display:none}
+.gearW{position:relative}
+.pop{position:absolute;top:42px;right:0;width:290px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 10px 30px #0002;z-index:20}
+.m.sel{box-shadow:inset 0 0 0 3px var(--ac)}
 .m.vide{background:transparent}
 body.look-m .h.hl{background:#fff6dc;box-shadow:none}
 body.look-m .rp{top:0;bottom:0}
@@ -218,11 +221,6 @@ body.dark.viewer .bars{background:#16191e}
         <button data-v="12">12</button>
         <button data-v="16">16</button>
       </div>
-      <div class="gt" style="margin-top:12px">Affichage</div>
-      <div class="seg" id="look">
-        <button data-v="cases">Cases</button>
-        <button data-v="mesures">Mesures</button>
-      </div>
       <div id="linesG">
         <div class="gt" style="margin-top:12px">Lignes</div>
         <div class="seg" id="lines">
@@ -241,10 +239,8 @@ body.dark.viewer .bars{background:#16191e}
     </div>
 
     <div class="card">
-      <div class="ct"><b>6</b>Options</div>
+      <div class="ct"><b>6</b>Règles</div>
       <div class="row"><span>Cohérence</span><button class="sw" id="coh"></button></div>
-      <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
-      <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
       <div class="gt" style="margin-top:8px">Un accord peut revenir</div>
       <div class="seg" id="rep">
         <button data-v="oui">Oui</button>
@@ -270,9 +266,20 @@ body.dark.viewer .bars{background:#16191e}
       <span class="bpm"><input id="bpm" type="number" min="30" max="320"> bpm</span>
       <span class="dots" id="dots"><i></i><i></i><i></i><i></i></span>
       <span class="opt" style="width:8px"></span>
-      <span class="zm"><button class="ib" data-a="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-a="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
       <button class="ib opt" data-a="copy" title="Copier la grille en texte"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
       <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg>Écran élève</button>
+      <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <div class="pop hid" id="pop">
+          <div class="gt">Affichage</div>
+          <div class="seg" id="look">
+            <button data-v="cases">Cases</button>
+            <button data-v="mesures">Mesures</button>
+          </div>
+          <div class="row" style="margin-top:8px"><span>Taille des accords</span><span class="zm"><button class="ib" data-a="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-a="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span></div>
+          <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
+          <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
+        </div>
+      </span>
       <button class="ib" data-a="pres" id="presB" title="Présentation (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     </div>
     <div class="sheet" id="sheet"></div>
@@ -422,6 +429,7 @@ function barsCount(items) {
 }
 /* only = index d'une seule ligne à refaire ; sinon toutes sauf les verrouillées */
 function generate(only) {
+  sel = []; selLast = null;
   const items = buildItems();
   if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
   const L = layout(), bars = barsCount(items);
@@ -523,6 +531,37 @@ function fillEmpty() {
   if (cur !== before) { hist.push(before); render(); }
 }
 /* éditeur d'une mesure */
+/* ---- sélection de mesures (⌘-clic, ⇧-clic), puis Surligner ou Reprise ---- */
+let sel = [], selLast = null;          // sel = indices globaux des mesures (data-i)
+function paintSel() { document.querySelectorAll('#sheet .m').forEach(m => m.classList.toggle('sel', sel.includes(+m.dataset.i))); }
+function selClick(m, range) {
+  const i = +m.dataset.i;
+  if (range && selLast !== null) { const a = Math.min(selLast, i), b = Math.max(selLast, i); for (let k = a; k <= b; k++) if (!sel.includes(k)) sel.push(k); }
+  else { sel = sel.includes(i) ? sel.filter(x => x !== i) : sel.concat(i); selLast = i; }
+  paintSel();
+}
+function applySel(kind) {
+  if (!sel.length || !cur) return false;
+  const ms = [...document.querySelectorAll('#sheet .m')].filter(m => sel.includes(+m.dataset.i));
+  const parts = cur.parts.map(p => Object.assign({}, p, { hl: (p.hl || []).slice(), reps: (p.reps || []).map(r => Object.assign({}, r)) }));
+  if (kind === 'hl') {
+    const allOn = ms.every(m => [...m.querySelectorAll('.h')].every(h => h.classList.contains('hl')));
+    ms.forEach(m => { const p = parts[+m.dataset.p], s0 = +m.dataset.b * 2;
+      [s0, s0 + 1].forEach(v => { const k = p.hl.indexOf(v); if (allOn) { if (k >= 0) p.hl.splice(k, 1); } else if (k < 0) p.hl.push(v); }); });
+  } else {
+    const bySec = new Map();
+    ms.forEach(m => { const sec = m.closest('.sec'); (bySec.get(sec) || bySec.set(sec, []).get(sec)).push(m); });
+    bySec.forEach(list => {
+      const p = parts[+list[0].dataset.p], bs = list.map(m => +m.dataset.b), a = Math.min(...bs), b = Math.max(...bs);
+      const same = p.reps.find(r => r.a === a && r.b === b);
+      p.reps = p.reps.filter(r => r.b < a || r.a > b);
+      if (!same) p.reps.push({ a, b, n: 2 });            // même sélection une 2e fois = retirer la reprise
+    });
+  }
+  sel = []; selLast = null;
+  hist.push(cur); cur = Object.assign({}, cur, { parts }); render();
+  return true;
+}
 function editBar(pi, b) {
   const m = document.querySelector(`.m[data-p="${pi}"][data-b="${b}"]`); if (!m) return;
   m.classList.add('edit');
@@ -604,6 +643,7 @@ function render() {
     html += '</div></div>';
   });
   sh.innerHTML = html;
+  if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
   hs.forEach((h, i) => { if (!h.classList.contains('hl')) return;
     if (!hs[i - 1] || !hs[i - 1].classList.contains('hl')) h.classList.add('hls');
@@ -665,11 +705,15 @@ document.getElementById('pan').addEventListener('click', e => {
   else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
   else if (t.dataset.a === 'knone') S.keys = [];
   else if (t.id === 'coh') S.coh = !S.coh;
-  else if (t.id === 'dark' || t.id === 'vdark') { S[t.id] = !S[t.id]; save(); paint(); if (cur) render(); return; }
   else return;
   save(); paint(); generate();
 });
 
+document.getElementById('pop').addEventListener('click', e => {
+  const t = e.target.closest('.sw'); if (!t) return;
+  S[t.id] = !S[t.id]; save(); paint(); if (cur) render();
+});
+document.addEventListener('mousedown', e => { if (!e.target.closest('.gearW')) document.getElementById('pop').classList.add('hid'); });
 /* ======================= barre du haut ======================= */
 let timer = null, beat = 0, totalBars = 0;
 function stop() {
@@ -726,8 +770,9 @@ const act = {
     if (on && document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   },
-  hl: () => { hlMode = hlMode === 'hl' ? null : 'hl'; if (cur) render(); },
-  rep: () => { hlMode = hlMode === 'rep' ? null : 'rep'; if (cur) render(); },
+  hl: () => { if (applySel('hl')) return; hlMode = hlMode === 'hl' ? null : 'hl'; if (cur) render(); },
+  rep: () => { if (applySel('rep')) return; hlMode = hlMode === 'rep' ? null : 'rep'; if (cur) render(); },
+  gear: () => document.getElementById('pop').classList.toggle('hid'),
   zin: () => setZoom(S.zoom + 0.15), zout: () => setZoom(S.zoom - 0.15),
   hlClear: () => { if (!cur) return; hist.push(cur);
     const clr = hlMode === 'hl' ? { hl: [] } : hlMode === 'rep' ? { reps: [] } : { hl: [], reps: [] };
@@ -788,10 +833,14 @@ sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
   const b = e.target.closest('.mini');
+  if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
+  if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
   if (!b) { if (hlMode) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); act.back(); return; }
+  if (e.key === 'Escape' && sel.length) { sel = []; selLast = null; paintSel(); return; }
   if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
   if (VUE) {
     if (e.key === '+' || e.key === '=') act.zin(); else if (e.key === '-' || e.key === '_') act.zout();
