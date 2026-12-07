@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- grille ---------- */
 .main{display:flex;flex-direction:column;min-width:0}
 .bar{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
-.ib{border:1px solid var(--line);background:#fff;border-radius:9px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:9px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .ib:hover{border-color:#c5cbd6}
 .ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib:disabled{opacity:.4;cursor:default}
@@ -66,6 +66,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mini.on{color:var(--ac);background:var(--acs);border-color:var(--ac)}
 .sec.lk .bars{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .h[draggable]{cursor:grab}.h[draggable]:hover{background:#f7f9fc}.h.drg{opacity:.35}.h.over{background:var(--acs);box-shadow:inset 0 0 0 2px var(--ac)}
+.m{cursor:text}
+.m.edit .h,.m.edit .n{visibility:hidden}
+.ed{position:absolute;inset:8px;display:flex;align-items:center;gap:6px}
+.ed input{flex:1;min-width:0;height:44px;border:2px solid var(--ac);border-radius:9px;font-size:17px;font-weight:600;padding:0 8px;outline:none;font-family:inherit;color:var(--ink)}
+.dice{width:36px;height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ac);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.dice svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .m.vide{background:#fafbfc}
 body.pres .mini{display:none}
 .bars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -187,6 +193,8 @@ body.pres .sec{grid-template-columns:3.5vw 1fr}
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
       </button>
       <button class="ib" data-a="back" id="back" title="Grille précédente (←)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="ib" data-a="blank" title="Grille vide"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg>Grille vide</button>
+      <button class="ib" data-a="fillE" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Remplir les vides</button>
       <span class="sp"></span>
       <button class="ib" data-a="play" id="play" title="Suivre la grille"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button>
       <span class="bpm"><input id="bpm" type="number" min="30" max="320"> bpm</span>
@@ -280,7 +288,7 @@ const rootFor = (k, q) => /^(mi|°)/.test(q) ? (MINOR_NAME[k] || k) : k;
 /* ======================= cohérence ======================= */
 const IV = { 5:10, 11:8, 10:6, 1:5, 2:5, 7:4, 3:3, 9:3, 4:2, 8:2, 6:1 };
 function score(a, b) {
-  if (!a) return 5;
+  if (!a || !a.n || !b.n) return 5;
   const iv = (pc(b.n) - pc(a.n) + 12) % 12;
   if (iv === 0) return a.q === b.q ? 0 : 7;
   let s = IV[iv];
@@ -385,6 +393,88 @@ function swapSlots(p1, s1, p2, s2) {
   cur = Object.assign({}, cur, { parts });
   render();
 }
+/* ---- écrire dans la grille ---- */
+function parseChord(t) {
+  t = t.trim(); if (!t) return null;
+  const m = /^([A-Ga-g])([b#♭♯]?)(.*)$/.exec(t);
+  if (!m) return { raw: t };
+  const a = /[b♭]/.test(m[2]) ? -1 : /[#♯]/.test(m[2]) ? 1 : 0;
+  let q = m[3]
+    .replace(/^(maj7|ma7|M7|Δ7?|△7?|\^7?)/, 'Maj7').replace(/^(maj9|ma9|M9)/, 'Maj9')
+    .replace(/^(ø7?|m7b5|mi7b5|-7b5)/, 'mi7(♭5)')
+    .replace(/^(min|m|-)(?![a-z])/, 'mi').replace(/^dim7/, '°7').replace(/^dim/, '°').replace(/^aug/, '+')
+    .replace(/\(b/g, '(♭').replace(/\(#/g, '(♯');
+  return { n: { l: LET.indexOf(m[1].toUpperCase()), a }, q, k: m[1].toUpperCase() + (a < 0 ? 'b' : a > 0 ? '#' : '') };
+}
+function barText(part, b) {
+  const [x, y] = barsOf(part, cur.bars)[b];
+  if (x && y) return chordTxt(x.c) + ' ' + chordTxt(y.c);
+  if (x) return chordTxt(x.c);
+  if (y) return '% ' + chordTxt(y.c);
+  return part.ev.some(e => e.start < b * 2 && e.start + e.dur > b * 2) ? '%' : '';
+}
+/* toks : [] = vide, ['%'] = répéter, [accord] ou [accord, accord] */
+function setBar(pi, b, chs, sim) {
+  const part = cur.parts[pi], s0 = b * 2, s1 = s0 + 2;
+  let ev = part.ev.filter(e => e.start < s0 || e.start >= s1).map(e => Object.assign({}, e));
+  ev.forEach(e => { if (e.start < s0 && e.start + e.dur > s0) e.dur = s0 - e.start; });
+  if (sim) { const prev = ev.filter(e => e.start < s0).pop(); if (prev) prev.dur = s1 - prev.start; }
+  else if (chs.length === 1) ev.push({ c: Object.assign({}, chs[0], { dur: 2 }), start: s0, dur: 2 });
+  else if (chs.length >= 2) { ev.push({ c: Object.assign({}, chs[0], { dur: 1 }), start: s0, dur: 1 }); ev.push({ c: Object.assign({}, chs[1], { dur: 1 }), start: s0 + 1, dur: 1 }); }
+  ev.sort((x, y) => x.start - y.start);
+  const end = Math.max(0, ...ev.map(e => e.start + e.dur));
+  hist.push(cur);
+  cur = Object.assign({}, cur, { parts: cur.parts.map((p, i) => i === pi ? Object.assign({}, p, { ev, end }) : p) });
+}
+function randomBar(pi, b) {
+  const pool = buildItems().flatMap(it => it.chs).map(c => ({ chs: [c] }));
+  if (!pool.length) { toast('Aucun accord choisi'); return null; }
+  let last = cur.parts[pi].ev.filter(e => e.start < b * 2).map(e => e.c).pop() || null;
+  const out = [];
+  for (let i = 0; i < +S.cpb; i++) { const c = pool[pick(pool, last)].chs[0]; out.push(c); last = c; }
+  return out;
+}
+function blank() {
+  const L = layout(), bars = S.bars === 'auto' ? (S.form === 'libre' && +S.lines === 1 ? 8 : S.form === 'libre' ? 4 : 8) : +S.bars;
+  if (cur) hist.push(cur);
+  cur = { parts: Array.from({ length: L.parts }, () => ({ ev: [], used: [], end: 0, lock: false })), pat: L.pat, labs: L.labs, bars, form: S.form };
+  render();
+}
+function fillEmpty() {
+  if (!cur) return;
+  const before = cur;
+  cur.parts.forEach((p, pi) => { for (let b = 0; b < cur.bars; b++) if (barsOf(cur.parts[pi], cur.bars)[b].empty) { const r = randomBar(pi, b); if (!r) return; setBar(pi, b, r, false); hist.pop(); } });
+  if (cur !== before) { hist.push(before); render(); }
+}
+/* éditeur d'une mesure */
+function editBar(pi, b) {
+  const m = document.querySelector(`.m[data-p="${pi}"][data-b="${b}"]`); if (!m) return;
+  m.classList.add('edit');
+  m.insertAdjacentHTML('beforeend', `<div class="ed"><input value="${barText(cur.parts[pi], b).replace(/"/g, '&quot;')}" spellcheck="false" autocomplete="off"><button class="dice" title="Au hasard (?)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></button></div>`);
+  const inp = m.querySelector('input'); inp.focus(); inp.select();
+  let done = false;
+  const commit = (move) => {
+    if (done) return; done = true;
+    const toks = inp.value.trim().split(/\s+/).filter(Boolean);
+    const sim = toks.length === 1 && toks[0] === '%';
+    const chs = sim ? [] : toks.filter(t => t !== '%').map(parseChord).filter(Boolean);
+    if (inp.value.trim() !== barText(cur.parts[pi], b)) setBar(pi, b, chs, sim);
+    render();
+    if (move) {
+      const all = [...document.querySelectorAll('.m')], i = all.findIndex(x => x.dataset.p == pi && x.dataset.b == b) + move;
+      if (all[i]) editBar(+all[i].dataset.p, +all[i].dataset.b);
+    }
+  };
+  const roll = () => { const r = randomBar(pi, b); if (r) inp.value = r.map(chordTxt).join(' '); inp.focus(); };
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(0); }
+    else if (e.key === 'Tab') { e.preventDefault(); commit(e.shiftKey ? -1 : 1); }
+    else if (e.key === 'Escape') { done = true; render(); }
+    else if (e.key === '?') { e.preventDefault(); roll(); }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { if (!m.contains(document.activeElement)) commit(0); }, 0));
+  m.querySelector('.dice').addEventListener('mousedown', e => { e.preventDefault(); roll(); });
+}
 function toggleLock(i) {
   if (!cur) return;
   cur = Object.assign({}, cur, { parts: cur.parts.map((p, j) => j === i ? Object.assign({}, p, { lock: !p.lock }) : p) });
@@ -393,10 +483,11 @@ function toggleLock(i) {
 
 /* ======================= affichage ======================= */
 function chordHTML(c) {
+  if (!c.n) return `<span class="ch">${c.raw}</span>`;
   const q = c.q.replace(/\(b(\d+)\)/g, '(♭$1)').replace(/\(#(\d+)\)/g, '(♯$1)');
   return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
 }
-const chordTxt = c => LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+const chordTxt = c => !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
 function barsOf(part, bars) {
   const out = [];
   for (let b = 0; b < bars; b++) {
@@ -429,7 +520,7 @@ function render() {
       else if (a) inner = H(1, 0, chordHTML(a.c));
       else if (b) inner = H(0, 0, '<svg class="sim" viewBox="0 0 40 30" aria-label="répéter la mesure"><path d="M5 30 L28 0 L35 0 L12 30 Z"/><circle cx="9" cy="8" r="3.4"/><circle cx="31" cy="22" r="3.4"/></svg>') + H(1, 1, chordHTML(b.c));
       else inner = H(0, 0, h.empty ? '' : '<svg class="sim" viewBox="0 0 40 30" aria-label="répéter la mesure"><path d="M5 30 L28 0 L35 0 L12 30 Z"/><circle cx="9" cy="8" r="3.4"/><circle cx="31" cy="22" r="3.4"/></svg>');
-      html += `<div class="m${a && b ? ' two' : ''}${h.empty ? ' vide' : ''}" data-i="${n - 1}"><span class="n">${n}</span>${inner}</div>`;
+      html += `<div class="m${a && b ? ' two' : ''}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
   });
@@ -509,6 +600,7 @@ const act = {
   back: () => { if (!hist.length) return; cur = hist.pop(); render(); },
   play, copy: () => { if (!cur) return; navigator.clipboard.writeText(textOf()).then(() => toast('Grille copiée')); },
   pres: () => document.body.classList.toggle('pres'),
+  blank, fillE: fillEmpty,
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
 let drag = null;
@@ -518,7 +610,8 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
-  const b = e.target.closest('.mini'); if (!b) return;
+  const b = e.target.closest('.mini');
+  if (!b) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
