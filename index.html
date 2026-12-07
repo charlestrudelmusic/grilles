@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grilles au hasard</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#7a8294;--line:#e2e5eb;--ac:#2f6fdc;--acs:#e8f0fd;--on:#2f6fdc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:310px 1fr;height:100%}
+/* ---------- panneau ---------- */
+.pan{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:16px 16px 30px}
+.pan h1{font-size:15px;margin:0 0 14px;font-weight:650}
+.grp{margin:0 0 16px}
+.gt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 7px;display:flex;justify-content:space-between;align-items:center}
+.gt a{text-transform:none;letter-spacing:0;color:var(--ac);cursor:pointer;font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;min-width:38px;text-align:center}
+.pill:hover{border-color:#c5cbd6}
+.pill.on{background:var(--acs);border-color:var(--ac);color:var(--ac);font-weight:600}
+.keys .pill{min-width:0;padding:7px 0;width:calc((100% - 25px)/6)}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:7px 4px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--acs);color:var(--ac);font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.sw{width:38px;height:22px;border-radius:11px;background:#cfd4dd;border:0;position:relative;flex:none;transition:.15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px #0003}
+.sw.on{background:var(--on)}
+.sw.on::after{left:18px}
+.fam{margin:0 0 10px}.fam .gt{margin-bottom:5px}
+.pan{background:#eef0f3}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.ct{display:flex;align-items:center;gap:8px;font-weight:650;margin:0 0 10px}
+.ct b{width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ct span{margin-left:auto;font-weight:400;font-size:12px}.ct a{color:var(--ac);cursor:pointer}
+.seg.big button{padding:10px 4px;font-size:15px}
+#qmode{margin-top:4px}
+.sep{height:1px;background:var(--line);margin:4px 0 14px}
+.hid{display:none!important}
+/* ---------- grille ---------- */
+.main{display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.ib{border:1px solid var(--line);background:#fff;border-radius:9px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib:hover{border-color:#c5cbd6}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib:disabled{opacity:.4;cursor:default}
+.go{white-space:nowrap}
+.go{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;padding:0 16px}
+.go:hover{border-color:var(--ac);filter:brightness(1.07)}
+.ib.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.sp{flex:1}
+.bpm{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
+.bpm input{width:52px;height:34px;border:1px solid var(--line);border-radius:9px;text-align:center;font:inherit;color:var(--ink)}
+.dots{display:inline-flex;gap:4px;margin-left:2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d3d8e0}
+.dots i.on{background:var(--ac)}
+.sheet{flex:1;overflow:auto;padding:22px 24px 40px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin:0 0 14px}
+.sl{font-weight:700;color:var(--ac);font-size:18px;padding-top:4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mini{width:28px;height:28px;border:1px solid transparent;background:transparent;border-radius:8px;color:#9aa1ad;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.mini svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mini:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.mini.on{color:var(--ac);background:var(--acs);border-color:var(--ac)}
+.sec.lk .bars{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.h[draggable]{cursor:grab}.h[draggable]:hover{background:#f7f9fc}.h.drg{opacity:.35}.h.over{background:var(--acs);box-shadow:inset 0 0 0 2px var(--ac)}
+.m.vide{background:#fafbfc}
+body.pres .mini{display:none}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.m{position:relative;height:92px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;transition:background .1s}
+.m:nth-child(4n){border-right:0}
+.bars .m:nth-last-child(-n+4){border-bottom:0}
+.m.cur{background:#fff6d6}
+.m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4}
+.h{flex:1;display:flex;align-items:center;justify-content:center;height:100%;min-width:0}
+.h+.h{border-left:1px dashed var(--line)}
+.ch{font-size:27px;font-weight:600;white-space:nowrap;letter-spacing:-.01em}
+.h+.h .ch,.m.two .ch{font-size:22px}
+.ch .ac{font-size:.72em;margin-left:1px}
+.ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
+.sim{font-size:26px;color:#aab1bd}
+.empty{color:var(--mut);text-align:center;margin-top:80px}
+/* ---------- présentation ---------- */
+body.pres .pan{display:none}
+body.pres .app{grid-template-columns:1fr}
+body.pres .bar .opt{display:none}
+body.pres .m{height:15vh}
+body.pres .ch{font-size:4.2vw}
+body.pres .h+.h .ch,body.pres .m.two .ch{font-size:3.2vw}
+body.pres .sim{font-size:3.5vw}
+body.pres .sl{font-size:2.4vw}
+body.pres .sec{grid-template-columns:3.5vw 1fr}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="pan" id="pan">
+    <h1>Grilles au hasard</h1>
+
+    <div class="card">
+      <div class="ct"><b>1</b>Quoi jouer</div>
+      <div class="seg big" id="src">
+        <button data-v="ench">Enchaînements</button>
+        <button data-v="qual">Accords seuls</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><b>2</b>Tonalités <span><a data-a="kall">Toutes</a> · <a data-a="knone">Aucune</a></span></div>
+      <div class="pills keys" id="keys"></div>
+    </div>
+
+    <div class="card" id="ench">
+      <div class="ct"><b>3</b>Enchaînement</div>
+      <div class="pills" id="type"></div>
+      <div class="gt" style="margin-top:12px">Accords à jouer</div>
+      <div class="pills" id="deg"></div>
+      <div id="togG" style="margin-top:10px">
+        <div class="seg" id="tog">
+          <button data-v="1">Enchaînés</button>
+          <button data-v="0">Mélangés</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hid" id="qual">
+      <div class="ct"><b>3</b>Accords</div>
+      <div id="quals"></div>
+      <div class="seg" id="qmode">
+        <button data-v="mix">Une par tonalité</button>
+        <button data-v="all">Toutes les combinaisons</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><b>4</b>Forme</div>
+      <div class="seg" id="form">
+        <button data-v="libre">Libre</button>
+        <button data-v="ab">AB</button>
+        <button data-v="aba">ABA</button>
+        <button data-v="aaba">AABA</button>
+      </div>
+      <div class="gt" id="barsT" style="margin-top:12px">Mesures</div>
+      <div class="seg" id="bars">
+        <button data-v="auto">Auto</button>
+        <button data-v="4">4</button>
+        <button data-v="8">8</button>
+        <button data-v="12">12</button>
+        <button data-v="16">16</button>
+      </div>
+      <div id="linesG">
+        <div class="gt" style="margin-top:12px">Lignes</div>
+        <div class="seg" id="lines">
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
+          <button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><b>5</b>Accords par mesure</div>
+      <div class="seg big" id="cpb">
+        <button data-v="1">1</button>
+        <button data-v="2">2</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><b>6</b>Options</div>
+      <div class="row"><span>Cohérence</span><button class="sw" id="coh"></button></div>
+      <div class="gt" style="margin-top:8px">Un accord peut revenir</div>
+      <div class="seg" id="rep">
+        <button data-v="oui">Oui</button>
+        <button data-v="ligne">Pas dans la ligne</button>
+        <button data-v="non">Jamais</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="bar">
+      <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
+      </button>
+      <button class="ib" data-a="back" id="back" title="Grille précédente (←)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <span class="sp"></span>
+      <button class="ib" data-a="play" id="play" title="Suivre la grille"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button>
+      <span class="bpm"><input id="bpm" type="number" min="30" max="320"> bpm</span>
+      <span class="dots" id="dots"><i></i><i></i><i></i><i></i></span>
+      <span class="opt" style="width:8px"></span>
+      <button class="ib opt" data-a="copy" title="Copier la grille en texte"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+      <button class="ib" data-a="pres" id="presB" title="Présentation (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= théorie ======================= */
+const LET = ['C','D','E','F','G','A','B'], NAT = [0,2,4,5,7,9,11];
+const KEYS = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const MINOR_NAME = { Db:'C#', Gb:'F#', Ab:'G#' };
+const parse = s => ({ l: LET.indexOf(s[0]), a: s.slice(1) === 'b' ? -1 : s.slice(1) === '#' ? 1 : 0 });
+const pc = n => (NAT[n.l] + n.a + 12) % 12;
+function tr(n, steps, semis) {
+  const l = (n.l + steps) % 7, t = (pc(n) + semis) % 12;
+  let a = t - NAT[l]; if (a > 6) a -= 12; if (a < -6) a += 12;
+  return { l, a };
+}
+const acc = a => a < 0 ? '♭'.repeat(-a) : '♯'.repeat(a);
+const keyLabel = k => k[0] + acc(parse(k).a);
+
+/* Types d'enchaînements : degré = [libellé, pas de lettre, demi-tons, qualité] */
+const TYPES = {
+  iivi:   { lab: 'II–V–I',  min: false, d: [['II',1,2,'mi7'],['V',4,7,'13'],['I',0,0,'Maj7']] },
+  iivim:  { lab: 'II–V–I mineur', min: true, d: [['II',1,2,'mi7(♭5)'],['V',4,7,'7(♭9)'],['I',0,0,'mi6']] },
+  vi:     { lab: 'V–I',     min: false, d: [['V',4,7,'13'],['I',0,0,'Maj7']] },
+  ivi:    { lab: 'I–VI–II–V', min: false, d: [['I',0,0,'Maj7'],['VI',5,9,'7(♭9)'],['II',1,2,'mi7'],['V',4,7,'13']] },
+  iiivi:  { lab: 'III–VI–II–V', min: false, d: [['III',2,4,'mi7'],['VI',5,9,'7(♭9)'],['II',1,2,'mi7'],['V',4,7,'13']] },
+};
+/* Banque d'accords = celle de ctmEAR (familles, notation de Charles) : [symbole affiché, libellé du bouton] */
+const QFAM = [
+  ['Majeur',    [['','Maj'],['Maj7','Maj7'],['6','6'],['6/9','6/9'],['Maj9','Maj9'],['Maj7(♯11)','Maj7(♯11)']]],
+  ['Mineur',    [['mi','mi'],['mi7','mi7'],['mi6','mi6'],['mi9','mi9'],['mi11','mi11'],['mi(Maj7)','mi(Maj7)']]],
+  ['Dominante', [['7','7'],['9','9'],['13','13'],['7sus4','7sus4'],['9sus4','9sus4'],['sus4','sus4']]],
+  ['Altérés',   [['7(♭9)','7(♭9)'],['7(♯9)','7(♯9)'],['7alt','7alt'],['13(♭9)','13(♭9)'],['7(♯11)','7(♯11)'],['7(♯5)','7(♯5)']]],
+  ['Dim. / aug.',[['mi7(♭5)','mi7(♭5)'],['°7','°7'],['°','°'],['+','+']]],
+];
+const QUALS = QFAM.flatMap(f => f[1]);
+
+/* ======================= réglages ======================= */
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix',
+  cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', coh:true, bpm:100 };
+let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
+const save = () => localStorage.setItem('ctm-grilles', JSON.stringify(S));
+const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d ? !!d[i] : true); };
+
+/* ======================= matériau ======================= */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildItems() {
+  const keys = KEYS.filter(k => S.keys.includes(k)), items = [];
+  if (S.src === 'ench') {
+    const T = TYPES[S.type], on = degOn(), sel = T.d.filter((_, i) => on[i]);
+    if (!sel.length) return [];
+    for (const k of keys) {
+      const root = parse(T.min ? (MINOR_NAME[k] || k) : k);
+      const chs = sel.map(d => ({ n: tr(root, d[1], d[2]), q: d[3], k, deg: d[0], tonic: d[1] === 0 }));
+      if (S.tog === '1' && chs.length > 1) items.push({ chs, unit: true });
+      else chs.forEach(c => items.push({ chs: [c] }));
+    }
+  } else {
+    const qs = QUALS.filter(q => S.quals.includes(q[0]));
+    if (!qs.length) return [];
+    if (S.qmode === 'all') { for (const k of keys) for (const q of qs) items.push({ chs: [{ n: parse(rootFor(k, q[0])), q: q[0], k: rootFor(k, q[0]) }] }); }
+    else {
+      let pool = [];
+      shuffle(keys).forEach(k => { if (!pool.length) pool = shuffle(qs); const q = pool.pop(); items.push({ chs: [{ n: parse(rootFor(k, q[0])), q: q[0], k: rootFor(k, q[0]) }] }); });
+    }
+  }
+  // durées en demi-mesures
+  const base = S.cpb === '1' ? 2 : 1;
+  for (const it of items) {
+    it.chs = it.chs.map(c => Object.assign({}, c, { dur: base }));
+    if (it.unit) {
+      const tot = it.chs.length * base, bars = Math.ceil(tot / 2);
+      let tgt = 1; while (tgt < bars) tgt *= 2;
+      it.chs[it.chs.length - 1].dur += tgt * 2 - tot;
+    } else if (base === 1) { /* une demi-mesure */ }
+    it.len = it.chs.reduce((s, c) => s + c.dur, 0);
+  }
+  return items;
+}
+
+const rootFor = (k, q) => /^(mi|°)/.test(q) ? (MINOR_NAME[k] || k) : k;
+/* ======================= cohérence ======================= */
+const IV = { 5:10, 11:8, 10:6, 1:5, 2:5, 7:4, 3:3, 9:3, 4:2, 8:2, 6:1 };
+function score(a, b) {
+  if (!a) return 5;
+  const iv = (pc(b.n) - pc(a.n) + 12) % 12;
+  if (iv === 0) return a.q === b.q ? 0 : 7;
+  let s = IV[iv];
+  if (a.k === b.k && a.deg && b.deg && a.deg !== b.deg) s += 6;
+  return s;
+}
+function pick(cands, last) {
+  const w = cands.map(it => { const s = score(last, it.chs[0]); return s === 0 ? 0.0005 : S.coh ? s ** 3 : 1; });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < cands.length; i++) { r -= w[i]; if (r <= 0) return i; }
+  return cands.length - 1;
+}
+function order(items, last) {
+  const rem = items.slice(), out = [];
+  while (rem.length) { const i = pick(rem, last); const it = rem.splice(i, 1)[0]; out.push(it); last = it.chs[it.chs.length - 1]; }
+  return out;
+}
+const lastCh = ev => ev.length ? ev[ev.length - 1].c : null;
+
+/* ======================= remplir une section ======================= */
+const keyOf = it => it.chs.map(c => c.k + ':' + c.deg + ':' + pc(c.n) + c.q).join('|');
+/* ban = accords interdits (déjà dans une autre ligne), norep = pas deux fois dans cette ligne */
+function fill(items, bars, ban, norep) {
+  const halves = bars * 2, ev = [], used = new Set();
+  const pool = items.filter(i => !ban.has(keyOf(i)));
+  let pos = 0, queue = [], guard = 0;
+  while (pos < halves && guard++ < 500) {
+    if (!queue.length) {
+      if (norep && guard > 1) break;
+      queue = order(pool, lastCh(ev));
+      if (!queue.length) break;
+      if (queue.length > 1 && ev.length && keyOf(queue[0]) === keyOf({ chs: [lastCh(ev)] })) queue.push(queue.shift());
+    }
+    const it = queue.shift(); used.add(keyOf(it));
+    for (const c of it.chs) {
+      if (pos >= halves) break;
+      ev.push({ c, start: pos, dur: Math.min(c.dur, halves - pos) });
+      pos += c.dur;
+    }
+  }
+  return { ev, used: [...used], end: pos };
+}
+
+/* ======================= générer ======================= */
+let hist = [], cur = null;
+function layout() {
+  if (S.form === 'libre') { const n = +S.lines; return { parts: n, pat: [...Array(n).keys()], labs: Array(n).fill('') }; }
+  const pat = { ab: 'AB', aba: 'ABA', aaba: 'AABA' }[S.form];
+  return { parts: 2, pat: [...pat].map(c => c === 'A' ? 0 : 1), labs: [...pat] };
+}
+function barsCount(items) {
+  if (S.bars !== 'auto') return +S.bars;
+  if (S.form === 'libre' && +S.lines === 1) return Math.max(4, Math.ceil(items.reduce((s, i) => s + i.len, 0) / 2 / 4) * 4);
+  return S.form === 'libre' ? 4 : 8;
+}
+/* only = index d'une seule ligne à refaire ; sinon toutes sauf les verrouillées */
+function generate(only) {
+  const items = buildItems();
+  if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
+  const L = layout(), bars = barsCount(items);
+  const same = cur && cur.bars === bars && cur.form === S.form;
+  const old = same ? cur.parts : [];
+  const parts = [];
+  for (let i = 0; i < L.parts; i++) {
+    const keep = old[i] && (only !== undefined ? i !== only : old[i].lock);
+    parts.push(keep ? old[i] : null);
+  }
+  for (let i = 0; i < L.parts; i++) {
+    if (parts[i]) continue;
+    const ban = new Set();
+    if (S.rep === 'non') parts.forEach(p => p && p.used.forEach(k => ban.add(k)));
+    let f = fill(items, bars, ban, S.rep !== 'oui');
+    if (S.rep === 'oui' && L.parts > 1) {           // varier : éviter de reprendre la ligne d'avant telle quelle
+      const soft = new Set(); parts.forEach(p => p && p.used.forEach(k => soft.add(k)));
+      if (items.some(it => !soft.has(keyOf(it)))) {
+        const fresh = items.filter(it => !soft.has(keyOf(it)));
+        if (fresh.reduce((s, it) => s + it.len, 0) >= bars * 2) f = fill(fresh, bars, new Set(), false);
+      }
+    }
+    parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false };
+  }
+  if (cur) hist.push(cur);
+  if (hist.length > 30) hist.shift();
+  cur = { parts, pat: L.pat, labs: L.labs, bars, form: S.form };
+  render();
+}
+function swapSlots(p1, s1, p2, s2) {
+  if (!cur || (p1 === p2 && s1 === s2)) return;
+  const tot = cur.bars * 2;
+  const sl = cur.parts.map(pt => { const a = Array(tot).fill(null); pt.ev.forEach(e => a[e.start] = e.c); return a; });
+  const ends = cur.parts.map(pt => Math.max(0, ...pt.ev.map(e => e.start + e.dur)));
+  [sl[p1][s1], sl[p2][s2]] = [sl[p2][s2], sl[p1][s1]];
+  const parts = cur.parts.map((pt, i) => {
+    if (i !== p1 && i !== p2) return pt;
+    const a = sl[i], ev = [];
+    const last = a.reduce((m, c, j) => c ? j : m, -1);
+    const end = Math.min(tot, Math.max(ends[i], last + (S.cpb === '1' ? 2 : 1)));
+    for (let j = 0; j < tot; j++) if (a[j]) { let k = j + 1; while (k < tot && !a[k]) k++; ev.push({ c: a[j], start: j, dur: Math.max(1, Math.min(k - j, a[j].dur || 2)) }); }
+    return Object.assign({}, pt, { ev, end });
+  });
+  hist.push(cur);
+  cur = Object.assign({}, cur, { parts });
+  render();
+}
+function toggleLock(i) {
+  if (!cur) return;
+  cur = Object.assign({}, cur, { parts: cur.parts.map((p, j) => j === i ? Object.assign({}, p, { lock: !p.lock }) : p) });
+  render();
+}
+
+/* ======================= affichage ======================= */
+function chordHTML(c) {
+  const q = c.q.replace(/\(b(\d+)\)/g, '(♭$1)').replace(/\(#(\d+)\)/g, '(♯$1)');
+  return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
+}
+const chordTxt = c => LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+function barsOf(part, bars) {
+  const out = [];
+  for (let b = 0; b < bars; b++) {
+    const h = [part.ev.find(e => e.start === b * 2), part.ev.find(e => e.start === b * 2 + 1)];
+    h.empty = !h[0] && !h[1] && !part.ev.some(e => e.start < b * 2 + 2 && e.start + e.dur > b * 2);
+    out.push(h);
+  }
+  return out;
+}
+const IC = {
+  re: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
+  lk: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+};
+function render() {
+  const sh = document.getElementById('sheet');
+  document.getElementById('back').disabled = !hist.length;
+  if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
+  let html = '', n = 0;
+  cur.pat.forEach((pi, si) => {
+    const part = cur.parts[pi], barBase = n;
+    html += `<div class="sec${part.lock ? ' lk' : ''}"><div class="sl">${cur.labs[si] ? `<span>${cur.labs[si]}</span>` : ''}
+      <button class="mini" data-re="${pi}" title="Refaire cette ligne">${IC.re}</button>
+      <button class="mini${part.lock ? ' on' : ''}" data-lk="${pi}" title="Garder cette ligne">${part.lock ? IC.lk : IC.ul}</button></div><div class="bars">`;
+    for (const h of barsOf(part, cur.bars)) {
+      const [a, b] = h; n++;
+      let inner;
+      const s0 = (n - 1 - barBase) * 2, H = (x, i, inn) => `<div class="h"${x ? ' draggable="true"' : ''} data-p="${pi}" data-s="${s0 + i}">${inn}</div>`;
+      if (a && b) inner = H(1, 0, chordHTML(a.c)) + H(1, 1, chordHTML(b.c));
+      else if (a) inner = H(1, 0, chordHTML(a.c));
+      else if (b) inner = H(0, 0, '<span class="sim">%</span>') + H(1, 1, chordHTML(b.c));
+      else inner = H(0, 0, h.empty ? '' : '<span class="sim">%</span>');
+      html += `<div class="m${a && b ? ' two' : ''}${h.empty ? ' vide' : ''}" data-i="${n - 1}"><span class="n">${n}</span>${inner}</div>`;
+    }
+    html += '</div></div>';
+  });
+  sh.innerHTML = html;
+  totalBars = n;
+}
+function textOf() {
+  return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(([a, b]) =>
+    a && b ? chordTxt(a.c) + ' ' + chordTxt(b.c) : a ? chordTxt(a.c) : b ? '% ' + chordTxt(b.c) : '%').join(' | ') + ' |').join('\n');
+}
+
+/* ======================= panneau ======================= */
+function seg(id, key, cb) {
+  const el = document.getElementById(id);
+  el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(S[key])));
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); paint(); cb ? cb() : generate(); };
+}
+function paint() {
+  document.getElementById('keys').innerHTML = KEYS.map(k => `<button class="pill${S.keys.includes(k) ? ' on' : ''}" data-k="${k}">${keyLabel(k)}</button>`).join('');
+  document.getElementById('type').innerHTML = Object.entries(TYPES).map(([id, t]) => `<button class="pill${S.type === id ? ' on' : ''}" data-t="${id}">${t.lab}</button>`).join('');
+  const on = degOn(), T = TYPES[S.type];
+  document.getElementById('deg').innerHTML = T.d.map((d, i) => `<button class="pill${on[i] ? ' on' : ''}" data-d="${i}">${d[0]} <span style="opacity:.6">${d[3].replace(/\(b(\d)\)/g, '(♭$1)')}</span></button>`).join('');
+  document.getElementById('togG').classList.toggle('hid', on.filter(Boolean).length < 2);
+  document.getElementById('quals').innerHTML = QFAM.map((f, fi) => `<div class="fam"><div class="gt">${f[0]} <a data-fam="${fi}">${f[1].every(q => S.quals.includes(q[0])) ? 'Aucun' : 'Tous'}</a></div><div class="pills">` +
+    f[1].map(q => `<button class="pill${S.quals.includes(q[0]) ? ' on' : ''}" data-q="${q[0]}">${q[1]}</button>`).join('') + '</div></div>').join('');
+  document.getElementById('ench').classList.toggle('hid', S.src !== 'ench');
+  document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
+  document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
+  document.getElementById('coh').classList.toggle('on', S.coh);
+  document.getElementById('linesG').classList.toggle('hid', S.form !== 'libre');
+  ['src', 'tog', 'qmode', 'cpb', 'form', 'bars', 'lines', 'rep'].forEach(id => seg(id, id));
+}
+document.getElementById('pan').addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.k) { const k = t.dataset.k; S.keys = S.keys.includes(k) ? S.keys.filter(x => x !== k) : S.keys.concat(k); }
+  else if (t.dataset.t) S.type = t.dataset.t;
+  else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); }
+  else if (t.dataset.fam) { const f = QFAM[+t.dataset.fam][1].map(q => q[0]), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
+  else if (t.dataset.q !== undefined) { const q = t.dataset.q; S.quals = S.quals.includes(q) ? S.quals.filter(x => x !== q) : S.quals.concat(q); }
+  else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
+  else if (t.dataset.a === 'knone') S.keys = [];
+  else if (t.id === 'coh') S.coh = !S.coh;
+  else return;
+  save(); paint(); generate();
+});
+
+/* ======================= barre du haut ======================= */
+let timer = null, beat = 0, totalBars = 0;
+function stop() {
+  clearInterval(timer); timer = null;
+  document.getElementById('play').classList.remove('on');
+  document.getElementById('playI').innerHTML = '<path d="M7 4v16l13-8z"/>';
+  document.querySelectorAll('.m.cur').forEach(m => m.classList.remove('cur'));
+  document.querySelectorAll('#dots i').forEach(i => i.classList.remove('on'));
+}
+function tick() {
+  const bar = Math.floor(beat / 4) % Math.max(1, totalBars), b = beat % 4;
+  document.querySelectorAll('.m.cur').forEach(m => m.classList.remove('cur'));
+  const m = document.querySelector(`.m[data-i="${bar}"]`);
+  if (m) { m.classList.add('cur'); if (b === 0) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === b));
+  beat++;
+}
+function play() {
+  if (timer) return stop();
+  beat = 0; tick();
+  timer = setInterval(tick, 60000 / S.bpm);
+  document.getElementById('play').classList.add('on');
+  document.getElementById('playI').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="1.5"/>';
+}
+const bpmEl = document.getElementById('bpm');
+bpmEl.value = S.bpm;
+bpmEl.onchange = () => { S.bpm = Math.min(320, Math.max(30, +bpmEl.value || 100)); bpmEl.value = S.bpm; save(); if (timer) { clearInterval(timer); timer = setInterval(tick, 60000 / S.bpm); } };
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
+const act = {
+  gen: () => { const was = !!timer; generate(); if (was) { beat = 0; } },
+  back: () => { if (!hist.length) return; cur = hist.pop(); render(); },
+  play, copy: () => { if (!cur) return; navigator.clipboard.writeText(textOf()).then(() => toast('Grille copiée')); },
+  pres: () => document.body.classList.toggle('pres'),
+};
+document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
+let drag = null;
+const sheetEl = document.getElementById('sheet');
+sheetEl.addEventListener('dragstart', e => { const h = e.target.closest('.h[draggable]'); if (!h) return; drag = h; h.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
+sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.over').forEach(x => x.classList.remove('drg', 'over')); drag = null; });
+sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
+sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
+document.getElementById('sheet').addEventListener('click', e => {
+  const b = e.target.closest('.mini'); if (!b) return;
+  if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
+  if (e.code === 'Space') { e.preventDefault(); act.gen(); }
+  else if (e.key === 'ArrowLeft') act.back();
+  else if (e.key === 'p' || e.key === 'P') act.pres();
+  else if (e.key === 'Escape') document.body.classList.remove('pres');
+  else if (e.key === 'Enter') play();
+});
+
+paint(); generate();
+</script>
+</body>
+</html>
