@@ -91,14 +91,13 @@ body.look-m .m{border:0;border-right:2px solid var(--ink);background:transparent
 body.look-m .m:nth-child(4n+1){border-left:2px solid var(--ink)}
 body.look-m .h+.h{border-left:0}
 body.look-m .vtools{position:fixed;top:12px;right:12px;display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5}
-body.vmove .vtools{opacity:1}
+body.vmove .vtools,.vtools:hover,body.hlmode .vtools,body.repmode .vtools{opacity:1}
+.vtools [data-v="hl"].on{background:#fff1c9;border-color:#e2a30a;color:#8a5d00}
+.vtools [data-v="rep"].on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
 body.viewer{background:#fff}
 body.viewer .bar,body.viewer .pan{display:none}
 body.viewer .sheet{padding:3vh 3vw}
 body.viewer .sl .mini{display:none}
-body.viewer .m{cursor:default}
-body.viewer .h[draggable]{cursor:default}
-body.viewer .h[draggable]:hover{background:transparent}
 .m.vide{background:transparent}
 body.look-m .h.hl{background:#fff6dc;box-shadow:none}
 body.look-m .rp{top:0;bottom:0}
@@ -138,6 +137,29 @@ body.pres .sl{font-size:2.4vw}
 body.pres .sec{grid-template-columns:3.5vw 1fr}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
+/* ---------- mode sombre ---------- */
+body.dark{--bg:#14161b;--card:#1e2229;--ink:#e7eaf0;--mut:#8b93a5;--line:#333a47;--ac:#5b93f0;--acs:#1c2a45;color-scheme:dark}
+body.dark .pan{background:#181b21}
+body.dark .card{background:var(--card)}
+body.dark .ct b{color:#fff}
+body.dark .dots i{background:#3a404c}body.dark .dots i.on{background:var(--ac)}
+body.dark .pill,body.dark .seg button,body.dark .ib,body.dark .bpm input,body.dark .dice,body.dark .ed input{background:var(--card);color:var(--ink)}
+body.dark .pill.on,body.dark .seg button.on,body.dark .ib.on{background:var(--acs);color:var(--ac)}
+body.dark .go{background:var(--ac);color:#fff}
+body.dark .mini:hover{background:var(--card)}
+body.dark .m.vide{background:#1a1d23}
+body.dark .h[draggable]:hover{background:#252a33}
+body.dark .m.cur{background:#21344f}
+body.dark .h.hl{background:#4a3b12}
+body.dark .h.hlp{background:#6b5415}
+body.dark.look-m .h.hl{background:#3a3014}
+body.dark .m.rpp{background:#22324d}
+body.dark .sw{background:#444b58}
+body.dark #hlB.on,body.dark .vtools [data-v="hl"].on{background:#4a3b12;color:#ffd36b;border-color:#e2a30a}
+body.dark .sim{fill:#7d8597}
+body.dark .m .n{color:#5c6475}
+body.dark.viewer{background:#101216}
+body.dark.viewer .bars{background:#16191e}
 </style>
 </head>
 <body>
@@ -221,6 +243,8 @@ body.pres .sec{grid-template-columns:3.5vw 1fr}
     <div class="card">
       <div class="ct"><b>6</b>Options</div>
       <div class="row"><span>Cohérence</span><button class="sw" id="coh"></button></div>
+      <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
+      <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
       <div class="gt" style="margin-top:8px">Un accord peut revenir</div>
       <div class="seg" id="rep">
         <button data-v="oui">Oui</button>
@@ -291,12 +315,13 @@ const QUALS = QFAM.flatMap(f => f[1]);
 
 /* ======================= réglages ======================= */
 const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix',
-  cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', coh:true, bpm:100 };
+  cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
 const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringify(S)); };
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
-const send = m => { if (bc && !VUE) bc.postMessage(m); };
+let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
+const send = m => { if (bc && !quiet) bc.postMessage(m); };
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -554,7 +579,7 @@ const IC = {
   ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function render() {
-  send({ t: 'state', cur, look: S.look });
+  send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, vdark: !!S.vdark });
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
@@ -594,8 +619,8 @@ function render() {
     });
     if (si === secs.length - 1 && ms.length && !reps.some(r => r.b === ms.length - 1)) ms[ms.length - 1].insertAdjacentHTML('beforeend', '<span class="rp r fin"><b></b><i></i></span>');
   });
-  document.getElementById('hlB').classList.toggle('on', hlMode === 'hl');
-  document.getElementById('repB').classList.toggle('on', hlMode === 'rep');
+  document.querySelectorAll('#hlB,.vtools [data-v="hl"]').forEach(x => x.classList.toggle('on', hlMode === 'hl'));
+  document.querySelectorAll('#repB,.vtools [data-v="rep"]').forEach(x => x.classList.toggle('on', hlMode === 'rep'));
   document.body.classList.toggle('repmode', hlMode === 'rep');
   document.getElementById('hlX').classList.toggle('hid', !cur.parts.some(p => (p.hl && p.hl.length) || (p.reps && p.reps.length)));
   totalBars = n;
@@ -623,6 +648,9 @@ function paint() {
   document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
   document.getElementById('coh').classList.toggle('on', S.coh);
+  document.getElementById('dark').classList.toggle('on', !!S.dark);
+  document.getElementById('vdark').classList.toggle('on', !!S.vdark);
+  if (!VUE) document.body.classList.toggle('dark', !!S.dark);
   document.getElementById('linesG').classList.toggle('hid', S.form !== 'libre');
   ['src', 'tog', 'qmode', 'cpb', 'form', 'bars', 'lines', 'rep'].forEach(id => seg(id, id));
   seg('look', 'look', () => cur && render());
@@ -637,6 +665,7 @@ document.getElementById('pan').addEventListener('click', e => {
   else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
   else if (t.dataset.a === 'knone') S.keys = [];
   else if (t.id === 'coh') S.coh = !S.coh;
+  else if (t.id === 'dark' || t.id === 'vdark') { S[t.id] = !S[t.id]; save(); paint(); if (cur) render(); return; }
   else return;
   save(); paint(); generate();
 });
@@ -649,7 +678,7 @@ function stop() {
   document.getElementById('playI').innerHTML = '<path d="M7 4v16l13-8z"/>';
   document.querySelectorAll('.m.cur').forEach(m => m.classList.remove('cur'));
   document.querySelectorAll('#dots i').forEach(i => i.classList.remove('on'));
-  send({ t: 'bar', bar: -1 });
+  if (!VUE) send({ t: 'bar', bar: -1 });
 }
 function playSeq() {
   if (!cur) return [0];
@@ -673,7 +702,7 @@ function tick() {
   const m = document.querySelector(`.m[data-i="${bar}"]`);
   if (m) { m.classList.add('cur'); if (b === 0) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === b));
-  send({ t: 'bar', bar });
+  if (!VUE) send({ t: 'bar', bar });
   beat++;
 }
 function play() {
@@ -689,7 +718,7 @@ bpmEl.onchange = () => { S.bpm = Math.min(320, Math.max(30, +bpmEl.value || 100)
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
 const act = {
   gen: () => { const was = !!timer; generate(); if (was) { beat = 0; } },
-  back: () => { if (!hist.length) return; cur = hist.pop(); render(); },
+  back: () => { if (VUE) { bc && bc.postMessage({ t: 'undo' }); return; } if (!hist.length) return; cur = hist.pop(); render(); },
   play, copy: () => { if (!cur) return; navigator.clipboard.writeText(textOf()).then(() => toast('Grille copiée')); },
   pres: () => {
     const on = !document.body.classList.contains('pres');
@@ -758,7 +787,6 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
-  if (VUE) return;
   const b = e.target.closest('.mini');
   if (!b) { if (hlMode) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
@@ -768,6 +796,10 @@ document.addEventListener('keydown', e => {
   if (VUE) {
     if (e.key === '+' || e.key === '=') act.zin(); else if (e.key === '-' || e.key === '_') act.zout();
     else if (e.key === 'f' || e.key === 'F' || e.key === 'p' || e.key === 'P') vueFull();
+    else if (e.key === 's' || e.key === 'S') act.hl();
+    else if (e.key === 'r' || e.key === 'R') act.rep();
+    else if (e.key === 'Escape' && hlMode) { hlMode = null; render(); }
+    else if (e.key === 'ArrowLeft') act.back();
     return;
   }
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
@@ -786,12 +818,12 @@ if (VUE) {
   document.body.classList.add('viewer', 'pres');
   document.title = 'Grilles — écran élève';
   document.getElementById('sheet').innerHTML = '<div class="empty">En attente de la fenêtre principale…</div>';
-  document.body.insertAdjacentHTML('beforeend', `<div class="vtools"><button class="ib" data-v="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-v="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button><button class="ib" data-v="fs" title="Plein écran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>`);
-  document.querySelector('.vtools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; b.dataset.v === 'fs' ? vueFull() : act[b.dataset.v](); });
+  document.body.insertAdjacentHTML('beforeend', `<div class="vtools"><button class="ib" data-v="hl" title="Surligner (S)">Surligner</button><button class="ib" data-v="rep" title="Reprise (R)">Reprise</button><button class="ib" data-v="back" title="Annuler (←)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib" data-v="dark" title="Clair / sombre"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ib" data-v="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-v="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button><button class="ib" data-v="fs" title="Plein écran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>`);
+  document.querySelector('.vtools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v; if (v === 'fs') vueFull(); else if (v === 'dark') bc && bc.postMessage({ t: 'vdark', v: !document.body.classList.contains('dark') }); else act[v](); });
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; render(); }
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; document.body.classList.toggle('dark', !!m.vdark); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'bar') {
         document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -800,7 +832,12 @@ if (VUE) {
     bc.postMessage({ t: 'hello' });
   }
 } else {
-  if (bc) bc.onmessage = ({ data: m }) => { if (m.t === 'hello') send({ t: 'state', cur, look: S.look }); };
+  if (bc) bc.onmessage = ({ data: m }) => {
+    if (m.t === 'hello') send({ t: 'state', cur, look: S.look, vdark: !!S.vdark });
+    else if (m.t === 'edit') { if (JSON.stringify(m.cur) === JSON.stringify(cur)) return; if (cur) hist.push(cur); cur = m.cur; render(); }
+    else if (m.t === 'undo') act.back();
+    else if (m.t === 'vdark') { S.vdark = m.v; save(); paint(); render(); }
+  };
   paint(); generate();
 }
 </script>
