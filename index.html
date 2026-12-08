@@ -101,6 +101,7 @@ body.dark .ib.hidn{background:#4a3b12;color:#ffd36b}
 body.viewer.vhide .sheet,body.viewer.vhide .vtools{visibility:hidden}
 :root{--pc:#ff6a3d}
 .m.ptr{background:color-mix(in srgb,var(--pc) 18%,#fff)!important;box-shadow:inset 0 0 0 4px var(--pc)}
+body.ptrpin .m.ptr{background:color-mix(in srgb,var(--pc) 30%,#fff)!important;box-shadow:inset 0 0 0 7px var(--pc)}
 body.dark .m.ptr{background:color-mix(in srgb,var(--pc) 28%,#14161b)!important}
 body.ptrmode .m{cursor:pointer}
 #ptrB.on{background:#ffe3d6;color:#c2410c}
@@ -581,7 +582,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.43';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.44';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1313,7 +1314,7 @@ const act = {
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
-  ptr: () => { ptrOn = !ptrOn; ptrPin = false; if (!ptrOn && !VUE) document.getElementById('pdot').style.display = 'none'; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
+  ptr: () => { ptrOn = !ptrOn; ptrPin = false; document.body.classList.remove('ptrpin'); if (!ptrOn && !VUE) document.getElementById('pdot').style.display = 'none'; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
   frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
@@ -1389,7 +1390,7 @@ function ptrSet(i) {
   if (i === ptrBar) return; ptrBar = i;
   document.querySelectorAll('#sheet .m.ptr').forEach(m => m.classList.remove('ptr'));
   const m = i >= 0 && document.querySelector(`#sheet .m[data-i="${i}"]`); if (m) m.classList.add('ptr');
-  if (!VUE) send({ t: 'ptr', bar: i });
+  if (!VUE) send({ t: 'ptr', bar: i, pin: ptrPin });
 }
 let ptrRaf = 0, ptrMsg = null;
 document.getElementById('sheet').addEventListener('mousemove', e => {
@@ -1412,7 +1413,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
-  if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; ptrSet(+m.dataset.i); send({ t: 'pptr', fx: -1 }); } return; }
+  if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; document.body.classList.add('ptrpin'); clearTimeout(ptrRaf); ptrRaf = 0; ptrBar = -1; ptrSet(+m.dataset.i); } return; }
   if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
@@ -1430,7 +1431,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (ptrOn && ptrPin && S.view !== 'pdf' && /^Arrow/.test(e.key)) { e.preventDefault(); ptrMove(e.key); return; }
-  if (ptrOn && ptrPin && e.key === 'Escape') { ptrPin = false; ptrSet(-1); return; }
+  if (ptrOn && ptrPin && e.key === 'Escape') { ptrPin = false; document.body.classList.remove('ptrpin'); ptrSet(-1); return; }
   if (S.view === 'pdf') {
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.code === 'Space') { e.preventDefault(); pdfPage(1); return; }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pdfPage(-1); return; }
@@ -1470,7 +1471,7 @@ if (VUE) {
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
-      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; else { const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
+      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0 || m.pin) document.getElementById('pdot').style.display = 'none'; else { const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
       else if (m.t === 'ptrxy') {
         const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
         const r = el.getBoundingClientRect();
