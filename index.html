@@ -98,13 +98,14 @@ body.nodeck .deck{display:none}
 .ib.hidn{background:#fdebc8;color:#8a5d00;font-weight:650}
 body.dark .ib.hidn{background:#4a3b12;color:#ffd36b}
 body.viewer.vhide .sheet,body.viewer.vhide .vtools{visibility:hidden}
-.m.ptr{background:#ffe3d6!important;box-shadow:inset 0 0 0 4px #ff6a3d}
-body.dark .m.ptr{background:#4a2418!important}
+:root{--pc:#ff6a3d}
+.m.ptr{background:color-mix(in srgb,var(--pc) 18%,#fff)!important;box-shadow:inset 0 0 0 4px var(--pc)}
+body.dark .m.ptr{background:color-mix(in srgb,var(--pc) 28%,#14161b)!important}
 body.ptrmode .m{cursor:pointer}
 #ptrB.on{background:#ffe3d6;color:#c2410c}
 body.dark #ptrB.on{background:#4a2418;color:#ff9b73}
 body.viewer.vhide .pdot{display:none!important}
-.pdot{position:fixed;display:none;width:calc(20px * var(--z));height:calc(20px * var(--z));border-radius:50%;background:#ff6a3d;box-shadow:0 0 0 7px #ff6a3d40,0 0 22px #ff6a3d;transform:translate(-50%,-50%);pointer-events:none;z-index:30;transition:left .05s linear,top .05s linear}
+.pdot{position:fixed;display:none;width:calc(20px * var(--z));height:calc(20px * var(--z));border-radius:50%;background:var(--pc);box-shadow:0 0 0 7px color-mix(in srgb,var(--pc) 25%,transparent),0 0 22px var(--pc);transform:translate(-50%,-50%);pointer-events:none;z-index:30;transition:left .05s linear,top .05s linear}
 .rpi{width:22px!important}
 .rpi circle{fill:currentColor;stroke:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
@@ -185,11 +186,12 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 body.pm .pdfv{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px 6px}
 body.pm .pbox{display:block}body.pm .deck{grid-template-columns:1fr;height:auto}
 body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],body.pm #back,body.pm #fillB,body.pm #hlB,body.pm #repB,body.pm [data-a="blank"],body.pm .bar .zm:not(.vz),body.pm .vz [data-a^="vz"],body.pm .vz .zv{display:none!important}
-.pfr{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #0001}
-.pfr.pw{overflow-y:auto;align-items:flex-start}
-.pfr canvas{display:none;flex:none}body.ptrmode .pfr canvas{cursor:crosshair}
+.pfr{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:auto;display:flex;box-shadow:0 4px 18px #0001;overscroll-behavior:contain}
+.pfr canvas{display:none;flex:none;margin:auto}
+.pem{inset:0;display:flex;align-items:center;justify-content:center}
+body.viewer.pm .pfr{overflow:hidden}body.ptrmode .pfr canvas{cursor:none}
 .pem{position:absolute;color:var(--mut);font-size:14px}
-.pnav{margin:10px 0 0}.pnav .seg{margin-left:14px}
+.pnav{margin:10px 0 0}.pnav .seg,.pnav .pz{margin-left:14px}.pz .zv{border:0;background:transparent;cursor:pointer}
 .prec{display:flex;flex-wrap:wrap;gap:6px}
 .prec .pr{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
 .prec .pr.on{border-color:var(--ac);background:var(--acs)}
@@ -201,6 +203,7 @@ body.viewer.pm .pfr{border:0;border-radius:0;box-shadow:none;background:transpar
 body.viewer.pm .pnav,body.viewer.pm .vtools [data-v="hl"],body.viewer.pm .vtools [data-v="rep"],body.viewer.pm .vtools [data-v="back"],body.viewer.pm .vtools [data-v="zin"],body.viewer.pm .vtools [data-v="zout"]{display:none!important}
 body.viewer.vhide .pdfv{visibility:hidden}
 body.dark .pfr{background:#101216}
+.pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
 .gbox{display:none}body.gm .gbox{display:block}body.gm .deck{grid-template-columns:1.9fr 1fr 1.1fr}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
@@ -359,6 +362,7 @@ body.dark.viewer .bars{background:#16191e}
             </div>
             <div class="row" style="margin-top:6px"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
+            <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
             <div class="row"><span>Couleur par tonalité</span><button class="sw" id="kcol" title="Enchaînements : chaque tonalité a sa couleur"></button></div>
             <div class="row"><span>Suivre au tempo</span><span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span></div>
             <button class="ib act" data-a="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier la grille en texte</button>
@@ -370,6 +374,7 @@ body.dark.viewer .bars{background:#16191e}
     <div class="ctx hid" id="ctx"></div>
     <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><canvas id="pcv"></canvas><div class="pem" id="pem"></div></div>
       <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="zm pz"><button class="ib" data-pz="-1" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zv" id="pzv" data-pz="0" title="Revenir à 100 % (0)"></button><button class="ib" data-pz="1" title="Zoom avant (+) · ou pincer sur le trackpad"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
     <div class="deck" id="pan">
     <section class="box" style="--c:var(--c1)">
@@ -525,7 +530,8 @@ const GFAM = [
   ['Autres', [['pmaj','pentatonique majeure','Penta. majeure',0],['pmin','pentatonique mineure','Penta. mineure',1],['ton','par tons','Par tons',0],['dht','diminuée demi-ton–ton','Dim. ½ – 1',0],['dth','diminuée ton–demi-ton','Dim. 1 – ½',0]]],
 ];
 const GAMS = GFAM.flatMap(f => f[1]);
-const SOLF = LET;   // les gammes s'écrivent en lettres (B majeur, C♯ dorien)
+const SOLF = LET;
+const PCOL = ['#ff6a3d', '#e5383b', '#2fbf71', '#2f80ed', '#9b51e0', '#f2c94c'];   // couleurs du pointeur   // les gammes s'écrivent en lettres (B majeur, C♯ dorien)
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
@@ -540,7 +546,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1121,6 +1127,8 @@ function paint() {
   document.getElementById('dark').classList.toggle('on', !!S.dark);
   document.getElementById('vdark').classList.toggle('on', !!S.vdark);
   document.getElementById('kcol').classList.toggle('on', !!S.kcol);
+  document.getElementById('pcs').innerHTML = PCOL.map(c => `<button data-pc="${c}" class="${(S.pcol || PCOL[0]) === c ? 'on' : ''}" style="background:${c};color:${c}"></button>`).join('');
+  document.documentElement.style.setProperty('--pc', S.pcol || PCOL[0]);
   document.getElementById('vhB').classList.toggle('hidn', !!S.vhide);
   document.getElementById('frzB').classList.toggle('hidn', !!frz); document.getElementById('frzT').textContent = frz ? 'Écran élève figé' : '';
   document.getElementById('vhT').textContent = S.vhide ? 'Caché à l\'élève' : '';
@@ -1139,7 +1147,7 @@ function paint() {
   seg('lines', 'lines', moreLines);
   seg('look', 'look', () => cur && render());
   seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (cur) render(); });
-  seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, sf: 0 }); save(); } pdfShow(); });
+  seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, zoom: 1, sx: 0, sy: 0 }); save(); } pdfShow(); });
   seg('nums', 'nums', () => cur && render());
 }
 document.getElementById('pan').addEventListener('click', e => {
@@ -1174,6 +1182,7 @@ document.getElementById('pan').addEventListener('click', e => {
 });
 
 document.getElementById('pop').addEventListener('click', e => {
+  const pc = e.target.closest('[data-pc]'); if (pc) { S.pcol = pc.dataset.pc; save(); paint(); send(stateMsg()); return; }
   const t = e.target.closest('.sw'); if (!t) return;
   S[t.id] = !S[t.id]; save(); paint(); if (cur) render();
 });
@@ -1246,7 +1255,7 @@ const act = {
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
-  ptr: () => { ptrOn = !ptrOn; ptrPin = false; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
+  ptr: () => { ptrOn = !ptrOn; ptrPin = false; if (!ptrOn && !VUE) document.getElementById('pdot').style.display = 'none'; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
   frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
@@ -1367,7 +1376,10 @@ document.addEventListener('keydown', e => {
   if (S.view === 'pdf') {
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.code === 'Space') { e.preventDefault(); pdfPage(1); return; }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pdfPage(-1); return; }
-    if (/^[srSR+=_-]$/.test(e.key) || e.key === 'Enter') return;
+    if (S.pdf && (e.key === '+' || e.key === '=')) { pdfZoom((S.pdf.zoom || 1) * 1.25); return; }
+    if (S.pdf && (e.key === '-' || e.key === '_')) { pdfZoom((S.pdf.zoom || 1) * 0.8); return; }
+    if (S.pdf && e.key === '0') { pdfZoom(1); return; }
+    if (/^[srSR]$/.test(e.key) || e.key === 'Enter') return;
   }
   if (S.view !== 'pdf' && cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
   if (S.view !== 'pdf' && cur && cur.gl && /^[srlSRL]$/.test(e.key)) return;
@@ -1396,10 +1408,10 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
-      else if (m.t === 'psc') { if (S.pdf) S.pdf.sf = m.f; pdfScroll(); }
+      else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
       else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; else { const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
       else if (m.t === 'ptrxy') {
         const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
@@ -1429,7 +1441,7 @@ if (VUE) {
 }
 /* ======================= PDF : projeter une page à l'écran élève ======================= */
 /* Le fichier reste dans l'ordinateur (IndexedDB du navigateur, 10 derniers). Les deux fenêtres lisent la même base. */
-var PDFJS = null, pdoc = null, pdocId = null, pdrawN = 0, prTask = null, pNum = 0, pPtrT = 0, pPtrMsg = null, pScT = 0;
+var pScrolling = false, pZoomT = 0, PDFJS = null, pdoc = null, pdocId = null, pdrawN = 0, prTask = null, pNum = 0, pPtrT = 0, pPtrMsg = null, pScT = 0;
 function pdfDb() { return new Promise((ok, ko) => { const r = indexedDB.open('ctm-grilles-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
 async function pdfDo(mode, fn) { const db = await pdfDb(); return new Promise((ok, ko) => { const tx = db.transaction('f', mode), r = fn(tx.objectStore('f')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); }
 async function pdfLib() {
@@ -1468,7 +1480,7 @@ async function pdfDraw() {
   const pg = Math.min(Math.max(1, P.page || 1), d.numPages), page = await d.getPage(pg);
   if (n !== pdrawN) return;
   const fw = fr.clientWidth, fh = fr.clientHeight, v1 = page.getViewport({ scale: 1 });
-  const sc = P.fit === 'width' ? fw / v1.width : Math.min(fw / v1.width, fh / v1.height), dpr = devicePixelRatio || 1;
+  const sc = (P.fit === 'width' ? fw / v1.width : Math.min(fw / v1.width, fh / v1.height)) * (P.zoom || 1), dpr = devicePixelRatio || 1;
   const vp = page.getViewport({ scale: sc * dpr }), off = document.createElement('canvas');
   off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
   if (prTask) try { prTask.cancel(); } catch (e) {}
@@ -1477,19 +1489,33 @@ async function pdfDraw() {
   if (n !== pdrawN) return;
   cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
   cv.style.width = (off.width / dpr) + 'px'; cv.style.height = (off.height / dpr) + 'px'; cv.style.display = 'block';
-  fr.classList.toggle('pw', P.fit === 'width'); pdfScroll(); pdfNav();
+  pdfScroll(); pdfNav();
 }
 function pdfShow() { pdfLayout(); pdfDraw(); if (!VUE) send(stateMsg()); }
 function pdfNav() {
   if (VUE) return;
-  const P = S.pdf; document.getElementById('pnum').textContent = pNum ? `${Math.min(P.page || 1, pNum)} / ${pNum}` : '';
+  const P = S.pdf; document.getElementById('pzv').textContent = P ? Math.round((P.zoom || 1) * 100) + ' %' : '';
+  document.getElementById('pnum').textContent = pNum ? `${Math.min(P.page || 1, pNum)} / ${pNum}` : '';
   document.querySelectorAll('.pnav [data-pg]').forEach(b => { b.disabled = !pNum || (+b.dataset.pg < 0 ? (P.page || 1) <= 1 : (P.page || 1) >= pNum); });
 }
-function pdfScroll() { const fr = document.getElementById('pfr'); if (S.pdf && S.pdf.fit === 'width') fr.scrollTop = (S.pdf.sf || 0) * (fr.scrollHeight - fr.clientHeight); else fr.scrollTop = 0; }
+function pdfScroll() { const fr = document.getElementById('pfr'), P = S.pdf || {}; pScrolling = true;
+  fr.scrollLeft = (P.sx || 0) * (fr.scrollWidth - fr.clientWidth); fr.scrollTop = (P.sy != null ? P.sy : P.sf || 0) * (fr.scrollHeight - fr.clientHeight);
+  setTimeout(() => { pScrolling = false; }, 50); }
+/* zoom : boutons, + − 0, ou pincer sur le trackpad (autour du point sous les doigts) */
+function pdfZoom(nz, cx, cy) {
+  if (!S.pdf) return; const fr = document.getElementById('pfr'), cv = document.getElementById('pcv'), oz = S.pdf.zoom || 1;
+  nz = Math.round(Math.min(6, Math.max(1, nz)) * 100) / 100; if (nz === oz) return;
+  const r = fr.getBoundingClientRect(); if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
+  const k = nz / oz, px = fr.scrollLeft + cx, py = fr.scrollTop + cy;
+  if (cv.style.width) { cv.style.width = parseFloat(cv.style.width) * k + 'px'; cv.style.height = parseFloat(cv.style.height) * k + 'px'; }
+  fr.scrollLeft = px * k - cx; fr.scrollTop = py * k - cy;
+  S.pdf = Object.assign({}, S.pdf, { zoom: nz, sx: fr.scrollLeft / Math.max(1, fr.scrollWidth - fr.clientWidth), sy: fr.scrollTop / Math.max(1, fr.scrollHeight - fr.clientHeight) });
+  pdfNav(); clearTimeout(pZoomT); pZoomT = setTimeout(() => { save(); pdfShow(); }, 160);
+}
 function pdfPage(d) {
   if (!S.pdf || !pNum) return;
   const p = Math.min(pNum, Math.max(1, (S.pdf.page || 1) + d)); if (p === S.pdf.page) return;
-  S.pdf = Object.assign({}, S.pdf, { page: p, sf: 0 });
+  S.pdf = Object.assign({}, S.pdf, { page: p, sx: 0, sy: 0 });
   S.precent = (S.precent || []).map(r => r.id === S.pdf.id ? Object.assign({}, r, { page: p }) : r);
   save(); pdfShow();
 }
@@ -1504,7 +1530,7 @@ async function pdfOpen(file) {
 }
 function pdfGo(id) {
   const r = (S.precent || []).find(x => x.id === id);
-  S.view = 'pdf'; S.pdf = { id, page: r && r.page || 1, fit: S.pfit || 'page', sf: 0 };
+  S.view = 'pdf'; S.pdf = { id, page: r && r.page || 1, fit: S.pfit || 'page', zoom: 1, sx: 0, sy: 0 };
   save(); paint(); pdfShow();
 }
 function pdfPaint() {
@@ -1517,7 +1543,7 @@ function pdfPaint() {
 function pdfFromState(m) {
   const on = m.view === 'pdf'; document.body.classList.toggle('pm', on);
   if (!on) { document.getElementById('pdot').style.display = 'none'; return; }
-  const a = JSON.stringify(Object.assign({}, S.pdf, { sf: 0 })), b = JSON.stringify(Object.assign({}, m.pdf, { sf: 0 }));
+  const a = JSON.stringify(Object.assign({}, S.pdf, { sf: 0, sx: 0, sy: 0 })), b = JSON.stringify(Object.assign({}, m.pdf, { sf: 0, sx: 0, sy: 0 }));
   S.pdf = m.pdf; S.view = 'pdf';
   if (a !== b || !document.getElementById('pcv').width) { pdfLayout(); pdfDraw(); } else pdfScroll();
 }
@@ -1532,16 +1558,20 @@ if (!VUE) {
   const cv = document.getElementById('pcv'), fr = document.getElementById('pfr');
   cv.addEventListener('mousemove', e => {
     if (!ptrOn) return;
-    const r = cv.getBoundingClientRect(); pPtrMsg = { t: 'pptr', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
+    const r = cv.getBoundingClientRect(), d = document.getElementById('pdot'); pPtrMsg = { t: 'pptr', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
+    d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; d.style.display = 'block';   // aperçu : le même point que chez l'élève
     if (!pPtrT) pPtrT = setTimeout(() => { pPtrT = 0; send(pPtrMsg); }, 25);
   });
-  cv.addEventListener('mouseleave', () => { if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
+  cv.addEventListener('mouseleave', () => { document.getElementById('pdot').style.display = 'none'; if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
   fr.addEventListener('scroll', () => {
-    if (!S.pdf || S.pdf.fit !== 'width') return;
-    const f = fr.scrollTop / Math.max(1, fr.scrollHeight - fr.clientHeight); S.pdf.sf = f;
-    if (!pScT) pScT = setTimeout(() => { pScT = 0; send({ t: 'psc', f: S.pdf.sf }); save(); }, 30);
+    if (!S.pdf || pScrolling) return;
+    S.pdf.sx = fr.scrollLeft / Math.max(1, fr.scrollWidth - fr.clientWidth); S.pdf.sy = fr.scrollTop / Math.max(1, fr.scrollHeight - fr.clientHeight);
+    if (!pScT) pScT = setTimeout(() => { pScT = 0; send({ t: 'psc', x: S.pdf.sx, y: S.pdf.sy }); save(); }, 30);
   });
-  document.querySelector('.pnav').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) pdfPage(+b.dataset.pg); });
+  document.querySelector('.pnav').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) pdfPage(+b.dataset.pg);
+    const z = e.target.closest('[data-pz]'); if (z && S.pdf) { const d = +z.dataset.pz; pdfZoom(d ? (S.pdf.zoom || 1) * (d > 0 ? 1.25 : 0.8) : 1); } });
+  fr.addEventListener('wheel', e => { if (!e.ctrlKey || !S.pdf) return; e.preventDefault(); const r = fr.getBoundingClientRect();
+    pdfZoom((S.pdf.zoom || 1) * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   document.querySelector('.pbox').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.po) document.getElementById('pfile').click();
