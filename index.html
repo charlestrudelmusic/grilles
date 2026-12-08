@@ -512,7 +512,7 @@ const keyOf = it => it.chs.map(c => c.k + ':' + c.deg + ':' + pc(c.n) + c.q).joi
 /* ban = accords interdits (déjà dans une autre ligne), norep = pas deux fois dans cette ligne */
 /* norep : false = tout permis ; 'ligne' = pas deux fois dans la même rangée de 4 mesures (ce qu'on voit) ;
    'non' = une seule fois dans toute la ligne (et ban = déjà pris par une autre ligne) */
-function fill(items, bars, ban, norep) {
+function fill(items, bars, ban, norep, last0) {
   const halves = bars * Q, ev = [], used = new Set(), ROW = 4 * Q;
   const pool = items.filter(i => !ban.has(keyOf(i)));
   let pos = 0, queue = [], guard = 0, row = 0, rowUsed = new Set(), rowSeq = [], prevSeq = [];
@@ -521,7 +521,7 @@ function fill(items, bars, ban, norep) {
     if (!queue.length) {
       if (norep === 'non' && guard > 1) break;
       const src = norep === 'ligne' ? pool.filter(i => !rowUsed.has(keyOf(i))) : pool;
-      queue = order(src, lastCh(ev));
+      queue = order(src, lastCh(ev) || last0);
       // une rangée ne recopie pas celle d'au-dessus dans le même ordre
       for (let t = 0; t < 12 && prevSeq.length > 1 && !rowSeq.length && queue.slice(0, prevSeq.length).map(keyOf).join() === prevSeq.join(); t++) queue = shuffle(src);
       if (!queue.length) { if (norep === 'ligne') { pos = (row + 1) * ROW; continue; } break; }   // plus rien pour cette rangée : on passe à la suivante
@@ -556,7 +556,7 @@ function barsCount(items) {
   return S.form === 'libre' ? 4 : 8;
 }
 /* only = index d'une seule ligne à refaire ; sinon toutes sauf les verrouillées */
-function generate(only) {
+function generate(only, keepUpTo) {
   sel = []; selLast = null;
   const items = buildItems();
   if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
@@ -565,7 +565,7 @@ function generate(only) {
   const old = same ? cur.parts : [];
   const parts = [];
   for (let i = 0; i < L.parts; i++) {
-    const keep = old[i] && (only !== undefined ? i !== only : old[i].lock);
+    const keep = old[i] && (keepUpTo !== undefined ? i < keepUpTo : only !== undefined ? i !== only : old[i].lock);
     parts.push(keep ? old[i] : null);
   }
   for (let i = 0; i < L.parts; i++) {
@@ -588,6 +588,31 @@ function generate(only) {
   cur = { parts, pat: L.pat, labs: L.labs, bars, form: S.form, pb: L.pb };
   render();
 }
+/* changer le nombre de mesures : on garde ce qui est là et on ajoute à la suite (ou on coupe la fin) */
+function moreBars() {
+  if (!cur || S.bars === 'auto' || S.form === 'perso' || cur.form !== S.form || cur.pb) return generate();
+  const nb = +S.bars, ob = cur.bars, items = buildItems();
+  if (nb === ob) return;
+  if (!items.length) return generate();
+  const ban = new Set(); if (S.rep === 'non') cur.parts.forEach(q => (q.used || []).forEach(k => ban.add(k)));
+  const parts = cur.parts.map(p => {
+    const P = Object.assign({}, p, { ev: p.ev.map(e => Object.assign({}, e)) });
+    if (nb < ob) {
+      const lim = nb * Q;
+      P.ev = P.ev.filter(e => e.start < lim).map(e => Object.assign(e, { dur: Math.min(e.dur, lim - e.start) }));
+      P.reps = (p.reps || []).filter(r => r.b < nb); P.hl = (p.hl || []).filter(v => v < lim); P.end = Math.min(p.end, lim);
+    } else {
+      const f = fill(items, nb - ob, ban, S.rep === 'oui' ? false : S.rep, lastCh(P.ev)), off = ob * Q;
+      P.ev = P.ev.concat(f.ev.map(e => Object.assign({}, e, { start: e.start + off })));
+      P.used = [...new Set([...(p.used || []), ...f.used])]; P.end = off + f.end;
+    }
+    return P;
+  });
+  sel = []; selLast = null;
+  hist.push(cur); cur = Object.assign({}, cur, { parts, bars: nb }); render();
+}
+/* changer le nombre de lignes : les lignes déjà là restent */
+function moreLines() { if (!cur || S.form !== 'libre') return generate(); generate(undefined, Math.min(cur.parts.length, +S.lines)); }
 function swapSlots(p1, s1, p2, s2) {
   if (!cur || (p1 === p2 && s1 === s2)) return;
   const sl = cur.parts.map(pt => { const a = Array(nbOf(pt) * Q).fill(null); pt.ev.forEach(e => a[e.start] = e.c); return a; });
@@ -922,7 +947,9 @@ function paint() {
   const seq = seqOf(), sb = S.sbars || {};
   document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
-  ['src', 'tog', 'qmode', 'cpb', 'form', 'bars', 'lines', 'rep'].forEach(id => seg(id, id));
+  ['src', 'tog', 'qmode', 'cpb', 'form', 'rep'].forEach(id => seg(id, id));
+  seg('bars', 'bars', moreBars);
+  seg('lines', 'lines', moreLines);
   seg('look', 'look', () => cur && render());
   seg('nums', 'nums', () => cur && render());
 }
