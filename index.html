@@ -94,6 +94,11 @@ body.nodeck .deck{display:none}
 .ib.hidn{background:#fdebc8;color:#8a5d00;font-weight:650}
 body.dark .ib.hidn{background:#4a3b12;color:#ffd36b}
 body.viewer.vhide .sheet,body.viewer.vhide .vtools{visibility:hidden}
+.m.ptr{background:#ffe3d6!important;box-shadow:inset 0 0 0 4px #ff6a3d}
+body.dark .m.ptr{background:#4a2418!important}
+body.ptrmode .m{cursor:pointer}
+#ptrB.on{background:#ffe3d6;color:#c2410c}
+body.dark #ptrB.on{background:#4a2418;color:#ff9b73}
 .rpi{width:22px!important}
 .rpi circle{fill:currentColor;stroke:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
@@ -288,6 +293,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="grp">
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
+        <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
       </div>
       <span class="sp"></span>
       <div class="grp">
@@ -951,6 +957,7 @@ function render() {
   renderCtx();
   document.getElementById('fillB').classList.toggle('hid', !cur.parts.some(p => barsOf(p, cur.bars).some(h => h.empty)));
   totalBars = n;
+  if (ptrBar >= 0) { const pm = document.querySelector(`#sheet .m[data-i="${ptrBar}"]`); if (pm) pm.classList.add('ptr'); }
   fitChords();
 }
 /* un accord trop long pour sa case : on le rapetisse juste assez */
@@ -1109,6 +1116,7 @@ const act = {
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
+  ptr: () => { ptrOn = !ptrOn; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send({ t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark, vhide: !!S.vhide }); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
@@ -1158,6 +1166,16 @@ document.addEventListener('mouseup', () => {
     const set = new Set(p.hl || []), hc = Object.assign({}, p.hlc); by[i].forEach(v => { if (add) { set.add(v); hc[v] = hlCol; } else { set.delete(v); delete hc[v]; } }); return Object.assign({}, p, { hl: [...set], hlc: hc }); }) });
   render();
 });
+/* pointeur : la mesure sous la souris s'allume, ici et à l'écran élève */
+let ptrOn = false, ptrBar = -1;
+function ptrSet(i) {
+  if (i === ptrBar) return; ptrBar = i;
+  document.querySelectorAll('#sheet .m.ptr').forEach(m => m.classList.remove('ptr'));
+  const m = i >= 0 && document.querySelector(`#sheet .m[data-i="${i}"]`); if (m) m.classList.add('ptr');
+  if (!VUE) send({ t: 'ptr', bar: i });
+}
+document.getElementById('sheet').addEventListener('mousemove', e => { if (!ptrOn) return; const m = e.target.closest('.m'); ptrSet(m ? +m.dataset.i : -1); });
+document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn) ptrSet(-1); });
 const sheetEl = document.getElementById('sheet');
 sheetEl.addEventListener('dragstart', e => { const h = e.target.closest('.h[draggable]'); if (!h) return; drag = h; h.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
 sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.over').forEach(x => x.classList.remove('drg', 'over')); drag = null; });
@@ -1167,7 +1185,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
-  if (!b) { if (hlMode) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
+  if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
@@ -1187,7 +1205,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') act.back();
   else if (e.key === 'p' || e.key === 'P') act.pres();
   else if (e.key === 'h' || e.key === 'H') act.vhide();
-  else if (e.key === 'Escape') { if (hlMode) { hlMode = null; render(); } else document.body.classList.remove('pres'); }
+  else if (e.key === 'l' || e.key === 'L') act.ptr();
+  else if (e.key === 'Escape') { if (ptrOn) act.ptr(); else if (hlMode) { hlMode = null; render(); } else document.body.classList.remove('pres'); }
   else if (e.key === 'r' || e.key === 'R') act.rep();
   else if (e.key === 's' || e.key === 'S') act.hl();
   else if (e.key === '+' || e.key === '=') act.zin();
@@ -1206,6 +1225,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); }
       else if (m.t === 'bar') {
         document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
