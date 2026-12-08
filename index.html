@@ -1244,7 +1244,7 @@ const act = {
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
-  ptr: () => { ptrOn = !ptrOn; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
+  ptr: () => { ptrOn = !ptrOn; ptrPin = false; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
   frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
@@ -1301,7 +1301,21 @@ document.addEventListener('mouseup', () => {
   render();
 });
 /* pointeur : la mesure sous la souris s'allume, ici et à l'écran élève */
-let ptrOn = false, ptrBar = -1;
+let ptrOn = false, ptrBar = -1, ptrPin = false;   // ptrPin : mesure choisie au clic, on circule aux flèches
+/* flèches : la mesure voisine, à l'écran (gauche/droite = dans l'ordre, haut/bas = la rangée d'au-dessus / d'en dessous) */
+function ptrMove(k) {
+  const ms = [...document.querySelectorAll('#sheet .m')]; if (!ms.length) return;
+  const i = ms.findIndex(m => +m.dataset.i === ptrBar); if (i < 0) { ptrSet(+ms[0].dataset.i); return; }
+  let t = null;
+  if (k === 'ArrowRight') t = ms[i + 1]; else if (k === 'ArrowLeft') t = ms[i - 1];
+  else {
+    const c = ms[i].getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2, dn = k === 'ArrowDown';
+    let best = Infinity;
+    ms.forEach(m => { const r = m.getBoundingClientRect(), y = r.top + r.height / 2, dy = dn ? y - cy : cy - y;
+      if (dy < c.height / 2) return; const sc = dy * 4 + Math.abs(r.left + r.width / 2 - cx); if (sc < best) { best = sc; t = m; } });
+  }
+  if (t) { ptrSet(+t.dataset.i); t.scrollIntoView({ block: 'nearest' }); }
+}
 function ptrSet(i) {
   if (i === ptrBar) return; ptrBar = i;
   document.querySelectorAll('#sheet .m.ptr').forEach(m => m.classList.remove('ptr'));
@@ -1310,14 +1324,14 @@ function ptrSet(i) {
 }
 let ptrRaf = 0, ptrMsg = null;
 document.getElementById('sheet').addEventListener('mousemove', e => {
-  if (!ptrOn) return;
+  if (!ptrOn || ptrPin) return;
   const m = e.target.closest('.m'); ptrSet(m ? +m.dataset.i : -1);
   if (!m || VUE) return;
   const r = m.getBoundingClientRect();     // la place dans la mesure, en fraction : l'écran élève n'a pas la même taille
   ptrMsg = { t: 'ptrxy', bar: +m.dataset.i, fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
   if (!ptrRaf) ptrRaf = setTimeout(() => { ptrRaf = 0; send(ptrMsg); }, 25);   // pas requestAnimationFrame : il s'arrête quand la fenêtre n'est pas devant
 });
-document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn) ptrSet(-1); });
+document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn && !ptrPin) ptrSet(-1); });
 const sheetEl = document.getElementById('sheet');
 sheetEl.addEventListener('dragstart', e => { const h = e.target.closest('.h[draggable]'); if (!h) return; drag = h; h.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
 sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.over').forEach(x => x.classList.remove('drg', 'over')); drag = null; });
@@ -1329,6 +1343,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
+  if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; ptrSet(+m.dataset.i); send({ t: 'pptr', fx: -1 }); } return; }
   if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
@@ -1345,6 +1360,8 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft') act.back();
     return;
   }
+  if (ptrOn && ptrPin && S.view !== 'pdf' && /^Arrow/.test(e.key)) { e.preventDefault(); ptrMove(e.key); return; }
+  if (ptrOn && ptrPin && e.key === 'Escape') { ptrPin = false; ptrSet(-1); return; }
   if (S.view === 'pdf') {
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.code === 'Space') { e.preventDefault(); pdfPage(1); return; }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pdfPage(-1); return; }
@@ -1380,7 +1397,7 @@ if (VUE) {
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) S.pdf.sf = m.f; pdfScroll(); }
-      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; }
+      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; else { const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
       else if (m.t === 'ptrxy') {
         const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
         const r = el.getBoundingClientRect();
