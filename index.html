@@ -305,7 +305,7 @@ const keyLabel = k => k[0] + acc(parse(k).a);
 
 /* Types d'enchaînements : degré = [libellé, pas de lettre, demi-tons, qualité] */
 const TYPES = {
-  iivi:   { lab: 'II–V–I',  min: false, d: [['II',1,2,'mi7'],['V',4,7,'13'],['I',0,0,'Maj7']] },
+  iivi:   { lab: 'II–V–I',  min: false, d: [['II',1,2,'mi9'],['V',4,7,'13'],['I',0,0,'Maj9'],['I',0,0,'6/9']] },
   iivim:  { lab: 'II–V–I mineur', min: true, d: [['II',1,2,'mi7(♭5)'],['V',4,7,'7(♭9)'],['I',0,0,'mi6']] },
   vi:     { lab: 'V–I',     min: false, d: [['V',4,7,'13'],['I',0,0,'Maj7']] },
   ivi:    { lab: 'I–VI–II–V', min: false, d: [['I',0,0,'Maj7'],['VI',5,9,'7(♭9)'],['II',1,2,'mi7'],['V',4,7,'13']] },
@@ -331,7 +331,7 @@ const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringif
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 const send = m => { if (bc && !quiet) bc.postMessage(m); };
-const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d ? !!d[i] : true); };
+const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
