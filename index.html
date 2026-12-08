@@ -168,8 +168,16 @@ body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
 /* surligner */
-.h.hl{background:#fff1c9}
-.h.hls{box-shadow:inset 4px 0 0 #e2a30a}.h.hle{box-shadow:inset -4px 0 0 #e2a30a}.h.hls.hle{box-shadow:inset 4px 0 0 #e2a30a,inset -4px 0 0 #e2a30a}
+.h.hl{--hb:#fff1c9;--hd:#e2a30a;background:var(--hb)}
+.h.hl.k1{--hb:#d5f2df;--hd:#2a9d62}.h.hl.k2{--hb:#fde0ea;--hd:#d6457a}.h.hl.k3{--hb:#e9e1fd;--hd:#7a52d6}
+.h.hls{box-shadow:inset 4px 0 0 var(--hd)}.h.hle{box-shadow:inset -4px 0 0 var(--hd)}.h.hls.hle{box-shadow:inset 4px 0 0 var(--hd),inset -4px 0 0 var(--hd)}
+.hc{display:inline-flex;gap:5px;align-items:center;padding:0 4px}
+.hc button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;padding:0;background:var(--sw)}
+.hc button.on{border-color:#fff;box-shadow:0 0 0 2px var(--sw)}
+.hsw{width:9px;height:9px;border-radius:50%;background:var(--sw);display:inline-block}
+.rn{display:inline-flex;background:#ffffff14;border-radius:8px;padding:2px;gap:2px}
+.rn button{border:0;background:transparent;color:#e8ebf1;border-radius:6px;padding:0 9px;height:30px}
+.rn button.on{background:var(--ac);color:#fff;font-weight:650}
 .h.hlp{background:#ffe08a}
 body.hlmode .m,body.repmode .m{cursor:cell}
 /* reprises */
@@ -188,7 +196,7 @@ body.look-m .bars{background:transparent;border:0;border-radius:0;overflow:visib
 body.look-m .m{border:0;border-right:2px solid var(--ink);background:transparent}
 body.look-m .m:nth-child(4n+1){border-left:2px solid var(--ink)}
 body.look-m .h+.h{border-left:0}
-body.look-m .h.hl{background:#fff6dc;box-shadow:none}
+body.look-m .h.hl{box-shadow:none}
 body.look-m .rp{top:0;bottom:0}
 body.look-m .rp.l{left:-2px;background:var(--bg);padding-right:1px}
 body.look-m .rp.r{right:-2px;flex-direction:row-reverse;background:var(--bg);padding-left:1px}
@@ -244,9 +252,8 @@ body.dark .m.vide{background:#1a1d23}
 body.dark .h[draggable]:hover{background:#252a33}
 body.dark .m.cur{background:#21344f}
 body.dark .m.sel{background:#1f2b40}
-body.dark .h.hl{background:#4a3b12}
+body.dark .h.hl{--hb:#4a3b12}body.dark .h.hl.k1{--hb:#173d2a}body.dark .h.hl.k2{--hb:#4a1d2e}body.dark .h.hl.k3{--hb:#2e2452}
 body.dark .h.hlp{background:#6b5415}
-body.dark.look-m .h.hl{background:#3a3014}
 body.dark .m.rpp{background:#22324d}
 body.dark #hlB.on,body.dark .vtools [data-v="hl"].on{background:#4a3b12;color:#ffd36b}
 body.dark .sim{fill:#7d8597}
@@ -273,7 +280,7 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib hid" data-a="fillE" id="fillB" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg><span class="t">Remplir les vides</span></button>
       </div>
       <div class="grp">
-        <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button>
+        <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
       </div>
       <span class="sp"></span>
@@ -655,6 +662,19 @@ function fillEmpty() {
 /* ---- sélection de mesures (⌘-clic, ⇧-clic), puis Surligner ou Reprise ---- */
 let sel = [], selLast = null;          // sel = indices globaux des mesures (data-i)
 function paintSel() { document.querySelectorAll('#sheet .m').forEach(m => m.classList.toggle('sel', sel.includes(+m.dataset.i))); renderCtx(); }
+/* couleurs du surligneur (fond, bord) */
+const HLC = [['Jaune', '#f0b429'], ['Vert', '#2a9d62'], ['Rose', '#d6457a'], ['Violet', '#7a52d6']];
+let hlCol = 0;
+const colsHTML = () => `<span class="hc">${HLC.map((c, i) => `<button data-c="col" data-col="${i}" class="${i === hlCol ? 'on' : ''}" style="--sw:${c[1]}" title="${c[0]}"></button>`).join('')}</span>`;
+/* reprises touchées par la sélection : [{ pi, r }] */
+function repsInSel() {
+  const out = [];
+  [...document.querySelectorAll('#sheet .m')].filter(m => sel.includes(+m.dataset.i)).forEach(m => {
+    const pi = +m.dataset.p, b = +m.dataset.b;
+    (cur.parts[pi].reps || []).forEach((r, k) => { if (b >= r.a && b <= r.b && !out.some(o => o.pi === pi && o.k === k)) out.push({ pi, k, r }); });
+  });
+  return out;
+}
 /* barre du bas : apparaît seulement quand il y a quelque chose à faire */
 const ICX = {
   hl: '<svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>',
@@ -664,13 +684,32 @@ const ICX = {
 function renderCtx() {
   const el = document.getElementById('ctx'); if (!el) return;
   const marks = cur && cur.parts.some(p => hlMode === 'rep' ? (p.reps || []).length : (p.hl || []).length);
-  if (sel.length) el.innerHTML = `<b>${sel.length} mesure${sel.length > 1 ? 's' : ''}</b><button class="ib pri" data-c="hl">${ICX.hl}Surligner</button><button class="ib pri" data-c="rep">${ICX.rep}Reprise</button><span class="sepv"></span><button class="ib" data-c="none" title="Désélectionner (Échap)">${ICX.x}</button>`;
-  else if (hlMode) el.innerHTML = `<b class="${hlMode === 'hl' ? 'thl' : ''}">${hlMode === 'hl' ? 'Surligner' : 'Reprise'}</b>${marks ? `<button class="ib" data-c="clr">Tout effacer</button>` : ''}<button class="ib end" data-c="done">Terminé</button>`;
+  if (sel.length) {
+    const ms = [...document.querySelectorAll('#sheet .m')].filter(m => sel.includes(+m.dataset.i));
+    const anyHl = ms.some(m => m.querySelector('.h.hl')), rs = repsInSel(), n = rs.length ? rs[0].r.n : 0;
+    el.innerHTML = `<b>${sel.length} mesure${sel.length > 1 ? 's' : ''}</b>
+      <button class="ib pri" data-c="hl">${ICX.hl}Surligner</button>${colsHTML()}${anyHl ? `<button class="ib" data-c="hloff" title="Enlever le surlignage">Sans</button>` : ''}
+      <span class="sepv"></span>
+      ${rs.length ? `<span class="rn">${[2, 3, 4].map(k => `<button data-c="rn" data-n="${k}" class="${k === n ? 'on' : ''}" title="Jouer ${k} fois">×${k}</button>`).join('')}</span><button class="ib" data-c="rx">Enlever la reprise</button>`
+        : `<button class="ib pri" data-c="rep">${ICX.rep}Reprise</button>`}
+      <span class="sepv"></span><button class="ib" data-c="none" title="Désélectionner (Échap)">${ICX.x}</button>`;
+  }
+  else if (hlMode) el.innerHTML = `<b class="${hlMode === 'hl' ? 'thl' : ''}">${hlMode === 'hl' ? 'Surligner' : 'Reprise'}</b>${hlMode === 'hl' ? colsHTML() : ''}${marks ? `<button class="ib" data-c="clr">Tout effacer</button>` : ''}<button class="ib end" data-c="done">Terminé</button>`;
+  const sw = document.querySelector('#hlB .hsw'); if (sw) sw.style.setProperty('--sw', HLC[hlCol][1]);
   el.classList.toggle('hid', !sel.length && !hlMode);
 }
 document.getElementById('ctx').addEventListener('click', e => {
   const b = e.target.closest('[data-c]'); if (!b) return;
   const c = b.dataset.c;
+  if (c === 'col') { hlCol = +b.dataset.col; if (sel.length) applySel('hl'); else renderCtx(); return; }
+  if (c === 'hloff') { applySel('hloff'); return; }
+  if (c === 'rn' || c === 'rx') {
+    const rs = repsInSel(), parts = cur.parts.map(p => Object.assign({}, p, { reps: (p.reps || []).map(r => Object.assign({}, r)) }));
+    rs.forEach(o => { if (c === 'rn') parts[o.pi].reps[o.k].n = +b.dataset.n; else parts[o.pi].reps[o.k] = null; });
+    parts.forEach(p => p.reps = p.reps.filter(Boolean));
+    if (c === 'rx') { sel = []; selLast = null; }
+    hist.push(cur); cur = Object.assign({}, cur, { parts }); render(); return;
+  }
   if (c === 'hl') act.hl(); else if (c === 'rep') act.rep();
   else if (c === 'none') { sel = []; selLast = null; paintSel(); }
   else if (c === 'clr') act.hlClear();
@@ -685,11 +724,12 @@ function selClick(m, range) {
 function applySel(kind) {
   if (!sel.length || !cur) return false;
   const ms = [...document.querySelectorAll('#sheet .m')].filter(m => sel.includes(+m.dataset.i));
-  const parts = cur.parts.map(p => Object.assign({}, p, { hl: (p.hl || []).slice(), reps: (p.reps || []).map(r => Object.assign({}, r)) }));
-  if (kind === 'hl') {
-    const allOn = ms.every(m => [...m.querySelectorAll('.h')].every(h => h.classList.contains('hl')));
+  const parts = cur.parts.map(p => Object.assign({}, p, { hl: (p.hl || []).slice(), hlc: Object.assign({}, p.hlc), reps: (p.reps || []).map(r => Object.assign({}, r)) }));
+  if (kind === 'hl' || kind === 'hloff') {   // même couleur une 2e fois = enlever ; autre couleur = changer
+    const allOn = kind === 'hloff' || ms.every(m => [...m.querySelectorAll('.h')].every(h => h.classList.contains('hl') && h.classList.contains('k' + hlCol)));
     ms.forEach(m => { const p = parts[+m.dataset.p], s0 = +m.dataset.b * Q;
-      [s0, s0 + 1, s0 + 2, s0 + 3].forEach(v => { const k = p.hl.indexOf(v); if (allOn) { if (k >= 0) p.hl.splice(k, 1); } else if (k < 0) p.hl.push(v); }); });
+      [s0, s0 + 1, s0 + 2, s0 + 3].forEach(v => { const k = p.hl.indexOf(v);
+        if (allOn) { if (k >= 0) p.hl.splice(k, 1); delete p.hlc[v]; } else { if (k < 0) p.hl.push(v); p.hlc[v] = hlCol; } }); });
   } else {
     const bySec = new Map();
     ms.forEach(m => { const sec = m.closest('.sec'); (bySec.get(sec) || bySec.set(sec, []).get(sec)).push(m); });
@@ -792,7 +832,7 @@ function render() {
       const uneven = segs.some(g => g.e && g.w !== segs[0].w);   // durées inégales : on montre les temps (C / / A7)
       const beats = g => uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
-        return `<div class="h${on ? ' hl' : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
+        return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
       html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
@@ -800,9 +840,10 @@ function render() {
   sh.innerHTML = html;
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
-  hs.forEach((h, i) => { if (!h.classList.contains('hl')) return;
-    if (!hs[i - 1] || !hs[i - 1].classList.contains('hl')) h.classList.add('hls');
-    if (!hs[i + 1] || !hs[i + 1].classList.contains('hl')) h.classList.add('hle'); });
+  const kOf = h => h && h.classList.contains('hl') ? [...h.classList].find(c => /^k\d$/.test(c)) : null;
+  hs.forEach((h, i) => { const k = kOf(h); if (!k) return;
+    if (kOf(hs[i - 1]) !== k) h.classList.add('hls');
+    if (kOf(hs[i + 1]) !== k) h.classList.add('hle'); });
   document.body.classList.toggle('hlmode', hlMode);
   document.body.classList.toggle('look-m', S.look === 'mesures');
   document.body.dataset.nums = S.nums || 'p';
@@ -969,7 +1010,7 @@ const act = {
   gear: () => document.getElementById('pop').classList.toggle('hid'),
   zin: () => setZoom(S.zoom + 0.15), zout: () => setZoom(S.zoom - 0.15),
   hlClear: () => { if (!cur) return; hist.push(cur);
-    const clr = hlMode === 'hl' ? { hl: [] } : hlMode === 'rep' ? { reps: [] } : { hl: [], reps: [] };
+    const clr = hlMode === 'hl' ? { hl: [], hlc: {} } : hlMode === 'rep' ? { reps: [] } : { hl: [], hlc: {}, reps: [] };
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
@@ -998,7 +1039,7 @@ document.getElementById('sheet').addEventListener('mousedown', e => {
   if (!hlMode || !cur || e.target.closest('.mini')) return;
   if (hlMode === 'rep') { const m = e.target.closest('.m'); if (!m) return; e.preventDefault(); hlDrag = { rep: true, from: m, to: m }; hlPaint(m); return; }
   const h = e.target.closest('.h'); if (!h) return;
-  e.preventDefault(); hlDrag = { from: h, add: !h.classList.contains('hl') }; hlPaint(h);
+  e.preventDefault(); hlDrag = { from: h, add: !(h.classList.contains('hl') && h.classList.contains('k' + hlCol)) }; hlPaint(h);
 });
 document.getElementById('sheet').addEventListener('mouseover', e => { if (!hlDrag) return; const h = e.target.closest(hlDrag.rep ? '.m' : '.h'); if (h) hlPaint(h); });
 document.addEventListener('mouseup', () => {
@@ -1018,7 +1059,7 @@ document.addEventListener('mouseup', () => {
   const by = {}; sel.forEach(h => (by[h.dataset.p] = by[h.dataset.p] || []).push(...slotsOfH(h)));
   hist.push(cur);
   cur = Object.assign({}, cur, { parts: cur.parts.map((p, i) => { if (!by[i]) return p;
-    const set = new Set(p.hl || []); by[i].forEach(v => add ? set.add(v) : set.delete(v)); return Object.assign({}, p, { hl: [...set] }); }) });
+    const set = new Set(p.hl || []), hc = Object.assign({}, p.hlc); by[i].forEach(v => { if (add) { set.add(v); hc[v] = hlCol; } else { set.delete(v); delete hc[v]; } }); return Object.assign({}, p, { hl: [...set], hlc: hc }); }) });
   render();
 });
 const sheetEl = document.getElementById('sheet');
