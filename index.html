@@ -175,6 +175,8 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 .gl li{list-style:none;display:flex;align-items:baseline;gap:.6em;cursor:pointer;transition:opacity .2s}
 .gl li i{font-style:normal;color:var(--mut);font-weight:500;min-width:1.4em;text-align:right}
 .gl li small{font-size:.62em;font-weight:500}
+.gnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 4vh;font-size:13px;color:var(--mut)}.gnav button:disabled{opacity:.35;pointer-events:none}
+.gbox{display:none}body.gm .gbox{display:block}body.gm .deck{grid-template-columns:1.9fr 1fr 1.1fr}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
 body.gm #pan .box:nth-child(3),body.gm #pan .box:nth-child(4),body.gm #fillB,body.gm #hlB,body.gm #repB,body.gm #ptrB,body.gm [data-a="blank"],body.gm .vtools [data-v="hl"],body.gm .vtools [data-v="rep"]{display:none!important}
@@ -365,18 +367,9 @@ body.dark.viewer .bars{background:#16191e}
         </div>
       </div>
       <div id="gam" class="hid">
-        <div class="lab">Gammes</div>
-        <div class="pills" id="gams"></div>
-        <div class="lab">Combien <span class="tot" id="gtot"></span></div>
-        <div class="seg" id="gnb">
-          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité choisie">Toutes</button>
-          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
-        </div>
-        <div class="lab">Montrer à l'élève</div>
-        <div class="seg" id="gone">
-          <button data-v="0">Toutes d'un coup</button>
-          <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
-        </div>
+        <div class="ftabs" id="gtabs"></div>
+        <div class="pills fchips" id="gams"></div>
+
       </div>
     </section>
 
@@ -432,6 +425,20 @@ body.dark.viewer .bars{background:#16191e}
         </div>
       </div>
     </section>
+
+    <section class="box gbox" style="--c:var(--c3)">
+      <header><i><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></i>Liste</header>
+        <div class="lab">Combien <span class="tot" id="gtot"></span></div>
+        <div class="seg" id="gnb">
+          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité choisie">Toutes</button>
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
+        </div>
+        <div class="lab">Montrer à l'élève</div>
+        <div class="seg" id="gone">
+          <button data-v="0">Toutes d'un coup</button>
+          <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
+        </div>
+    </section>
     </div>
   </section>
 </div>
@@ -471,8 +478,15 @@ const QFAM = [
 ];
 const QUALS = QFAM.flatMap(f => f[1]);
 /* Gammes : [code, nom dans le titre, bouton] */
-const GAMS = [['maj','majeur','Majeure'],['mh','mineur harmonique','Mineure harmonique'],['mm','mineur mélodique','Mineure mélodique']];
-const SOLF = ['Do','Ré','Mi','Fa','Sol','La','Si'];
+/* Gammes et modes, par famille : [code, titre montré à l'élève, bouton, mineure ? (C♯ plutôt que D♭)] */
+const GFAM = [
+  ['Majeure', [['maj','majeur','Majeur',0],['dor','dorien','Dorien',1],['phr','phrygien','Phrygien',1],['lyd','lydien','Lydien',0],['mix','mixolydien','Mixolydien',0],['eol','éolien','Éolien',1],['loc','locrien','Locrien',1]]],
+  ['Min. mélodique', [['mm','mineur mélodique','Mineur mélodique',1],['dorb2','dorien ♭2','Dorien ♭2',1],['lydaug','lydien augmenté','Lydien augmenté',0],['lyddom','lydien dominant','Lydien dominant',0],['mixb6','mixolydien ♭6','Mixolydien ♭6',0],['locn2','locrien ♮2','Locrien ♮2',1],['alt','altéré','Altéré',1]]],
+  ['Min. harmonique', [['mh','mineur harmonique','Mineur harmonique',1],['locn6','locrien ♮6','Locrien ♮6',1],['ionaug','ionien augmenté','Ionien augmenté',0],['dors4','dorien ♯4','Dorien ♯4',1],['phrdom','phrygien dominant','Phrygien dominant',0],['lyds2','lydien ♯2','Lydien ♯2',0],['altbb7','altéré ♭♭7','Altéré ♭♭7',1]]],
+  ['Autres', [['pmaj','pentatonique majeure','Penta. majeure',0],['pmin','pentatonique mineure','Penta. mineure',1],['ton','par tons','Par tons',0],['dht','diminuée demi-ton–ton','Dim. ½ – 1',0],['dth','diminuée ton–demi-ton','Dim. 1 – ½',0]]],
+];
+const GAMS = GFAM.flatMap(f => f[1]);
+const SOLF = LET;   // les gammes s'écrivent en lettres (B majeur, C♯ dorien)
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
@@ -502,7 +516,7 @@ function buildItems() {
   } else if (S.src === 'gam') {
     const gs = GAMS.filter(g => S.gams.includes(g[0]));
     if (!gs.length) return [];
-    const mk = (k, g) => { const r = g[0] === 'maj' ? k : (MINOR_NAME[k] || k); return { chs: [{ n: parse(r), q: g[0], k: r, gam: true }] }; };
+    const mk = (k, g) => { const r = g[3] ? (MINOR_NAME[k] || k) : k; return { chs: [{ n: parse(r), q: g[0], k: r, gam: true }] }; };
     for (const k of keys) for (const g of gs) items.push(mk(k, g));
   } else {
     const qs = QUALS.filter(q => S.quals.includes(q[0]));
@@ -960,7 +974,8 @@ function render() {
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = `<div class="empty">Choisissez au moins une tonalité et ${S.src === 'gam' ? 'une gamme' : 'un accord'}.</div>`; return; }
   if (cur.gl) {
-    sh.innerHTML = `<ol class="gl">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span>${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span></li>`).join('')}</ol>`;
+    sh.innerHTML = `<ol class="gl">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span>${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span></li>`).join('')}</ol>` +
+      (VUE ? '' : `<div class="gnav"><button class="ib" data-gn="-1" title="Cacher la dernière (←)"${cur.shown ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${cur.shown} / ${cur.gl.length}</span><button class="ib go" data-gn="1" title="Montrer la suivante (→)"${cur.shown < cur.gl.length ? '' : ' disabled'}>Suivante<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`);
     document.getElementById('fillB').classList.add('hid'); totalBars = 0; return;
   }
   let html = '', n = 0;
@@ -1016,7 +1031,7 @@ function fitChords() {
 window.addEventListener('resize', () => cur && fitChords());
 function textOf() {
   if (cur.gl) return cur.gl.map((c, i) => `${i + 1}. ${SOLF[c.n.l]}${acc(c.n.a)} ${GAMS.find(g => g[0] === c.q)[1]}`).join('\n');
-  return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(barTxt).join(' | ') + ' |').join('\n').replace(/(maj|mh|mm)(?= )/g, m => ' ' + GAMS.find(g => g[0] === m)[1]);
+  return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(barTxt).join(' | ') + ' |').join('\n');
 }
 
 /* ======================= panneau ======================= */
@@ -1046,7 +1061,11 @@ function paint() {
   document.getElementById('ench').classList.toggle('hid', S.src !== 'ench');
   document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
   document.getElementById('gam').classList.toggle('hid', S.src !== 'gam');
-  document.getElementById('gams').innerHTML = GAMS.map(g => `<button class="pill${S.gams.includes(g[0]) ? ' on' : ''}" data-g="${g[0]}">${g[2]}</button>`).join('');
+  const gt = S.gtab || 0, GF = GFAM[gt][1];
+  document.getElementById('gtabs').innerHTML = GFAM.map((f, fi) => { const n = f[1].filter(g => S.gams.includes(g[0])).length;
+    return `<button class="${fi === gt ? 'on' : ''}" data-gt="${fi}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
+  document.getElementById('gams').innerHTML = GF.map(g => `<button class="pill${S.gams.includes(g[0]) ? ' on' : ''}" data-g="${g[0]}">${g[2]}</button>`).join('') +
+    `<button class="pill all" data-gfam="${gt}">${GF.every(g => S.gams.includes(g[0])) ? 'Aucun' : 'Tous'}</button>`;
   const ng = S.gams.length;
   document.getElementById('gtot').textContent = S.gnb === 'all' && nk && ng ? '= ' + nk * ng + ' gammes' : '';
   document.body.classList.toggle('gm', S.src === 'gam');
@@ -1075,6 +1094,7 @@ function paint() {
 document.getElementById('pan').addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
   if (t.dataset.ft) { S.ftab = +t.dataset.ft; save(); paint(); return; }
+  if (t.dataset.gt) { S.gtab = +t.dataset.gt; save(); paint(); return; }
   const NBS = [1, 2, 4, 6, 8, 10, 12, 16, 24, 32], LETS = 'ABCDEFGH';
   if (t.dataset.sl !== undefined || t.dataset.sm || t.dataset.sp || t.dataset.sx !== undefined || t.dataset.sadd) {
     const seq = seqOf().slice(); S.sbars = Object.assign({}, S.sbars);
@@ -1092,6 +1112,7 @@ document.getElementById('pan').addEventListener('click', e => {
   else if (t.dataset.t) S.type = t.dataset.t;
   else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); save(); paint(); rebuild(); return; }
   else if (t.dataset.fam) { const f = QFAM[+t.dataset.fam][1].map(q => q[0]), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
+  else if (t.dataset.gfam) { const f = GFAM[+t.dataset.gfam][1].map(g => g[0]), all = f.every(g => S.gams.includes(g)); S.gams = S.gams.filter(g => !f.includes(g)).concat(all ? [] : f); }
   else if (t.dataset.g) { const g = t.dataset.g; S.gams = S.gams.includes(g) ? S.gams.filter(x => x !== g) : S.gams.concat(g); }
   else if (t.dataset.q !== undefined) { const q = t.dataset.q; S.quals = S.quals.includes(q) ? S.quals.filter(x => x !== q) : S.quals.concat(q); }
   else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
@@ -1247,6 +1268,7 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
+  const gn = e.target.closest('[data-gn]'); if (gn) { gShow(cur.shown + +gn.dataset.gn); return; }
   const gi = e.target.closest('.gl li'); if (gi) { if (!VUE) { const i = +gi.dataset.gi; gShow(i < cur.shown ? i : i + 1); } return; }
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
