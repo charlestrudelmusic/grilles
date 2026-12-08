@@ -5,124 +5,159 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grilles au hasard</title>
 <style>
-:root{--z:1.2;--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mut:#7a8294;--line:#e2e5eb;--ac:#2f6fdc;--acs:#e8f0fd;--on:#2f6fdc}
+:root{--z:1.2;--bg:#f5f6f8;--card:#fff;--ink:#1c2230;--mut:#808899;--line:#e4e7ec;--soft:#eef0f4;--ac:#2f6fdc;--acs:#e9f0fd;--on:#2f6fdc;
+  --c1:#2f6fdc;--c2:#7a52d6;--c3:#17936b;--c4:#d9831a}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
-.app{display:grid;grid-template-columns:310px 1fr;height:100%}
-/* ---------- panneau ---------- */
-.pan{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:16px 16px 30px}
-.pan h1{font-size:15px;margin:0 0 14px;font-weight:650}
-.grp{margin:0 0 16px}
-.gt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 7px;display:flex;justify-content:space-between;align-items:center}
-.gt a{text-transform:none;letter-spacing:0;color:var(--ac);cursor:pointer;font-size:12px}
-.pills{display:flex;flex-wrap:wrap;gap:5px}
-.pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;min-width:38px;text-align:center}
-.pill:hover{border-color:#c5cbd6}
-.pill.on{background:var(--acs);border-color:var(--ac);color:var(--ac);font-weight:600}
-.keys .pill{min-width:0;padding:7px 0;width:calc((100% - 25px)/6)}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{flex:1;border:0;background:#fff;padding:7px 4px;border-right:1px solid var(--line)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--acs);color:var(--ac);font-weight:600}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
-.sw{width:38px;height:22px;border-radius:11px;background:#cfd4dd;border:0;position:relative;flex:none;transition:.15s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px #0003}
-.sw.on{background:var(--on)}
-.sw.on::after{left:18px}
-.fam{margin:0 0 10px}.fam .gt{margin-bottom:5px}
-.pan{background:#eef0f3}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
-.ct{display:flex;align-items:center;gap:8px;font-weight:650;margin:0 0 10px}
-.ct b{width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.ct span{margin-left:auto;font-weight:400;font-size:12px}.ct a{color:var(--ac);cursor:pointer}
-.seg.big button{padding:10px 4px;font-size:15px}
-#qmode{margin-top:4px}
-.sep{height:1px;background:var(--line);margin:4px 0 14px}
 .hid{display:none!important}
-/* ---------- grille ---------- */
-.main{display:flex;flex-direction:column;min-width:0}
-.bar{flex-wrap:wrap;display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
-.ib{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:9px;height:34px;min-width:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.ib:hover{border-color:#c5cbd6}
-.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ib:disabled{opacity:.4;cursor:default}
-.go{white-space:nowrap}
-.go{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;padding:0 16px}
-.go:hover{border-color:var(--ac);filter:brightness(1.07)}
-.ib.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.app{display:flex;height:100%}
+.app>.main{flex:1}
+
+/* ================= panneau : le centre de contrôle des accords ================= */
+.pan{background:var(--bg);overflow:auto;padding:14px 14px 24px 16px}
+.brand{font-size:15px;font-weight:700;margin:0 4px 11px;letter-spacing:-.01em}
+.box{--c:var(--c1);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px 12px;margin:0 0 10px;position:relative}
+.box::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.box>header{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;margin:0 0 9px}
+.box>header i{width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.box>header i svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.box>header span{margin-left:auto;font-weight:400;font-size:12px;color:var(--mut)}
+.box>header a{color:var(--c);cursor:pointer}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:10px 0 6px;display:flex;justify-content:space-between;align-items:center;min-height:22px}
+.lab a{text-transform:none;letter-spacing:0;color:var(--c);cursor:pointer;font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;min-width:36px;text-align:center}
+.pill:hover{border-color:#c8cdd7}
+.pill.on{background:color-mix(in srgb,var(--c) 11%,var(--card));border-color:var(--c);color:var(--c);font-weight:600}
+.pill .q{opacity:.6;font-weight:500}
+.seg{display:flex;background:var(--soft);border-radius:9px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;padding:6px 4px;border-radius:7px;color:#4a5263;white-space:nowrap}
+.seg button:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}
+.seg button.on{background:var(--card);color:var(--c);font-weight:650;box-shadow:0 1px 2px #0000001a,0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
+.seg.big button{padding:9px 4px;font-size:14.5px}
+.fam{margin:0 0 9px}
+.fam .lab{margin-top:4px}
+#qmode{margin-top:10px}
+.lab .seg{text-transform:none;letter-spacing:0}
+.lab .seg button{padding:3px 9px;font-size:12px}
+.line{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;padding:3px 0}
+.line>span{font-size:12.5px;color:#5c6475;line-height:1.2}
+.line.col{grid-template-columns:1fr}
+.line.col>span{margin-bottom:-2px}
+.sw{width:38px;height:22px;border-radius:11px;background:#cfd4dd;border:0;position:relative;flex:none;transition:.15s;justify-self:end}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px #0003}
+.sw.on{background:var(--c,var(--on))}
+.sw.on::after{left:18px}
+/* accords par mesure : petites mesures dessinées */
+.bi{width:30px;height:14px;display:block;margin:2px auto 1px}
+.bi rect{fill:none;stroke:currentColor;stroke-width:1.4}
+.bi path{stroke:currentColor;stroke-width:1.2;opacity:.55}
+#cpb button{font-size:11px;padding:5px 4px 3px}
+
+/* tonalités : un clavier */
+.kb{position:relative;height:84px;user-select:none}
+.kb .w{position:absolute;top:0;bottom:0;width:calc((100% - 6px)/7);border:1px solid #d3d8e0;border-radius:0 0 8px 8px;background:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0 0 7px;font-weight:600;color:#6b7383;font-size:13px}
+.kb .w:hover{background:#f6f7fa}
+.kb .w.on{background:color-mix(in srgb,var(--c) 16%,#fff);border-color:var(--c);color:var(--c);z-index:1}
+.kb .b{position:absolute;top:0;height:58%;width:calc((100% - 6px)/7*.62);border-radius:0 0 6px 6px;background:#2b303b;border:1px solid #1d212a;color:#c9ced8;font-size:10.5px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;z-index:2}
+.kb .b:hover{background:#3a404d}
+.kb .b.on{background:var(--c);border-color:var(--c);color:#fff}
+
+/* ================= barre du haut ================= */
+.main{display:flex;flex-direction:column;min-width:0;height:100%}
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:6px}
+/* réglages en bas, sur toute la largeur */
+.deck{display:grid;grid-template-columns:1.55fr 1fr 1.15fr .95fr;gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:268px;flex:none}
+.deck .box{margin:0;overflow:auto;scrollbar-width:thin}
+body.nodeck .deck{display:none}
+#deckB.on{background:var(--soft)}
+.ftabs{display:flex;gap:2px;background:var(--soft);border-radius:9px;padding:2px;margin:0 0 9px}
+.ftabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:5px 2px;font-size:12.5px;color:#4a5263;white-space:nowrap}
+.ftabs button.on{background:var(--card);color:var(--c);font-weight:650;box-shadow:0 1px 2px #0000001a}
+.ftabs button i{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--c);color:#fff;font-size:10px;font-weight:700;margin-left:4px;padding:0 4px}
+.fchips{min-height:62px;align-content:flex-start}
+.fchips .all{border-style:dashed;color:var(--c)}
+.tot{text-transform:none;letter-spacing:0;font-size:12px;color:var(--c);font-weight:600}
+.cust{display:flex;flex-wrap:wrap;gap:5px}
+.sc{display:inline-flex;align-items:center;background:var(--soft);border-radius:9px;padding:2px;position:relative}
+.sc button{border:0;background:transparent;padding:0;border-radius:6px}
+.scl{width:26px;height:26px;background:var(--card)!important;color:var(--c);font-weight:750;box-shadow:0 1px 2px #0000001a}
+.scs{width:18px;height:26px;color:var(--mut);font-size:15px}
+.scs:hover{color:var(--ink)}
+.sc b{min-width:18px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.scx{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%!important;background:var(--ink)!important;color:var(--card);font-size:11px;line-height:16px;display:none}
+.sc:hover .scx{display:block}
+.sca{width:30px;height:30px;border:1px dashed var(--c);background:transparent;border-radius:9px;color:var(--c);font-size:16px}
+.playw{display:inline-flex;align-items:center;gap:2px}
+.rpi{width:22px!important}
+.rpi circle{fill:currentColor;stroke:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
+.grp{display:inline-flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px}
+.ib{white-space:nowrap;border:0;background:transparent;border-radius:8px;height:32px;min-width:32px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#3b4252}
+.ib:hover{background:var(--soft)}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ib:disabled{opacity:.35;cursor:default;background:transparent}
+.ib.on{background:var(--acs);color:var(--ac)}
+.go{background:var(--ac);color:#fff;font-weight:650;height:40px;padding:0 18px;border-radius:11px;box-shadow:0 2px 6px color-mix(in srgb,var(--ac) 35%,transparent)}
+.go:hover{background:var(--ac);filter:brightness(1.07)}
+.go kbd{font:inherit;font-size:11px;opacity:.7;border:1px solid #ffffff66;border-radius:5px;padding:0 5px;margin-left:2px}
 .sp{flex:1}
-.zm{display:inline-flex}.zm .ib:first-child{border-radius:9px 0 0 9px;border-right:0}.zm .ib:last-child{border-radius:0 9px 9px 0}
-.bpm{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
-.bpm input{width:52px;height:34px;border:1px solid var(--line);border-radius:9px;text-align:center;font:inherit;color:var(--ink)}
-.dots{display:inline-flex;gap:4px;margin-left:2px}
+.bar{container-type:inline-size}
+@container (max-width:1100px){.ib .t3{display:none}}
+@container (max-width:1010px){.ib .t{display:none}}
+@container (max-width:780px){.ib .t2{display:none}}
+#hlB.on{background:#fff1c9;color:#8a5d00}
+#repB.on{background:var(--acs);color:var(--ac)}
+.bpm{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:12px;padding:0 4px}
+.bpm input{width:48px;height:28px;border:0;background:var(--soft);border-radius:7px;text-align:center;font:inherit;font-size:14px;color:var(--ink)}
+.dots{display:inline-flex;gap:4px;padding:0 6px 0 2px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#d3d8e0}
 .dots i.on{background:var(--ac)}
-.sheet{flex:1;overflow:auto;padding:22px 24px 40px}
-.sec{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin:0 0 14px}
-.sl{font-weight:700;color:var(--ac);font-size:18px;padding-top:4px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.mini{width:28px;height:28px;border:1px solid transparent;background:transparent;border-radius:8px;color:#9aa1ad;display:inline-flex;align-items:center;justify-content:center;padding:0}
-.mini svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mini:hover{background:#fff;border-color:var(--line);color:var(--ink)}
-.mini.on{color:var(--ac);background:var(--acs);border-color:var(--ac)}
-.sec.lk .bars{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-.h[draggable]{cursor:grab}.h[draggable]:hover{background:#f7f9fc}.h.drg{opacity:.35}.h.over{background:var(--acs);box-shadow:inset 0 0 0 2px var(--ac)}
-.m{cursor:text}
-.m.edit .h,.m.edit .n{visibility:hidden}
-.ed{position:absolute;inset:8px;display:flex;align-items:center;gap:6px}
-.ed input::placeholder{color:#c3c8d1;font-weight:500}
-.ed input{flex:1;min-width:0;height:44px;border:2px solid var(--ac);border-radius:9px;font-size:17px;font-weight:600;padding:0 8px;outline:none;font-family:inherit;color:var(--ink)}
-.dice{width:36px;height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ac);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
-.dice svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
-.h.hl{background:#fff1c9}
-.h.hls{box-shadow:inset 4px 0 0 #e2a30a}.h.hle{box-shadow:inset -4px 0 0 #e2a30a}.h.hls.hle{box-shadow:inset 4px 0 0 #e2a30a,inset -4px 0 0 #e2a30a}
-.h.hlp{background:#ffe08a}
-body.hlmode .m{cursor:cell}
-#hlB.on{background:#fff1c9;border-color:#e2a30a;color:#8a5d00}
-.rp{display:flex;position:absolute;top:6px;bottom:6px;align-items:center;gap:calc(3px * var(--z));pointer-events:none;z-index:2}
-.rp.l{left:3px}.rp.r{right:3px;flex-direction:row-reverse}
-.rp.fin{display:none}
-body.look-m .rp.fin{display:flex}
-.rpn{position:absolute;top:4px;right:calc(16px * var(--z));font-weight:700;font-size:calc(14px * var(--z));color:var(--ink)}
-.m.rpp{background:#e6effd}
-body.repmode .m{cursor:cell}
-#repB.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
-body.look-m .bars{background:transparent;border:0;border-radius:0;overflow:visible;row-gap:calc(22px * var(--z))}
-body.look-m .m{border:0;border-right:2px solid var(--ink);background:transparent}
-body.look-m .m:nth-child(4n+1){border-left:2px solid var(--ink)}
-body.look-m .h+.h{border-left:0}
-body.look-m .vtools{position:fixed;top:12px;right:12px;display:flex;gap:6px;opacity:0;transition:opacity .2s;z-index:5}
-body.vmove .vtools,.vtools:hover,body.hlmode .vtools,body.repmode .vtools{opacity:1}
-.vtools [data-v="hl"].on{background:#fff1c9;border-color:#e2a30a;color:#8a5d00}
-.vtools [data-v="rep"].on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
-body.viewer{background:#fff}
-body.viewer .bar,body.viewer .pan{display:none}
-body.viewer .sheet{padding:3vh 3vw}
-body.viewer .sl .mini{display:none}
+.zm{display:inline-flex;gap:2px;background:var(--soft);border-radius:9px;padding:2px}
+.zm .ib{height:28px;min-width:30px;padding:0}
+.zm{align-items:center}.zv{font-size:12px;color:var(--mut);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .gearW{position:relative}
-.pop{position:absolute;top:42px;right:0;width:290px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 10px 30px #0002;z-index:20}
-.m.sel{box-shadow:inset 0 0 0 3px var(--ac)}
-.m.vide{background:transparent}
-body.look-m .h.hl{background:#fff6dc;box-shadow:none}
-body.look-m .rp{top:0;bottom:0}
-body.look-m .rp.l{left:-2px}
-body.look-m .rp.r{right:-2px;flex-direction:row-reverse}
-.rp b{align-self:stretch;width:calc(5px * var(--z));background:var(--ink)}
-.rp i{align-self:stretch;width:2px;background:var(--ink)}
-.rp u{display:flex;flex-direction:column;gap:calc(12px * var(--z))}
-.rp u::before,.rp u::after{content:"";width:calc(6px * var(--z));height:calc(6px * var(--z));border-radius:50%;background:var(--ink)}
-body.look-m .rp.l{background:var(--bg);padding-right:1px}
-body.look-m .rp.r{background:var(--bg);padding-left:1px}
-.m.vide{background:#fafbfc}
-body.pres .mini{display:none}
-.bars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.m{position:relative;height:calc(92px * var(--z));border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;transition:background .1s}
+.pop{position:absolute;top:44px;right:-4px;width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;box-shadow:0 14px 40px #0002;z-index:20}
+.pop .lab:first-child{margin-top:0}
+.pop .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0}
+.pop .row+.row{border-top:1px solid var(--line)}
+.pop .act{width:100%;justify-content:flex-start;margin-top:6px;background:var(--soft)}
+
+/* ================= grille ================= */
+.sheet{flex:1;overflow:auto;padding:8px 24px 80px}
+.sec{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin:0 0 16px}
+.sl{font-weight:700;color:var(--ac);font-size:18px;padding-top:4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mini{width:28px;height:28px;border:0;background:transparent;border-radius:8px;color:#a3a9b5;display:inline-flex;align-items:center;justify-content:center;padding:0;opacity:.45;transition:opacity .15s}
+.sec:hover .mini,.mini.on{opacity:1}
+.mini svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mini:hover{background:var(--card);color:var(--ink)}
+.mini.on{color:var(--ac);background:var(--acs)}
+.sec.lk .bars{box-shadow:0 0 0 2px var(--ac)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #0000000a}
+.m{position:relative;height:calc(92px * var(--z));border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;transition:background .1s;cursor:text}
 .m:nth-child(4n){border-right:0}
 .bars .m:nth-last-child(-n+4){border-bottom:0}
 .m.cur{background:#dfeafe}.m.cur .h.hl{background:#cfe0fd}
-.m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4}
+.m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4;line-height:1;pointer-events:none}
+body[data-nums="0"] .m .n{display:none}
+body[data-nums="m"] .m .n{font-size:calc(13px * var(--z));color:#8c93a1;font-weight:600;top:6px}
+body[data-nums="g"] .m .n{font-size:calc(19px * var(--z));color:#6b7383;font-weight:700;top:7px;left:10px}
+body.pres[data-nums="m"] .m .n{font-size:calc(1.1vw * var(--z))}
+body.pres[data-nums="g"] .m .n{font-size:calc(1.6vw * var(--z))}
+body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
+.m.sel{box-shadow:inset 0 0 0 3px var(--ac);background:#f4f8ff}
+.m.vide{background:#fafbfc}
 .h{overflow:hidden;flex:1;display:flex;align-items:center;justify-content:center;height:100%;min-width:0}
 .h+.h{border-left:1px dashed var(--line)}
+.h[draggable]{cursor:grab}.h[draggable]:hover{background:#f7f9fc}.h.drg{opacity:.35}.h.over{background:var(--acs);box-shadow:inset 0 0 0 2px var(--ac)}
+.m.edit .h,.m.edit .n{visibility:hidden}
+.ed{position:absolute;inset:8px;display:flex;align-items:center;gap:6px;z-index:3}
+.ed input::placeholder{color:#c3c8d1;font-weight:500}
+.ed input{flex:1;min-width:0;height:44px;border:2px solid var(--ac);border-radius:9px;font-size:17px;font-weight:600;padding:0 8px;outline:none;font-family:inherit;color:var(--ink);background:var(--card)}
+.dice{width:36px;height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ac);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.dice svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .ch{font-size:calc(27px * var(--z));font-weight:600;white-space:nowrap;letter-spacing:-.01em}
 .m.k2 .ch{font-size:calc(22px * var(--z))}.m.k3 .ch,.m.k4 .ch{font-size:calc(16px * var(--z))}
 .ch .ac{font-size:.8em;position:relative;top:-.4em;margin:0 .03em 0 .04em}
@@ -132,9 +167,46 @@ body.pres .mini{display:none}
 body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
-/* ---------- présentation ---------- */
+/* surligner */
+.h.hl{background:#fff1c9}
+.h.hls{box-shadow:inset 4px 0 0 #e2a30a}.h.hle{box-shadow:inset -4px 0 0 #e2a30a}.h.hls.hle{box-shadow:inset 4px 0 0 #e2a30a,inset -4px 0 0 #e2a30a}
+.h.hlp{background:#ffe08a}
+body.hlmode .m,body.repmode .m{cursor:cell}
+/* reprises */
+.rp{display:flex;position:absolute;top:6px;bottom:6px;align-items:center;gap:calc(3px * var(--z));pointer-events:none;z-index:2}
+.rp.l{left:3px}.rp.r{right:3px;flex-direction:row-reverse}
+.rp.fin{display:none}
+.rp b{align-self:stretch;width:calc(5px * var(--z));background:var(--ink)}
+.rp i{align-self:stretch;width:2px;background:var(--ink)}
+.rp u{display:flex;flex-direction:column;gap:calc(12px * var(--z))}
+.rp u::before,.rp u::after{content:"";width:calc(6px * var(--z));height:calc(6px * var(--z));border-radius:50%;background:var(--ink)}
+.rpn{position:absolute;top:4px;right:calc(16px * var(--z));font-weight:700;font-size:calc(14px * var(--z));color:var(--ink)}
+.m.rpp{background:#e6effd}
+/* affichage « Mesures » */
+body.look-m .rp.fin{display:flex}
+body.look-m .bars{background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none;row-gap:calc(22px * var(--z))}
+body.look-m .m{border:0;border-right:2px solid var(--ink);background:transparent}
+body.look-m .m:nth-child(4n+1){border-left:2px solid var(--ink)}
+body.look-m .h+.h{border-left:0}
+body.look-m .h.hl{background:#fff6dc;box-shadow:none}
+body.look-m .rp{top:0;bottom:0}
+body.look-m .rp.l{left:-2px;background:var(--bg);padding-right:1px}
+body.look-m .rp.r{right:-2px;flex-direction:row-reverse;background:var(--bg);padding-left:1px}
+body.look-m .m.vide{background:transparent}
+
+/* ================= barre de la sélection (en bas, seulement quand il y a quelque chose à faire) ================= */
+.ctx{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#1f2430;color:#fff;border-radius:14px;padding:5px 5px 5px 14px;box-shadow:0 12px 34px #0003;z-index:10;white-space:nowrap}
+.ctx b{font-weight:650;margin-right:8px;display:inline-flex;align-items:center;gap:7px}
+.ctx b::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--ac)}
+.ctx b.thl::before{background:#f0b429}
+.ctx .ib{color:#e8ebf1;height:34px}
+.ctx .ib:hover{background:#ffffff1f}
+.ctx .ib.pri{background:#ffffff1a}
+.ctx .ib.end{background:var(--ac);color:#fff;font-weight:600}
+.ctx .sepv{width:1px;height:20px;background:#ffffff26;margin:0 4px}
+
+/* ================= présentation, écran élève ================= */
 body.pres .pan{display:none}
-body.pres .app{grid-template-columns:1fr}
 body.pres .bar .opt{display:none}
 body.pres .m{height:calc(12vh * var(--z))}
 body.pres .ch{font-size:calc(3.4vw * var(--z))}
@@ -142,152 +214,180 @@ body.pres .m.k2 .ch{font-size:calc(2.6vw * var(--z))}body.pres .m.k3 .ch,body.pr
 body.pres .sim{width:calc(3.4vw * var(--z));height:calc(2.6vw * var(--z))}
 body.pres .sl{font-size:2.4vw}
 body.pres .sec{grid-template-columns:3.5vw 1fr}
+body.pres .mini{display:none}
+body.viewer{background:#fff}
+body.viewer .bar,body.viewer .pan,body.viewer .deck,body.pres .deck,body.viewer .ctx{display:none!important}
+body.viewer .sheet{padding:3vh 3vw}
+.vtools{position:fixed;top:12px;right:12px;display:flex;gap:2px;opacity:0;transition:opacity .2s;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px}
+body.vmove .vtools,.vtools:hover,body.hlmode .vtools,body.repmode .vtools{opacity:1}
+.vtools [data-v="hl"].on{background:#fff1c9;color:#8a5d00}
+.vtools [data-v="rep"].on{background:var(--acs);color:var(--ac)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 14px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none}
 .toast.on{opacity:1}
-/* ---------- mode sombre ---------- */
-body.dark{--bg:#14161b;--card:#1e2229;--ink:#e7eaf0;--mut:#8b93a5;--line:#333a47;--ac:#5b93f0;--acs:#1c2a45;color-scheme:dark}
-body.dark .pan{background:#181b21}
-body.dark .card{background:var(--card)}
-body.dark .ct b{color:#fff}
+
+/* ================= mode sombre ================= */
+body.dark{--bg:#14161b;--card:#1e2229;--ink:#e7eaf0;--mut:#8b93a5;--line:#313845;--soft:#272c35;--ac:#5b93f0;--acs:#1c2a45;
+  --c1:#5b93f0;--c2:#a183ec;--c3:#3cc196;--c4:#f0a13f;color-scheme:dark}
+body.dark .seg button{color:#aeb5c3}
+body.dark .seg button.on,body.dark .ftabs button.on{background:#353b47}
+body.dark .ftabs button{color:#aeb5c3}
+body.dark .ib{color:#d4d9e2}
+body.dark .go{color:#fff}
+body.dark .line>span{color:#a2a9b7}
+body.dark .kb .w{background:#e9ecf1;border-color:#9aa1ad;color:#555d6c}
+body.dark .kb .w.on{background:color-mix(in srgb,var(--c) 40%,#e9ecf1);color:#2a1f52}
+body.dark .kb .b{background:#0d0f13;border-color:#000}
+body.dark .kb .b.on{background:var(--c);color:#fff}
+body.dark .sw{background:#444b58}
 body.dark .dots i{background:#3a404c}body.dark .dots i.on{background:var(--ac)}
-body.dark .pill,body.dark .seg button,body.dark .ib,body.dark .bpm input,body.dark .dice,body.dark .ed input{background:var(--card);color:var(--ink)}
-body.dark .pill.on,body.dark .seg button.on,body.dark .ib.on{background:var(--acs);color:var(--ac)}
-body.dark .go{background:var(--ac);color:#fff}
-body.dark .mini:hover{background:var(--card)}
 body.dark .m.vide{background:#1a1d23}
 body.dark .h[draggable]:hover{background:#252a33}
 body.dark .m.cur{background:#21344f}
+body.dark .m.sel{background:#1f2b40}
 body.dark .h.hl{background:#4a3b12}
 body.dark .h.hlp{background:#6b5415}
 body.dark.look-m .h.hl{background:#3a3014}
 body.dark .m.rpp{background:#22324d}
-body.dark .sw{background:#444b58}
-body.dark #hlB.on,body.dark .vtools [data-v="hl"].on{background:#4a3b12;color:#ffd36b;border-color:#e2a30a}
+body.dark #hlB.on,body.dark .vtools [data-v="hl"].on{background:#4a3b12;color:#ffd36b}
 body.dark .sim{fill:#7d8597}
 body.dark .m .n{color:#5c6475}
+body.dark .ctx{background:#2a303b;border:1px solid #3a414e}
 body.dark.viewer{background:#101216}
 body.dark.viewer .bars{background:#16191e}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="pan" id="pan">
-    <h1>Grilles au hasard</h1>
 
-    <div class="card">
-      <div class="ct"><b>1</b>Quoi jouer</div>
-      <div class="seg big" id="src">
-        <button data-v="ench">Enchaînements</button>
-        <button data-v="qual">Accords seuls</button>
+  <section class="main">
+    <div class="bar">
+      <span class="brand">Grilles au hasard</span>
+      <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
+      </button>
+      <div class="grp">
+        <button class="ib" data-a="back" id="back" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      </div>
+      <div class="grp">
+        <button class="ib" data-a="blank" title="Grille vide, à écrire"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="t">Grille vide</span></button>
+        <button class="ib hid" data-a="fillE" id="fillB" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg><span class="t">Remplir les vides</span></button>
+      </div>
+      <div class="grp">
+        <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button>
+        <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
+      </div>
+      <span class="sp"></span>
+      <div class="grp">
+        <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
+        <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
+        <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="t3">Écran élève</span></button>
+        <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+        <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          <div class="pop hid" id="pop">
+            <div class="lab">Affichage</div>
+            <div class="seg" id="look" style="--c:var(--ac)">
+              <button data-v="cases">Cases</button>
+              <button data-v="mesures">Mesures</button>
+            </div>
+            <div class="lab" style="margin-top:12px">Numéros de mesure</div>
+            <div class="seg" id="nums" style="--c:var(--ac)">
+              <button data-v="0">Aucun</button>
+              <button data-v="p">Petits</button>
+              <button data-v="m">Moyens</button>
+              <button data-v="g">Gros</button>
+            </div>
+            <div class="row" style="margin-top:6px"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
+            <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
+            <div class="row"><span>Suivre au tempo</span><span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span></div>
+            <button class="ib act" data-a="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier la grille en texte</button>
+          </div>
+        </span>
       </div>
     </div>
-
-    <div class="card">
-      <div class="ct"><b>2</b>Tonalités <span><a data-a="kall">Toutes</a> · <a data-a="knone">Aucune</a></span></div>
-      <div class="pills keys" id="keys"></div>
-    </div>
-
-    <div class="card" id="ench">
-      <div class="ct"><b>3</b>Enchaînement</div>
-      <div class="pills" id="type"></div>
-      <div class="gt" style="margin-top:12px">Accords à jouer</div>
-      <div class="pills" id="deg"></div>
-      <div id="togG" style="margin-top:10px">
-        <div class="seg" id="tog">
-          <button data-v="1">Enchaînés</button>
-          <button data-v="0">Mélangés</button>
+    <div class="stage"><div class="sheet" id="sheet"></div>
+    <div class="ctx hid" id="ctx"></div></div>
+    <div class="deck" id="pan">
+    <section class="box" style="--c:var(--c1)">
+      <header><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>Accords
+        <div class="seg" id="src" style="margin-left:auto">
+          <button data-v="ench">Enchaînements</button>
+          <button data-v="qual">Accords seuls</button>
+        </div></header>
+      <div id="ench">
+        <div class="lab">Enchaînement</div>
+        <div class="pills" id="type"></div>
+        <div class="lab">Accords à jouer
+          <span id="togG"><span class="seg" id="tog">
+            <button data-v="1" title="Garder les accords de l'enchaînement ensemble">Enchaînés</button>
+            <button data-v="0" title="Mélanger les accords choisis">Mélangés</button>
+          </span></span>
+        </div>
+        <div class="pills" id="deg"></div>
+      </div>
+      <div id="qual" class="hid">
+        <div class="ftabs" id="ftabs"></div>
+        <div class="pills fchips" id="quals"></div>
+        <div class="lab">Dans chaque tonalité <span class="tot" id="qtot"></span></div>
+        <div class="seg" id="qmode">
+          <button data-v="mix" title="Chaque tonalité reçoit un des accords choisis, au hasard">Un des accords, au hasard</button>
+          <button data-v="all" title="Chaque accord choisi, dans chaque tonalité">Tous les accords choisis</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card hid" id="qual">
-      <div class="ct"><b>3</b>Accords</div>
-      <div id="quals"></div>
-      <div class="seg" id="qmode">
-        <button data-v="mix">Une par tonalité</button>
-        <button data-v="all">Toutes les combinaisons</button>
-      </div>
-    </div>
+    <section class="box" style="--c:var(--c2)">
+      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M13 4v10M8 14v6M13 14v6M18 14v6"/></svg></i>Tonalités <span><a data-a="kall">Toutes</a> · <a data-a="knone">Aucune</a></span></header>
+      <div class="kb" id="keys"></div>
+    </section>
 
-    <div class="card">
-      <div class="ct"><b>4</b>Forme</div>
-      <div class="seg" id="form">
-        <button data-v="libre">Libre</button>
-        <button data-v="ab">AB</button>
-        <button data-v="aba">ABA</button>
-        <button data-v="aaba">AABA</button>
+    <section class="box" style="--c:var(--c3)">
+      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg></i>Grille</header>
+      <div class="line"><span>Forme</span>
+        <div class="seg" id="form">
+          <button data-v="libre">Libre</button>
+          <button data-v="ab">AB</button>
+          <button data-v="aba">ABA</button>
+          <button data-v="aaba">AABA</button>
+          <button data-v="perso" title="Construire ta propre forme">Perso</button>
+        </div>
       </div>
-      <div class="gt" id="barsT" style="margin-top:12px">Mesures</div>
-      <div class="seg" id="bars">
-        <button data-v="auto">Auto</button>
-        <button data-v="4">4</button>
-        <button data-v="8">8</button>
-        <button data-v="12">12</button>
-        <button data-v="16">16</button>
-      </div>
-      <div id="linesG">
-        <div class="gt" style="margin-top:12px">Lignes</div>
+      <div class="line" id="custG"><span>Sections</span><div class="cust" id="cust"></div></div>
+      <div class="line" id="linesG"><span>Lignes</span>
         <div class="seg" id="lines">
           <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
           <button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="ct"><b>5</b>Accords par mesure</div>
-      <div class="seg big" id="cpb">
-        <button data-v="1">1</button>
-        <button data-v="2">2</button>
-        <button data-v="4">4</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ct"><b>6</b>Règles</div>
-      <div class="row"><span>Cohérence</span><button class="sw" id="coh"></button></div>
-      <div class="gt" style="margin-top:8px">Un accord peut revenir</div>
-      <div class="seg" id="rep">
-        <button data-v="oui">Oui</button>
-        <button data-v="ligne">Pas dans la ligne</button>
-        <button data-v="non">Jamais</button>
-      </div>
-    </div>
-  </aside>
-
-  <section class="main">
-    <div class="bar">
-      <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
-        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
-      </button>
-      <button class="ib" data-a="back" id="back" title="Grille précédente (←)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S)"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Surligner</button>
-      <button class="ib" data-a="rep" id="repB" title="Placer des reprises (R)"><svg viewBox="0 0 24 24"><path d="M5 4v16M8 4v16M11 9.5v.01M11 14.5v.01M19 4v16M16 4v16M13 9.5v.01M13 14.5v.01" stroke-width="2.2"/></svg>Reprise</button>
-      <button class="ib hid" data-a="hlClear" id="hlX" title="Tout retirer (surlignage ou reprises)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <button class="ib" data-a="blank" title="Grille vide"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg>Grille vide</button>
-      <button class="ib" data-a="fillE" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Remplir les vides</button>
-      <span class="sp"></span>
-      <button class="ib" data-a="play" id="play" title="Suivre la grille"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button>
-      <span class="bpm"><input id="bpm" type="number" min="30" max="320"> bpm</span>
-      <span class="dots" id="dots"><i></i><i></i><i></i><i></i></span>
-      <span class="opt" style="width:8px"></span>
-      <button class="ib opt" data-a="copy" title="Copier la grille en texte"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
-      <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg>Écran élève</button>
-      <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-        <div class="pop hid" id="pop">
-          <div class="gt">Affichage</div>
-          <div class="seg" id="look">
-            <button data-v="cases">Cases</button>
-            <button data-v="mesures">Mesures</button>
-          </div>
-          <div class="row" style="margin-top:8px"><span>Taille des accords</span><span class="zm"><button class="ib" data-a="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-a="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span></div>
-          <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
-          <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
+      <div class="line" id="barsG"><span id="barsT">Mesures</span>
+        <div class="seg" id="bars">
+          <button data-v="auto">Auto</button>
+          <button data-v="4">4</button>
+          <button data-v="8">8</button>
+          <button data-v="12">12</button>
+          <button data-v="16">16</button>
         </div>
-      </span>
-      <button class="ib" data-a="pres" id="presB" title="Présentation (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+      <div class="line"><span>Accords par mesure</span>
+        <div class="seg" id="cpb">
+          <button data-v="1" title="1 accord par mesure"><svg class="bi" viewBox="0 0 30 14"><rect x="1" y="1" width="28" height="12" rx="2"/></svg>1</button>
+          <button data-v="2" title="2 accords par mesure"><svg class="bi" viewBox="0 0 30 14"><rect x="1" y="1" width="28" height="12" rx="2"/><path d="M15 3v8"/></svg>2</button>
+          <button data-v="4" title="4 accords par mesure"><svg class="bi" viewBox="0 0 30 14"><rect x="1" y="1" width="28" height="12" rx="2"/><path d="M8 3v8M15 3v8M22 3v8"/></svg>4</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="box" style="--c:var(--c4)">
+      <header><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg></i>Hasard</header>
+      <div class="line"><span>Cohérence</span><button class="sw" id="coh" title="Enchaîner les accords de façon logique"></button></div>
+      <div class="line col"><span>Un accord peut revenir</span>
+        <div class="seg" id="rep">
+          <button data-v="oui">Oui</button>
+          <button data-v="ligne">Pas dans la ligne</button>
+          <button data-v="non">Jamais</button>
+        </div>
+      </div>
+    </section>
     </div>
-    <div class="sheet" id="sheet"></div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -328,7 +428,7 @@ const QUALS = QFAM.flatMap(f => f[1]);
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
 const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix',
-  cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', dark:false, vdark:false, coh:true, bpm:100 };
+  cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
 const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringify(S)); };
@@ -423,7 +523,11 @@ function fill(items, bars, ban, norep) {
 
 /* ======================= générer ======================= */
 let hist = [], cur = null;
+const nbOf = pt => pt.nb || cur.bars;          // mesures d'une section (forme perso) ou de toute la grille
+const seqOf = () => (S.seq && S.seq.length ? S.seq : ['A', 'B', 'C']);
 function layout() {
+  if (S.form === 'perso') { const seq = seqOf(), let_ = [...new Set(seq)];
+    return { parts: let_.length, pat: seq.map(l => let_.indexOf(l)), labs: seq.slice(), pb: let_.map(l => (S.sbars || {})[l] || 8) }; }
   if (S.form === 'libre') { const n = +S.lines; return { parts: n, pat: [...Array(n).keys()], labs: Array(n).fill('') }; }
   const pat = { ab: 'AB', aba: 'ABA', aaba: 'AABA' }[S.form];
   return { parts: 2, pat: [...pat].map(c => c === 'A' ? 0 : 1), labs: [...pat] };
@@ -439,7 +543,7 @@ function generate(only) {
   const items = buildItems();
   if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
   const L = layout(), bars = barsCount(items);
-  const same = cur && cur.bars === bars && cur.form === S.form;
+  const same = cur && cur.bars === bars && cur.form === S.form && JSON.stringify(cur.pb) === JSON.stringify(L.pb);
   const old = same ? cur.parts : [];
   const parts = [];
   for (let i = 0; i < L.parts; i++) {
@@ -450,30 +554,30 @@ function generate(only) {
     if (parts[i]) continue;
     const ban = new Set();
     if (S.rep === 'non') parts.forEach(p => p && p.used.forEach(k => ban.add(k)));
-    let f = fill(items, bars, ban, S.rep !== 'oui');
+    const nb = L.pb ? L.pb[i] : bars;
+    let f = fill(items, nb, ban, S.rep !== 'oui');
     if (S.rep === 'oui' && L.parts > 1) {           // varier : éviter de reprendre la ligne d'avant telle quelle
       const soft = new Set(); parts.forEach(p => p && p.used.forEach(k => soft.add(k)));
       if (items.some(it => !soft.has(keyOf(it)))) {
         const fresh = items.filter(it => !soft.has(keyOf(it)));
-        if (fresh.reduce((s, it) => s + it.len, 0) >= bars * Q) f = fill(fresh, bars, new Set(), false);
+        if (fresh.reduce((s, it) => s + it.len, 0) >= nb * Q) f = fill(fresh, nb, new Set(), false);
       }
     }
-    parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false };
+    parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false, nb: L.pb ? nb : undefined };
   }
   if (cur) hist.push(cur);
   if (hist.length > 30) hist.shift();
-  cur = { parts, pat: L.pat, labs: L.labs, bars, form: S.form };
+  cur = { parts, pat: L.pat, labs: L.labs, bars, form: S.form, pb: L.pb };
   render();
 }
 function swapSlots(p1, s1, p2, s2) {
   if (!cur || (p1 === p2 && s1 === s2)) return;
-  const tot = cur.bars * Q;
-  const sl = cur.parts.map(pt => { const a = Array(tot).fill(null); pt.ev.forEach(e => a[e.start] = e.c); return a; });
+  const sl = cur.parts.map(pt => { const a = Array(nbOf(pt) * Q).fill(null); pt.ev.forEach(e => a[e.start] = e.c); return a; });
   const ends = cur.parts.map(pt => Math.max(0, ...pt.ev.map(e => e.start + e.dur)));
   [sl[p1][s1], sl[p2][s2]] = [sl[p2][s2], sl[p1][s1]];
   const parts = cur.parts.map((pt, i) => {
     if (i !== p1 && i !== p2) return pt;
-    const a = sl[i], ev = [];
+    const a = sl[i], ev = [], tot = a.length;
     const last = a.reduce((m, c, j) => c ? j : m, -1);
     const end = Math.min(tot, Math.max(ends[i], last + Q / +S.cpb));
     for (let j = 0; j < tot; j++) if (a[j]) { let k = j + 1; while (k < tot && !a[k]) k++; ev.push({ c: a[j], start: j, dur: Math.max(1, Math.min(k - j, a[j].dur || Q / +S.cpb)) }); }
@@ -538,19 +642,40 @@ function randomBar(pi, b, n) {
 function blank() {
   const L = layout(), bars = S.bars === 'auto' ? (S.form === 'libre' && +S.lines === 1 ? 8 : S.form === 'libre' ? 4 : 8) : +S.bars;
   if (cur) hist.push(cur);
-  cur = { parts: Array.from({ length: L.parts }, () => ({ ev: [], used: [], end: 0, lock: false })), pat: L.pat, labs: L.labs, bars, form: S.form };
+  cur = { parts: Array.from({ length: L.parts }, (_, i) => ({ ev: [], used: [], end: 0, lock: false, nb: L.pb ? L.pb[i] : undefined })), pat: L.pat, labs: L.labs, bars, form: S.form, pb: L.pb };
   render();
 }
 function fillEmpty() {
   if (!cur) return;
   const before = cur;
-  cur.parts.forEach((p, pi) => { for (let b = 0; b < cur.bars; b++) if (barsOf(cur.parts[pi], cur.bars)[b].empty) { const r = randomBar(pi, b); if (!r) return; setBar(pi, b, r); hist.pop(); } });
+  cur.parts.forEach((p, pi) => { for (let b = 0; b < nbOf(cur.parts[pi]); b++) if (barsOf(cur.parts[pi], cur.bars)[b].empty) { const r = randomBar(pi, b); if (!r) return; setBar(pi, b, r); hist.pop(); } });
   if (cur !== before) { hist.push(before); render(); }
 }
 /* éditeur d'une mesure */
 /* ---- sélection de mesures (⌘-clic, ⇧-clic), puis Surligner ou Reprise ---- */
 let sel = [], selLast = null;          // sel = indices globaux des mesures (data-i)
-function paintSel() { document.querySelectorAll('#sheet .m').forEach(m => m.classList.toggle('sel', sel.includes(+m.dataset.i))); }
+function paintSel() { document.querySelectorAll('#sheet .m').forEach(m => m.classList.toggle('sel', sel.includes(+m.dataset.i))); renderCtx(); }
+/* barre du bas : apparaît seulement quand il y a quelque chose à faire */
+const ICX = {
+  hl: '<svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>',
+  rep: '<svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
+function renderCtx() {
+  const el = document.getElementById('ctx'); if (!el) return;
+  const marks = cur && cur.parts.some(p => hlMode === 'rep' ? (p.reps || []).length : (p.hl || []).length);
+  if (sel.length) el.innerHTML = `<b>${sel.length} mesure${sel.length > 1 ? 's' : ''}</b><button class="ib pri" data-c="hl">${ICX.hl}Surligner</button><button class="ib pri" data-c="rep">${ICX.rep}Reprise</button><span class="sepv"></span><button class="ib" data-c="none" title="Désélectionner (Échap)">${ICX.x}</button>`;
+  else if (hlMode) el.innerHTML = `<b class="${hlMode === 'hl' ? 'thl' : ''}">${hlMode === 'hl' ? 'Surligner' : 'Reprise'}</b>${marks ? `<button class="ib" data-c="clr">Tout effacer</button>` : ''}<button class="ib end" data-c="done">Terminé</button>`;
+  el.classList.toggle('hid', !sel.length && !hlMode);
+}
+document.getElementById('ctx').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const c = b.dataset.c;
+  if (c === 'hl') act.hl(); else if (c === 'rep') act.rep();
+  else if (c === 'none') { sel = []; selLast = null; paintSel(); }
+  else if (c === 'clr') act.hlClear();
+  else if (c === 'done') { hlMode = null; render(); }
+});
 function selClick(m, range) {
   const i = +m.dataset.i;
   if (range && selLast !== null) { const a = Math.min(selLast, i), b = Math.max(selLast, i); for (let k = a; k <= b; k++) if (!sel.includes(k)) sel.push(k); }
@@ -626,6 +751,7 @@ function chordHTML(c) {
 }
 const chordTxt = c => !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
 function barsOf(part, bars) {
+  bars = part.nb || bars;
   const out = [];
   for (let b = 0; b < bars; b++) {
     const s0 = b * Q, s1 = s0 + Q;
@@ -650,7 +776,7 @@ const IC = {
   ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function render() {
-  send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, vdark: !!S.vdark });
+  send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark });
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
@@ -679,6 +805,7 @@ function render() {
     if (!hs[i + 1] || !hs[i + 1].classList.contains('hl')) h.classList.add('hle'); });
   document.body.classList.toggle('hlmode', hlMode);
   document.body.classList.toggle('look-m', S.look === 'mesures');
+  document.body.dataset.nums = S.nums || 'p';
   const secs = [...sh.querySelectorAll('.sec')];
   secs.forEach((sec, si) => {
     const ms = [...sec.querySelectorAll('.m')], reps = cur.parts[cur.pat[si]].reps || [];
@@ -691,7 +818,8 @@ function render() {
   document.querySelectorAll('#hlB,.vtools [data-v="hl"]').forEach(x => x.classList.toggle('on', hlMode === 'hl'));
   document.querySelectorAll('#repB,.vtools [data-v="rep"]').forEach(x => x.classList.toggle('on', hlMode === 'rep'));
   document.body.classList.toggle('repmode', hlMode === 'rep');
-  document.getElementById('hlX').classList.toggle('hid', !cur.parts.some(p => (p.hl && p.hl.length) || (p.reps && p.reps.length)));
+  renderCtx();
+  document.getElementById('fillB').classList.toggle('hid', !cur.parts.some(p => barsOf(p, cur.bars).some(h => h.empty)));
   totalBars = n;
   fitChords();
 }
@@ -712,13 +840,23 @@ function seg(id, key, cb) {
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); paint(); cb ? cb() : generate(); };
 }
 function paint() {
-  document.getElementById('keys').innerHTML = KEYS.map(k => `<button class="pill${S.keys.includes(k) ? ' on' : ''}" data-k="${k}">${keyLabel(k)}</button>`).join('');
+  const W = '(100% - 6px) / 7', kb = document.getElementById('keys');
+  if (!kb.children.length) kb.innerHTML = ['C','D','E','F','G','A','B'].map((k, i) => `<button class="w${S.keys.includes(k) ? ' on' : ''}" data-k="${k}" style="left:calc(${W} * ${i} + ${i}px)">${k}</button>`).join('') +
+    [['Db',1],['Eb',2],['Gb',4],['Ab',5],['Bb',6]].map(([k, n]) => `<button class="b${S.keys.includes(k) ? ' on' : ''}" data-k="${k}" style="left:calc(${W} * ${n - 0.31} + ${n - 0.5}px)">${keyLabel(k)}</button>`).join('');
+  kb.querySelectorAll('button').forEach(b => b.classList.toggle('on', S.keys.includes(b.dataset.k)));   // pas de redessin : rien ne bouge
   document.getElementById('type').innerHTML = Object.entries(TYPES).map(([id, t]) => `<button class="pill${S.type === id ? ' on' : ''}" data-t="${id}">${t.lab}</button>`).join('');
   const on = degOn(), T = TYPES[S.type];
-  document.getElementById('deg').innerHTML = T.d.map((d, i) => `<button class="pill${on[i] ? ' on' : ''}" data-d="${i}">${d[0]} <span style="opacity:.6">${d[3].replace(/\(b(\d)\)/g, '(♭$1)')}</span></button>`).join('');
+  document.getElementById('deg').innerHTML = T.d.map((d, i) => `<button class="pill${on[i] ? ' on' : ''}" data-d="${i}">${d[0]} <span class="q">${d[3].replace(/\(b(\d)\)/g, '(♭$1)')}</span></button>`).join('');
   document.getElementById('togG').classList.toggle('hid', on.filter(Boolean).length < 2);
-  document.getElementById('quals').innerHTML = QFAM.map((f, fi) => `<div class="fam"><div class="gt">${f[0]} <a data-fam="${fi}">${f[1].every(q => S.quals.includes(q[0])) ? 'Aucun' : 'Tous'}</a></div><div class="pills">` +
-    f[1].map(q => `<button class="pill${S.quals.includes(q[0]) ? ' on' : ''}" data-q="${q[0]}">${q[1]}</button>`).join('') + '</div></div>').join('');
+  const ft = S.ftab || 0, F = QFAM[ft][1];
+  document.getElementById('ftabs').innerHTML = QFAM.map((f, fi) => { const n = f[1].filter(q => S.quals.includes(q[0])).length;
+    return `<button class="${fi === ft ? 'on' : ''}" data-ft="${fi}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
+  document.getElementById('quals').innerHTML = F.map(q => `<button class="pill${S.quals.includes(q[0]) ? ' on' : ''}" data-q="${q[0]}">${q[1]}</button>`).join('') +
+    `<button class="pill all" data-fam="${ft}">${F.every(q => S.quals.includes(q[0])) ? 'Aucun' : 'Tous'}</button>`;
+  const nk = S.keys.length, nq = QUALS.filter(q => S.quals.includes(q[0])).length;
+  document.getElementById('qtot').textContent = nk && nq ? '= ' + (S.qmode === 'all' ? nk * nq : nk) + ' accords' : '';
+  document.body.classList.toggle('nodeck', !!S.nodeck);
+  document.getElementById('deckB').classList.toggle('on', !S.nodeck);
   document.getElementById('ench').classList.toggle('hid', S.src !== 'ench');
   document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
@@ -727,11 +865,31 @@ function paint() {
   document.getElementById('vdark').classList.toggle('on', !!S.vdark);
   if (!VUE) document.body.classList.toggle('dark', !!S.dark);
   document.getElementById('linesG').classList.toggle('hid', S.form !== 'libre');
+  document.getElementById('barsG').classList.toggle('hid', S.form === 'perso');
+  document.getElementById('custG').classList.toggle('hid', S.form !== 'perso');
+  const seq = seqOf(), sb = S.sbars || {};
+  document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
+    `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
   ['src', 'tog', 'qmode', 'cpb', 'form', 'bars', 'lines', 'rep'].forEach(id => seg(id, id));
   seg('look', 'look', () => cur && render());
+  seg('nums', 'nums', () => cur && render());
 }
 document.getElementById('pan').addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.ft) { S.ftab = +t.dataset.ft; save(); paint(); return; }
+  const NBS = [1, 2, 4, 6, 8, 10, 12, 16, 24, 32], LETS = 'ABCDEFGH';
+  if (t.dataset.sl !== undefined || t.dataset.sm || t.dataset.sp || t.dataset.sx !== undefined || t.dataset.sadd) {
+    const seq = seqOf().slice(); S.sbars = Object.assign({}, S.sbars);
+    if (t.dataset.sadd) { const used = new Set(seq); seq.push([...LETS].find(l => !used.has(l)) || 'A'); }
+    else if (t.dataset.sx !== undefined) seq.splice(+t.dataset.sx, 1);
+    else if (t.dataset.sl !== undefined) {        // lettres des autres sections + une nouvelle, dans l'ordre
+      const i = +t.dataset.sl, others = new Set(seq.filter((_, j) => j !== i));
+      const opts = [...LETS].filter(l => others.has(l)); const nw = [...LETS].find(l => !others.has(l)); if (nw) opts.push(nw);
+      opts.sort(); seq[i] = opts[(opts.indexOf(seq[i]) + 1) % opts.length]; }
+    else { const l = t.dataset.sm || t.dataset.sp, v = S.sbars[l] || 8, k = NBS.indexOf(v) < 0 ? 4 : NBS.indexOf(v);
+      S.sbars[l] = NBS[Math.max(0, Math.min(NBS.length - 1, k + (t.dataset.sp ? 1 : -1)))]; }
+    S.seq = seq; save(); paint(); generate(); return;
+  }
   if (t.dataset.k) { const k = t.dataset.k; S.keys = S.keys.includes(k) ? S.keys.filter(x => x !== k) : S.keys.concat(k); }
   else if (t.dataset.t) S.type = t.dataset.t;
   else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); }
@@ -764,12 +922,12 @@ function playSeq() {
   const out = []; let base = 0;
   cur.pat.forEach(pi => {
     const reps = cur.parts[pi].reps || [], done = new Map();
-    for (let b = 0, g = 0; b < cur.bars && g < 2000; g++) {
+    for (let b = 0, g = 0, nb = nbOf(cur.parts[pi]); b < nb && g < 2000; g++) {
       out.push(base + b);
       const r = reps.find(r => r.b === b);
       if (r && (done.get(r) || 1) < r.n) { done.set(r, (done.get(r) || 1) + 1); b = r.a; } else b++;
     }
-    base += cur.bars;
+    base += nbOf(cur.parts[pi]);
   });
   return out.length ? out : [0];
 }
@@ -814,10 +972,11 @@ const act = {
     const clr = hlMode === 'hl' ? { hl: [] } : hlMode === 'rep' ? { reps: [] } : { hl: [], reps: [] };
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
+  deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
-function setZoom(z) { S.zoom = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; if (VUE) localStorage.setItem('ctm-grilles-vue-zoom', S.zoom); else save(); document.documentElement.style.setProperty('--z', S.zoom); if (cur) fitChords(); }
+function setZoom(z) { S.zoom = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; if (VUE) localStorage.setItem('ctm-grilles-vue-zoom', S.zoom); else save(); document.documentElement.style.setProperty('--z', S.zoom); const zv = document.getElementById('zv'); if (zv) zv.textContent = Math.round(S.zoom / 1.2 * 100) + ' %'; if (cur) fitChords(); }
 if (VUE) S.zoom = +localStorage.getItem('ctm-grilles-vue-zoom') || 1.2;
 setZoom(S.zoom);
 let drag = null, hlMode = null, hlDrag = null;
@@ -908,7 +1067,7 @@ if (VUE) {
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; document.body.classList.toggle('dark', !!m.vdark); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'bar') {
         document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -918,7 +1077,7 @@ if (VUE) {
   }
 } else {
   if (bc) bc.onmessage = ({ data: m }) => {
-    if (m.t === 'hello') send({ t: 'state', cur, look: S.look, vdark: !!S.vdark });
+    if (m.t === 'hello') send({ t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark });
     else if (m.t === 'edit') { if (JSON.stringify(m.cur) === JSON.stringify(cur)) return; if (cur) hist.push(cur); cur = m.cur; render(); }
     else if (m.t === 'undo') act.back();
     else if (m.t === 'vdark') { S.vdark = m.v; save(); paint(); render(); }
