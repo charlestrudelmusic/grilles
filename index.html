@@ -130,7 +130,7 @@ body.viewer.vhide .pdot{display:none!important}
 .dots i{width:7px;height:7px;border-radius:50%;background:#d3d8e0}
 .dots i.on{background:var(--ac)}
 .zm{display:inline-flex;gap:2px;background:var(--soft);border-radius:9px;padding:2px}
-.zm .ib{height:28px;min-width:30px;padding:0}
+.zm .ib{height:28px;min-width:30px;padding:0}.zm .ib[data-a="vue"]{padding:0 8px}
 .zm{align-items:center}.zv{font-size:12px;color:var(--mut);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .gearW{position:relative}
 .pop{position:absolute;top:44px;right:-4px;width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;box-shadow:0 14px 40px #0002;z-index:20}
@@ -316,7 +316,7 @@ body.dark.viewer .bars{background:#16191e}
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
         <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
-        <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="t3">Écran élève</span></button>
+        <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="t3">Écran élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           <div class="pop hid" id="pop">
@@ -1193,6 +1193,7 @@ const act = {
   rep: () => { if (applySel('rep')) return; hlMode = hlMode === 'rep' ? null : 'rep'; if (cur) render(); },
   gear: () => document.getElementById('pop').classList.toggle('hid'),
   zin: () => setZoom(S.zoom + 0.15), zout: () => setZoom(S.zoom - 0.15),
+  vzin: () => vzSet(vzGet() + 0.15), vzout: () => vzSet(vzGet() - 0.15),
   hlClear: () => { if (!cur) return; hist.push(cur);
     const clr = hlMode === 'hl' ? { hl: [], hlc: {} } : hlMode === 'rep' ? { reps: [] } : { hl: [], hlc: {}, reps: [] };
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
@@ -1205,6 +1206,11 @@ const act = {
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
 function setZoom(z) { S.zoom = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; if (VUE) localStorage.setItem('ctm-grilles-vue-zoom', S.zoom); else save(); document.documentElement.style.setProperty('--z', S.zoom); const zv = document.getElementById('zv'); if (zv) zv.textContent = Math.round(S.zoom / 1.2 * 100) + ' %'; if (cur) fitChords(); }
 if (VUE) S.zoom = +localStorage.getItem('ctm-grilles-vue-zoom') || 1.2;
+/* taille à l'écran élève, réglée d'ici (même réglage que − + dans sa fenêtre) */
+const vzGet = () => +localStorage.getItem('ctm-grilles-vue-zoom') || 1.2;
+function vzShow() { const e = document.getElementById('vzv'); if (e) e.textContent = Math.round(vzGet() / 1.2 * 100) + ' %'; }
+function vzSet(z) { z = Math.round(Math.min(2.6, Math.max(0.7, z)) * 100) / 100; localStorage.setItem('ctm-grilles-vue-zoom', z); send({ t: 'vz', z }); vzShow(); }
+if (!VUE) { vzShow(); window.addEventListener('storage', e => { if (e.key === 'ctm-grilles-vue-zoom') vzShow(); }); }
 setZoom(S.zoom);
 let drag = null, hlMode = null, hlDrag = null;
 document.addEventListener('fullscreenchange', () => { if (!VUE && !document.fullscreenElement) document.body.classList.remove('pres'); });
@@ -1319,6 +1325,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; }
       else if (m.t === 'ptrxy') {
         const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
