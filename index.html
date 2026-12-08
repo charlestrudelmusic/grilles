@@ -1443,7 +1443,7 @@ if (VUE) {
 }
 /* ======================= PDF : projeter une page à l'écran élève ======================= */
 /* Le fichier reste dans l'ordinateur (IndexedDB du navigateur, 10 derniers). Les deux fenêtres lisent la même base. */
-var pScrolling = false, pZoomT = 0, PDFJS = null, pdoc = null, pdocId = null, pdrawN = 0, prTask = null, pNum = 0, pPtrT = 0, pPtrMsg = null, pScT = 0;
+var pShownKey = '', pScrolling = false, pZoomT = 0, PDFJS = null, pdoc = null, pdocId = null, pdrawN = 0, prTask = null, pNum = 0, pPtrT = 0, pPtrMsg = null, pScT = 0;
 function pdfDb() { return new Promise((ok, ko) => { const r = indexedDB.open('ctm-grilles-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
 async function pdfDo(mode, fn) { const db = await pdfDb(); return new Promise((ok, ko) => { const tx = db.transaction('f', mode), r = fn(tx.objectStore('f')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); }
 async function pdfLib() {
@@ -1553,9 +1553,10 @@ function pdfPaint() {
 function pdfFromState(m) {
   const on = m.view === 'pdf'; document.body.classList.toggle('pm', on);
   if (!on) { document.getElementById('pdot').style.display = 'none'; return; }
-  const a = JSON.stringify(Object.assign({}, S.pdf, { sf: 0, sx: 0, sy: 0 })), b = JSON.stringify(Object.assign({}, m.pdf, { sf: 0, sx: 0, sy: 0 }));
+  // redessiner seulement si le fichier, la page, le cadrage ou le zoom ont changé (pas pour un simple défilement)
+  const k = JSON.stringify(Object.assign({}, m.pdf, { sf: 0, sx: 0, sy: 0 }));
   S.pdf = m.pdf; S.view = 'pdf';
-  if (a !== b || !document.getElementById('pcv').width) { pdfLayout(); pdfDraw(); } else pdfScroll();
+  if (k !== pShownKey) { pShownKey = k; pdfLayout(); pdfDraw(); } else pdfScroll();
 }
 function pdfDot(m) {
   const d = document.getElementById('pdot'), cv = document.getElementById('pcv');
