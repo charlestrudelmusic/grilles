@@ -91,6 +91,9 @@ body.nodeck .deck{display:none}
 .sc:hover .scx{display:block}
 .sca{width:30px;height:30px;border:1px dashed var(--c);background:transparent;border-radius:9px;color:var(--c);font-size:16px}
 .playw{display:inline-flex;align-items:center;gap:2px}
+.ib.hidn{background:#fdebc8;color:#8a5d00;font-weight:650}
+body.dark .ib.hidn{background:#4a3b12;color:#ffd36b}
+body.viewer.vhide .sheet,body.viewer.vhide .vtools{visibility:hidden}
 .rpi{width:22px!important}
 .rpi circle{fill:currentColor;stroke:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
@@ -290,6 +293,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="grp">
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
+        <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
         <button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="t3">Écran élève</span></button>
         <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -872,7 +876,7 @@ const IC = {
   ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
 };
 function render() {
-  send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark });
+  send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark, vhide: !!S.vhide });
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
@@ -960,6 +964,9 @@ function paint() {
   document.getElementById('coh').classList.toggle('on', S.coh);
   document.getElementById('dark').classList.toggle('on', !!S.dark);
   document.getElementById('vdark').classList.toggle('on', !!S.vdark);
+  document.getElementById('vhB').classList.toggle('hidn', !!S.vhide);
+  document.getElementById('vhT').textContent = S.vhide ? 'Caché à l\'élève' : '';
+  document.getElementById('vhI').innerHTML = S.vhide ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.4M6.6 6.6A17 17 0 0 0 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>';
   if (!VUE) document.body.classList.toggle('dark', !!S.dark);
   document.getElementById('linesG').classList.toggle('hid', S.form !== 'libre');
   document.getElementById('barsG').classList.toggle('hid', S.form === 'perso');
@@ -1072,6 +1079,7 @@ const act = {
     cur = Object.assign({}, cur, { parts: cur.parts.map(p => Object.assign({}, p, clr)) }); render(); },
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
+  vhide: () => { S.vhide = !S.vhide; save(); paint(); send({ t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark, vhide: !!S.vhide }); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
@@ -1148,6 +1156,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
   else if (e.key === 'ArrowLeft') act.back();
   else if (e.key === 'p' || e.key === 'P') act.pres();
+  else if (e.key === 'h' || e.key === 'H') act.vhide();
   else if (e.key === 'Escape') { if (hlMode) { hlMode = null; render(); } else document.body.classList.remove('pres'); }
   else if (e.key === 'r' || e.key === 'R') act.rep();
   else if (e.key === 's' || e.key === 'S') act.hl();
@@ -1166,7 +1175,7 @@ if (VUE) {
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'bar') {
         document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -1176,7 +1185,7 @@ if (VUE) {
   }
 } else {
   if (bc) bc.onmessage = ({ data: m }) => {
-    if (m.t === 'hello') send({ t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark });
+    if (m.t === 'hello') send({ t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark, vhide: !!S.vhide });
     else if (m.t === 'edit') { if (JSON.stringify(m.cur) === JSON.stringify(cur)) return; if (cur) hist.push(cur); cur = m.cur; render(); }
     else if (m.t === 'undo') act.back();
     else if (m.t === 'vdark') { S.vdark = m.v; save(); paint(); render(); }
