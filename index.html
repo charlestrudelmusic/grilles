@@ -170,6 +170,7 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 .dice svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
 .ch{font-size:calc(27px * var(--z));font-weight:600;white-space:nowrap;letter-spacing:-.01em}
 .m.k2 .ch{font-size:calc(22px * var(--z))}.m.k3 .ch,.m.k4 .ch{font-size:calc(16px * var(--z))}
+.ch.gam{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}.ch.gam b{font-weight:600}.ch.gam small{font-size:.5em;font-weight:500;opacity:.8;margin-top:.15em}
 .ch .ac{font-size:.8em;position:relative;top:-.4em;margin:0 .03em 0 .04em}
 .ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
 .h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
@@ -334,6 +335,7 @@ body.dark.viewer .bars{background:#16191e}
         <div class="seg" id="src" style="margin-left:auto">
           <button data-v="ench">Enchaînements</button>
           <button data-v="qual">Accords seuls</button>
+          <button data-v="gam">Gammes</button>
         </div></header>
       <div id="ench">
         <div class="lab">Enchaînement</div>
@@ -353,6 +355,15 @@ body.dark.viewer .bars{background:#16191e}
         <div class="seg" id="qmode">
           <button data-v="mix" title="Chaque tonalité reçoit un des accords choisis, au hasard">Un des accords, au hasard</button>
           <button data-v="all" title="Chaque accord choisi, dans chaque tonalité">Tous les accords choisis</button>
+        </div>
+      </div>
+      <div id="gam" class="hid">
+        <div class="lab">Gammes</div>
+        <div class="pills" id="gams"></div>
+        <div class="lab">Dans chaque tonalité <span class="tot" id="gtot"></span></div>
+        <div class="seg" id="gmode">
+          <button data-v="mix" title="Chaque tonalité reçoit une des gammes choisies, au hasard">Une des gammes, au hasard</button>
+          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité">Toutes les gammes choisies</button>
         </div>
       </div>
     </section>
@@ -447,10 +458,13 @@ const QFAM = [
   ['Dim. / aug.',[['mi7(♭5)','mi7(♭5)'],['°7','°7'],['°','°'],['+','+']]],
 ];
 const QUALS = QFAM.flatMap(f => f[1]);
+/* Gammes : [code, nom dans le titre, bouton] */
+const GAMS = [['maj','majeur','Majeure'],['mh','mineur harmonique','Mineure harmonique'],['mm','mineur mélodique','Mineure mélodique']];
+const SOLF = ['Do','Ré','Mi','Fa','Sol','La','Si'];
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
-const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix',
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', gams:['maj'], gmode:'mix',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
@@ -473,6 +487,12 @@ function buildItems() {
       if (S.tog === '1' && chs.length > 1) items.push({ chs, unit: true });
       else chs.forEach(c => items.push({ chs: [c] }));
     }
+  } else if (S.src === 'gam') {
+    const gs = GAMS.filter(g => S.gams.includes(g[0]));
+    if (!gs.length) return [];
+    const mk = (k, g) => { const r = g[0] === 'maj' ? k : (MINOR_NAME[k] || k); return { chs: [{ n: parse(r), q: g[0], k: r, gam: true }] }; };
+    if (S.gmode === 'all') { for (const k of keys) for (const g of gs) items.push(mk(k, g)); }
+    else { let pool = []; shuffle(keys).forEach(k => { if (!pool.length) pool = shuffle(gs); items.push(mk(k, pool.pop())); }); }
   } else {
     const qs = QUALS.filter(q => S.quals.includes(q[0]));
     if (!qs.length) return [];
@@ -695,6 +715,9 @@ function swapSlots(p1, s1, p2, s2) {
 /* ---- écrire dans la grille ---- */
 function parseChord(t) {
   t = t.trim(); if (!t) return null;
+  const g = /^(do|ré|re|mi|fa|sol|la|si)([b#♭♯]?)(maj|mh|mm)$/i.exec(t);
+  if (g) { const l = ['do','ré','mi','fa','sol','la','si'].indexOf(g[1].toLowerCase().replace('re','ré')), a = /[b♭]/.test(g[2]) ? -1 : /[#♯]/.test(g[2]) ? 1 : 0;
+    return { n: { l, a }, q: g[3].toLowerCase(), k: LET[l] + (a < 0 ? 'b' : a > 0 ? '#' : ''), gam: true }; }
   const m = /^([A-Ga-g])([b#♭♯]?)(.*)$/.exec(t);
   if (!m) return { raw: t };
   const a = /[b♭]/.test(m[2]) ? -1 : /[#♯]/.test(m[2]) ? 1 : 0;
@@ -738,7 +761,7 @@ function setBar(pi, b, toks) {
 }
 function randomBar(pi, b, n) {
   const pool = buildItems().flatMap(it => it.chs).map(c => ({ chs: [c] }));
-  if (!pool.length) { toast('Aucun accord choisi'); return null; }
+  if (!pool.length) { toast(S.src === 'gam' ? 'Aucune gamme choisie' : 'Aucun accord choisi'); return null; }
   let last = cur.parts[pi].ev.filter(e => e.start < b * Q).map(e => e.c).pop() || null;
   const out = [];
   for (let i = 0; i < (n || +S.cpb); i++) { const c = pool[pick(pool, last)].chs[0]; out.push(c); last = c; }
@@ -883,11 +906,12 @@ function toggleLock(i) {
 
 /* ======================= affichage ======================= */
 function chordHTML(c) {
+  if (c.gam) { const g = GAMS.find(x => x[0] === c.q); return `<span class="ch gam"><b>${SOLF[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}</b><small>${g ? g[1] : ''}</small></span>`; }
   if (!c.n) return `<span class="ch">${c.raw}</span>`;
   const q = c.q.replace(/\(b(\d+)\)/g, '(♭$1)').replace(/\(#(\d+)\)/g, '(♯$1)');
   return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
 }
-const chordTxt = c => !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+const chordTxt = c => c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
 function barsOf(part, bars) {
   bars = part.nb || bars;
   const out = [];
@@ -917,7 +941,7 @@ function render() {
   send(VUE ? { t: 'edit', cur } : { t: 'state', cur, look: S.look, nums: S.nums, vdark: !!S.vdark, vhide: !!S.vhide });
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
-  if (!cur) { sh.innerHTML = '<div class="empty">Choisissez au moins une tonalité et un accord.</div>'; return; }
+  if (!cur) { sh.innerHTML = `<div class="empty">Choisissez au moins une tonalité et ${S.src === 'gam' ? 'une gamme' : 'un accord'}.</div>`; return; }
   let html = '', n = 0;
   cur.pat.forEach((pi, si) => {
     const part = cur.parts[pi], barBase = n;
@@ -970,7 +994,7 @@ function fitChords() {
 }
 window.addEventListener('resize', () => cur && fitChords());
 function textOf() {
-  return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(barTxt).join(' | ') + ' |').join('\n');
+  return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(barTxt).join(' | ') + ' |').join('\n').replace(/(maj|mh|mm)(?= )/g, m => ' ' + GAMS.find(g => g[0] === m)[1]);
 }
 
 /* ======================= panneau ======================= */
@@ -999,6 +1023,10 @@ function paint() {
   document.getElementById('deckB').classList.toggle('on', !S.nodeck);
   document.getElementById('ench').classList.toggle('hid', S.src !== 'ench');
   document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
+  document.getElementById('gam').classList.toggle('hid', S.src !== 'gam');
+  document.getElementById('gams').innerHTML = GAMS.map(g => `<button class="pill${S.gams.includes(g[0]) ? ' on' : ''}" data-g="${g[0]}">${g[2]}</button>`).join('');
+  const ng = S.gams.length;
+  document.getElementById('gtot').textContent = nk && ng ? '= ' + (S.gmode === 'all' ? nk * ng : nk) + ' gammes' : '';
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
   document.getElementById('coh').classList.toggle('on', S.coh);
   document.getElementById('dark').classList.toggle('on', !!S.dark);
@@ -1013,7 +1041,7 @@ function paint() {
   const seq = seqOf(), sb = S.sbars || {};
   document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
-  ['src', 'qmode', 'form', 'rep'].forEach(id => seg(id, id));
+  ['src', 'qmode', 'gmode', 'form', 'rep'].forEach(id => seg(id, id));
   seg('cpb', 'cpb', rebuild); seg('tog', 'tog', rebuild);
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
@@ -1040,6 +1068,7 @@ document.getElementById('pan').addEventListener('click', e => {
   else if (t.dataset.t) S.type = t.dataset.t;
   else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); save(); paint(); rebuild(); return; }
   else if (t.dataset.fam) { const f = QFAM[+t.dataset.fam][1].map(q => q[0]), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
+  else if (t.dataset.g) { const g = t.dataset.g; S.gams = S.gams.includes(g) ? S.gams.filter(x => x !== g) : S.gams.concat(g); }
   else if (t.dataset.q !== undefined) { const q = t.dataset.q; S.quals = S.quals.includes(q) ? S.quals.filter(x => x !== q) : S.quals.concat(q); }
   else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
   else if (t.dataset.a === 'knone') S.keys = [];
