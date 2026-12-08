@@ -108,6 +108,7 @@ body.ptrmode:not(.ptrpin) .sheet .m{cursor:none}body.ptrpin .m{cursor:pointer}
 body.dark #ptrB.on{background:#4a2418;color:#ff9b73}
 body.viewer.vhide .pdot{display:none!important}
 .pdot{position:fixed;display:none;width:calc(20px * var(--z));height:calc(20px * var(--z));border-radius:50%;background:var(--pc);box-shadow:0 0 0 7px color-mix(in srgb,var(--pc) 25%,transparent),0 0 22px var(--pc);transform:translate(-50%,-50%);pointer-events:none;z-index:30;transition:left .05s linear,top .05s linear}
+body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .rpi{width:22px!important}
 .rpi circle{fill:currentColor;stroke:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
@@ -589,7 +590,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.48';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.49';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
