@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grilles au hasard</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--z:1.2;--bg:#f5f6f8;--card:#fff;--ink:#1c2230;--mut:#808899;--line:#e4e7ec;--soft:#eef0f4;--ac:#2f6fdc;--acs:#e9f0fd;--on:#2f6fdc;
   --c1:#2f6fdc;--c2:#7a52d6;--c3:#17936b;--c4:#d9831a}
@@ -482,7 +486,7 @@ const QUALS = QFAM.flatMap(f => f[1]);
 const GFAM = [
   ['Majeure', [['maj','majeur','Majeur',0],['dor','dorien','Dorien',1],['phr','phrygien','Phrygien',1],['lyd','lydien','Lydien',0],['mix','mixolydien','Mixolydien',0],['eol','éolien','Éolien',1],['loc','locrien','Locrien',1]]],
   ['Min. mélodique', [['mm','mineur mélodique','Mineur mélodique',1],['dorb2','dorien ♭2','Dorien ♭2',1],['lydaug','lydien augmenté','Lydien augmenté',0],['lyddom','lydien dominant','Lydien dominant',0],['mixb6','mixolydien ♭6','Mixolydien ♭6',0],['locn2','locrien ♮2','Locrien ♮2',1],['alt','altéré','Altéré',1]]],
-  ['Min. harmonique', [['mh','mineur harmonique','Mineur harmonique',1],['locn6','locrien ♮6','Locrien ♮6',1],['ionaug','ionien augmenté','Ionien augmenté',0],['dors4','dorien ♯4','Dorien ♯4',1],['phrdom','phrygien dominant','Phrygien dominant',0],['lyds2','lydien ♯2','Lydien ♯2',0],['altbb7','altéré ♭♭7','Altéré ♭♭7',1]]],
+  ['Min. harmonique', [['mh','mineur harmonique','Mineur harmonique',1],['locn6','locrien ♮6','Locrien ♮6',1],['ionaug','ionien augmenté','Ionien augmenté',0],['dors4','dorien ♯4','Dorien ♯4',1],['phrdom','phrygien dominant','Phrygien dominant',0],['lyds2','lydien ♯2','Lydien ♯2',0],['sld','superlocrien diminué','Superlocrien diminué',1]]],
   ['Autres', [['pmaj','pentatonique majeure','Penta. majeure',0],['pmin','pentatonique mineure','Penta. mineure',1],['ton','par tons','Par tons',0],['dht','diminuée demi-ton–ton','Dim. ½ – 1',0],['dth','diminuée ton–demi-ton','Dim. 1 – ½',0]]],
 ];
 const GAMS = GFAM.flatMap(f => f[1]);
