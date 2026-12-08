@@ -205,6 +205,7 @@ body.viewer.pm .pnav,body.viewer.pm .vtools [data-v="hl"],body.viewer.pm .vtools
 body.viewer.vhide .pdfv{visibility:hidden}
 body.dark .pfr{background:#101216}
 .pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
+.ver{font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
 .gbox{display:none}body.gm .gbox{display:block}body.gm .deck{grid-template-columns:1.9fr 1fr 1.1fr}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
@@ -367,6 +368,7 @@ body.dark.viewer .bars{background:#16191e}
             <div class="row"><span>Couleur par tonalité</span><button class="sw" id="kcol" title="Enchaînements : chaque tonalité a sa couleur"></button></div>
             <div class="row"><span>Suivre au tempo</span><span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span></div>
             <button class="ib act" data-a="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier la grille en texte</button>
+            <div class="ver" id="ver"></div>
           </div>
         </span>
       </div>
@@ -540,6 +542,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
+{ const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); if (v && !isNaN(d)) v.textContent = 'Version du ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 /* empreinte du code : si l'écran élève est resté sur une ancienne version, il se recharge tout seul (une fois) */
 const CODEV = (() => { let h = 0; const t = document.currentScript ? document.currentScript.textContent : ''; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; })();      // 2e fenêtre : « Écran élève »
