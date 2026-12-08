@@ -171,6 +171,13 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 .ch{font-size:calc(27px * var(--z));font-weight:600;white-space:nowrap;letter-spacing:-.01em}
 .m.k2 .ch{font-size:calc(22px * var(--z))}.m.k3 .ch,.m.k4 .ch{font-size:calc(16px * var(--z))}
 .ch.gam{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}.ch.gam b{font-weight:600}.ch.gam small{font-size:.5em;font-weight:500;opacity:.8;margin-top:.15em}
+.gl{display:flex;flex-direction:column;gap:.5em;margin:auto;padding:4vh 0;font-size:calc(40px * var(--z));font-weight:600}
+.gl li{list-style:none;display:flex;align-items:baseline;gap:.6em;cursor:pointer;transition:opacity .2s}
+.gl li i{font-style:normal;color:var(--mut);font-weight:500;min-width:1.4em;text-align:right}
+.gl li small{font-size:.62em;font-weight:500}
+.gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
+body.pres .gl{font-size:calc(5vw * var(--z))}
+body.gm #pan .box:nth-child(3),body.gm #pan .box:nth-child(4),body.gm #fillB,body.gm #hlB,body.gm #repB,body.gm #ptrB,body.gm [data-a="blank"],body.gm .vtools [data-v="hl"],body.gm .vtools [data-v="rep"]{display:none!important}
 .ch .ac{font-size:.8em;position:relative;top:-.4em;margin:0 .03em 0 .04em}
 .ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
 .h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
@@ -360,10 +367,15 @@ body.dark.viewer .bars{background:#16191e}
       <div id="gam" class="hid">
         <div class="lab">Gammes</div>
         <div class="pills" id="gams"></div>
-        <div class="lab">Dans chaque tonalité <span class="tot" id="gtot"></span></div>
-        <div class="seg" id="gmode">
-          <button data-v="mix" title="Chaque tonalité reçoit une des gammes choisies, au hasard">Une des gammes, au hasard</button>
-          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité">Toutes les gammes choisies</button>
+        <div class="lab">Combien <span class="tot" id="gtot"></span></div>
+        <div class="seg" id="gnb">
+          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité choisie">Toutes</button>
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
+        </div>
+        <div class="lab">Montrer à l'élève</div>
+        <div class="seg" id="gone">
+          <button data-v="0">Toutes d'un coup</button>
+          <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
         </div>
       </div>
     </section>
@@ -464,7 +476,7 @@ const SOLF = ['Do','Ré','Mi','Fa','Sol','La','Si'];
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
-const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', gams:['maj'], gmode:'mix',
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', gams:['maj'], gnb:'3', gone:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
@@ -491,8 +503,7 @@ function buildItems() {
     const gs = GAMS.filter(g => S.gams.includes(g[0]));
     if (!gs.length) return [];
     const mk = (k, g) => { const r = g[0] === 'maj' ? k : (MINOR_NAME[k] || k); return { chs: [{ n: parse(r), q: g[0], k: r, gam: true }] }; };
-    if (S.gmode === 'all') { for (const k of keys) for (const g of gs) items.push(mk(k, g)); }
-    else { let pool = []; shuffle(keys).forEach(k => { if (!pool.length) pool = shuffle(gs); items.push(mk(k, pool.pop())); }); }
+    for (const k of keys) for (const g of gs) items.push(mk(k, g));
   } else {
     const qs = QUALS.filter(q => S.quals.includes(q[0]));
     if (!qs.length) return [];
@@ -592,6 +603,12 @@ function barsCount(items) {
 function generate(only, keepUpTo) {
   sel = []; selLast = null;
   const items = buildItems();
+  if (S.src === 'gam') {          // gammes : une liste numérotée, pas une grille
+    if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
+    const gl = (S.gnb === 'all' ? items : shuffle(items).slice(0, +S.gnb)).map(it => it.chs[0]);
+    if (cur) hist.push(cur);
+    cur = { gl, shown: S.gone === '1' ? 0 : gl.length }; render(); return;
+  }
   if (!items.length) { if (cur) hist.push(cur); cur = null; render(); return; }
   const L = layout(), bars = barsCount(items);
   const same = cur && cur.bars === bars && cur.form === S.form && JSON.stringify(cur.pb) === JSON.stringify(L.pb);
@@ -627,7 +644,7 @@ function generate(only, keepUpTo) {
 }
 /* changer le nombre de mesures : on garde ce qui est là et on ajoute à la suite (ou on coupe la fin) */
 function moreBars() {
-  if (!cur || S.bars === 'auto' || S.form === 'perso' || cur.form !== S.form || cur.pb) return generate();
+  if (!cur || cur.gl || S.bars === 'auto' || S.form === 'perso' || cur.form !== S.form || cur.pb) return generate();
   const nb = +S.bars, ob = cur.bars, items = buildItems();
   if (nb === ob) return;
   if (!items.length) return generate();
@@ -694,7 +711,7 @@ function rebuild() {
   hist.push(cur); cur = Object.assign({}, cur, { parts }); render();
 }
 /* changer le nombre de lignes : les lignes déjà là restent */
-function moreLines() { if (!cur || S.form !== 'libre') return generate(); generate(undefined, Math.min(cur.parts.length, +S.lines)); }
+function moreLines() { if (!cur || cur.gl || S.form !== 'libre') return generate(); generate(undefined, Math.min(cur.parts.length, +S.lines)); }
 function swapSlots(p1, s1, p2, s2) {
   if (!cur || (p1 === p2 && s1 === s2)) return;
   const sl = cur.parts.map(pt => { const a = Array(nbOf(pt) * Q).fill(null); pt.ev.forEach(e => a[e.start] = e.c); return a; });
@@ -942,6 +959,10 @@ function render() {
   const sh = document.getElementById('sheet');
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = `<div class="empty">Choisissez au moins une tonalité et ${S.src === 'gam' ? 'une gamme' : 'un accord'}.</div>`; return; }
+  if (cur.gl) {
+    sh.innerHTML = `<ol class="gl">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span>${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span></li>`).join('')}</ol>`;
+    document.getElementById('fillB').classList.add('hid'); totalBars = 0; return;
+  }
   let html = '', n = 0;
   cur.pat.forEach((pi, si) => {
     const part = cur.parts[pi], barBase = n;
@@ -994,6 +1015,7 @@ function fitChords() {
 }
 window.addEventListener('resize', () => cur && fitChords());
 function textOf() {
+  if (cur.gl) return cur.gl.map((c, i) => `${i + 1}. ${SOLF[c.n.l]}${acc(c.n.a)} ${GAMS.find(g => g[0] === c.q)[1]}`).join('\n');
   return cur.pat.map((pi, si) => (cur.labs[si] ? cur.labs[si] + '  ' : '') + '| ' + barsOf(cur.parts[pi], cur.bars).filter(h => !h.empty).map(barTxt).join(' | ') + ' |').join('\n').replace(/(maj|mh|mm)(?= )/g, m => ' ' + GAMS.find(g => g[0] === m)[1]);
 }
 
@@ -1026,7 +1048,8 @@ function paint() {
   document.getElementById('gam').classList.toggle('hid', S.src !== 'gam');
   document.getElementById('gams').innerHTML = GAMS.map(g => `<button class="pill${S.gams.includes(g[0]) ? ' on' : ''}" data-g="${g[0]}">${g[2]}</button>`).join('');
   const ng = S.gams.length;
-  document.getElementById('gtot').textContent = nk && ng ? '= ' + (S.gmode === 'all' ? nk * ng : nk) + ' gammes' : '';
+  document.getElementById('gtot').textContent = S.gnb === 'all' && nk && ng ? '= ' + nk * ng + ' gammes' : '';
+  document.body.classList.toggle('gm', S.src === 'gam');
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
   document.getElementById('coh').classList.toggle('on', S.coh);
   document.getElementById('dark').classList.toggle('on', !!S.dark);
@@ -1041,7 +1064,8 @@ function paint() {
   const seq = seqOf(), sb = S.sbars || {};
   document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
-  ['src', 'qmode', 'gmode', 'form', 'rep'].forEach(id => seg(id, id));
+  ['src', 'qmode', 'gnb', 'form', 'rep'].forEach(id => seg(id, id));
+  seg('gone', 'gone', () => cur && cur.gl ? gShow(S.gone === '1' ? 0 : cur.gl.length) : generate());
   seg('cpb', 'cpb', rebuild); seg('tog', 'tog', rebuild);
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
@@ -1128,6 +1152,7 @@ const bpmEl = document.getElementById('bpm');
 bpmEl.value = S.bpm;
 bpmEl.onchange = () => { S.bpm = Math.min(320, Math.max(30, +bpmEl.value || 100)); bpmEl.value = S.bpm; save(); if (timer) { clearInterval(timer); timer = setInterval(tick, 60000 / S.bpm); } };
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
+function gShow(n) { if (!cur || !cur.gl) return false; n = Math.max(0, Math.min(cur.gl.length, n)); if (n !== cur.shown) { cur = Object.assign({}, cur, { shown: n }); render(); } return true; }
 const act = {
   gen: () => { const was = !!timer; generate(); if (was) { beat = 0; } },
   back: () => { if (VUE) { bc && bc.postMessage({ t: 'undo' }); return; } if (!hist.length) return; cur = hist.pop(); render(); },
@@ -1222,6 +1247,7 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
+  const gi = e.target.closest('.gl li'); if (gi) { if (!VUE) { const i = +gi.dataset.gi; gShow(i < cur.shown ? i : i + 1); } return; }
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
@@ -1241,6 +1267,8 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft') act.back();
     return;
   }
+  if (cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
+  if (cur && cur.gl && /^[srlSRL]$/.test(e.key)) return;
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
   else if (e.key === 'ArrowLeft') act.back();
   else if (e.key === 'p' || e.key === 'P') act.pres();
