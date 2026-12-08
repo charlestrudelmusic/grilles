@@ -599,12 +599,28 @@ function moreBars() {
     const P = Object.assign({}, p, { ev: p.ev.map(e => Object.assign({}, e)) });
     if (nb < ob) {
       const lim = nb * Q;
+      // la fin coupée est gardée de côté : en remontant, elle revient telle quelle
+      if (!p.full || p.full.nb < ob) P.full = { nb: ob, ev: p.ev.map(e => Object.assign({}, e)), hl: (p.hl || []).slice(), hlc: Object.assign({}, p.hlc), reps: (p.reps || []).map(r => Object.assign({}, r)) };
       P.ev = P.ev.filter(e => e.start < lim).map(e => Object.assign(e, { dur: Math.min(e.dur, lim - e.start) }));
       P.reps = (p.reps || []).filter(r => r.b < nb); P.hl = (p.hl || []).filter(v => v < lim); P.end = Math.min(p.end, lim);
     } else {
-      const f = fill(items, nb - ob, ban, S.rep === 'oui' ? false : S.rep, lastCh(P.ev)), off = ob * Q;
-      P.ev = P.ev.concat(f.ev.map(e => Object.assign({}, e, { start: e.start + off })));
-      P.used = [...new Set([...(p.used || []), ...f.used])]; P.end = off + f.end;
+      let have = ob;
+      const F = p.full;
+      if (F && F.nb > ob) {             // remettre ce qui était là
+        const a = ob * Q, z = Math.min(nb, F.nb) * Q;
+        const back = F.ev.filter(e => e.start + e.dur > a && e.start < z).map(e => Object.assign({}, e));
+        P.ev = P.ev.filter(e => e.start < a);
+        back.forEach(e => { if (e.start < a) { const pr = P.ev.find(x => x.start === e.start); if (pr) pr.dur = Math.min(e.start + e.dur, z) - e.start; } else P.ev.push(Object.assign(e, { dur: Math.min(e.dur, z - e.start) })); });
+        P.hl = (P.hl || []).concat(F.hl.filter(v => v >= a && v < z)); P.hlc = Object.assign({}, F.hlc, P.hlc);
+        P.reps = (P.reps || []).concat(F.reps.filter(r => r.a >= ob && r.b < Math.min(nb, F.nb)));
+        have = Math.min(nb, F.nb); P.end = have * Q;
+        if (nb >= F.nb) delete P.full;
+      }
+      if (nb > have) {
+        const f = fill(items, nb - have, ban, S.rep === 'oui' ? false : S.rep, lastCh(P.ev)), off = have * Q;
+        P.ev = P.ev.concat(f.ev.map(e => Object.assign({}, e, { start: e.start + off })));
+        P.used = [...new Set([...(p.used || []), ...f.used])]; P.end = off + f.end;
+      }
     }
     return P;
   });
