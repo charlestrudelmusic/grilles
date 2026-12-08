@@ -103,7 +103,7 @@ body.viewer.vhide .sheet,body.viewer.vhide .vtools{visibility:hidden}
 .m.ptr{background:color-mix(in srgb,var(--pc) 18%,#fff)!important;box-shadow:inset 0 0 0 4px var(--pc)}
 body.ptrpin .m.ptr{background:color-mix(in srgb,var(--pc) 30%,#fff)!important;box-shadow:inset 0 0 0 7px var(--pc)}
 body.dark .m.ptr{background:color-mix(in srgb,var(--pc) 28%,#14161b)!important}
-body.ptrmode .m{cursor:pointer}
+body.ptrmode:not(.ptrpin) .sheet .m{cursor:none}body.ptrpin .m{cursor:pointer}
 #ptrB.on{background:#ffe3d6;color:#c2410c}
 body.dark #ptrB.on{background:#4a2418;color:#ff9b73}
 body.viewer.vhide .pdot{display:none!important}
@@ -589,7 +589,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.47';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.48';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1406,12 +1406,13 @@ let ptrRaf = 0, ptrMsg = null;
 document.getElementById('sheet').addEventListener('mousemove', e => {
   if (!ptrOn || ptrPin) return;
   const m = e.target.closest('.m'); ptrSet(m ? +m.dataset.i : -1);
+  if (!VUE) { const d = document.getElementById('pdot'); if (m) { d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; d.style.display = 'block'; } else d.style.display = 'none'; }   // aperçu : le même point que chez l'élève
   if (!m || VUE) return;
   const r = m.getBoundingClientRect();     // la place dans la mesure, en fraction : l'écran élève n'a pas la même taille
   ptrMsg = { t: 'ptrxy', bar: +m.dataset.i, fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
   if (!ptrRaf) ptrRaf = setTimeout(() => { ptrRaf = 0; send(ptrMsg); }, 25);   // pas requestAnimationFrame : il s'arrête quand la fenêtre n'est pas devant
 });
-document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn && !ptrPin) ptrSet(-1); });
+document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn && !ptrPin) { ptrSet(-1); if (!VUE) document.getElementById('pdot').style.display = 'none'; } });
 const sheetEl = document.getElementById('sheet');
 sheetEl.addEventListener('dragstart', e => { const h = e.target.closest('.h[draggable]'); if (!h) return; drag = h; h.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
 sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.over').forEach(x => x.classList.remove('drg', 'over')); drag = null; });
@@ -1423,7 +1424,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
-  if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; document.body.classList.add('ptrpin'); clearTimeout(ptrRaf); ptrRaf = 0; ptrBar = -1; ptrSet(+m.dataset.i); } return; }
+  if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; document.body.classList.add('ptrpin'); document.getElementById('pdot').style.display = 'none'; clearTimeout(ptrRaf); ptrRaf = 0; ptrBar = -1; ptrSet(+m.dataset.i); } return; }
   if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
 });
