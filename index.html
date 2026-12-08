@@ -1184,7 +1184,7 @@ document.getElementById('sheet').addEventListener('mousemove', e => {
   if (!m || VUE) return;
   const r = m.getBoundingClientRect();     // la place dans la mesure, en fraction : l'écran élève n'a pas la même taille
   ptrMsg = { t: 'ptrxy', bar: +m.dataset.i, fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
-  if (!ptrRaf) ptrRaf = requestAnimationFrame(() => { ptrRaf = 0; send(ptrMsg); });
+  if (!ptrRaf) ptrRaf = setTimeout(() => { ptrRaf = 0; send(ptrMsg); }, 25);   // pas requestAnimationFrame : il s'arrête quand la fenêtre n'est pas devant
 });
 document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn) ptrSet(-1); });
 const sheetEl = document.getElementById('sheet');
