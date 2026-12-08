@@ -221,7 +221,10 @@ body.pres .ch{font-size:calc(3.4vw * var(--z))}
 body.pres .m.k2 .ch{font-size:calc(2.6vw * var(--z))}body.pres .m.k3 .ch,body.pres .m.k4 .ch{font-size:calc(1.9vw * var(--z))}
 body.pres .sim{width:calc(3.4vw * var(--z));height:calc(2.6vw * var(--z))}
 body.pres .sl{font-size:2.4vw}
-body.pres .sec{grid-template-columns:3.5vw 1fr}
+body.pres .sec{grid-template-columns:3.5vw 1fr 3.5vw}
+body.pres .sec::after{content:""}
+body.pres .sheet{display:flex;flex-direction:column}
+body.pres .sheet>:first-child{margin-top:auto}body.pres .sheet>:last-child{margin-bottom:auto}
 body.pres .mini{display:none}
 body.viewer{background:#fff}
 body.viewer .bar,body.viewer .pan,body.viewer .deck,body.pres .deck,body.viewer .ctx{display:none!important}
