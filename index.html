@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:6px}
 /* réglages en bas, sur toute la largeur */
-.deck{display:grid;grid-template-columns:1.8fr 1fr 1.15fr .9fr;gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:268px;flex:none}
+.deck{display:grid;grid-template-columns:1.8fr 1fr 1.15fr .9fr;gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:280px;flex:none}
 .deck .box{margin:0;overflow:auto;scrollbar-width:thin}
 body.nodeck .deck{display:none}
 #deckB.on{background:var(--soft)}
@@ -82,6 +82,7 @@ body.nodeck .deck{display:none}
 .ftabs button.on{background:var(--card);color:var(--c);font-weight:650;box-shadow:0 1px 2px #0000001a}
 .ftabs button i{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--c);color:#fff;font-size:10px;font-weight:700;margin-left:4px;padding:0 4px}
 .fchips{min-height:62px;align-content:flex-start}
+#qual .lab{margin:6px 0 4px}#qual .ftabs{margin-bottom:7px}
 .fchips .all{border-style:dashed;color:var(--c)}
 .tot{text-transform:none;letter-spacing:0;font-size:12px;color:var(--c);font-weight:600}
 .cust{display:flex;flex-wrap:wrap;gap:5px}
@@ -525,10 +526,11 @@ const TYPES = {
 };
 /* Banque d'accords = celle de ctmEAR (familles, notation de Charles) : [symbole affiché, libellé du bouton] */
 const QFAM = [
-  ['Majeur',    [['','Maj'],['Maj7','Maj7'],['6','6'],['6/9','6/9'],['Maj9','Maj9'],['Maj7(♯11)','Maj7(♯11)']]],
-  ['Mineur',    [['mi','mi'],['mi7','mi7'],['mi6','mi6'],['mi9','mi9'],['mi11','mi11'],['mi(Maj7)','mi(Maj7)']]],
-  ['Dominante', [['7','7'],['9','9'],['13','13'],['7sus4','7sus4'],['9sus4','9sus4'],['sus4','sus4']]],
-  ['Altérés',   [['7(♭9)','7(♭9)'],['7(♯9)','7(♯9)'],['7alt','7alt'],['13(♭9)','13(♭9)'],['7(♯11)','7(♯11)'],['7(♯5)','7(♯5)']]],
+  ['Majeur',    [['','Maj'],['Maj7','Maj7'],['6','6'],['6/9','6/9'],['Maj9','Maj9'],['add9','add9'],['Maj13','Maj13'],['Maj7(♯11)','Maj7(♯11)']]],
+  ['Mineur',    [['mi','mi'],['mi7','mi7'],['mi6','mi6'],['mi6/9','mi6/9'],['mi9','mi9'],['mi(add9)','mi(add9)'],['mi11','mi11'],['mi(Maj7)','mi(Maj7)']]],
+  ['Dominante', [['7','7'],['9','9'],['13','13'],['7(♯11)','7(♯11)'],['9(♯11)','9(♯11)']]],
+  ['Sus',       [['sus2','sus2'],['sus4','sus4'],['7sus4','7sus4'],['9sus4','9sus4'],['13sus4','13sus4']]],
+  ['Altérés',   [['7(♭9)','7(♭9)'],['7(♯9)','7(♯9)'],['7alt','7alt'],['13(♭9)','13(♭9)'],['7(♭13)','7(♭13)'],['7(♯5)','7(♯5)']]],
   ['Dim. / aug.',[['mi7(♭5)','mi7(♭5)'],['°7','°7'],['°','°'],['+','+']]],
 ];
 const QUALS = QFAM.flatMap(f => f[1]);
