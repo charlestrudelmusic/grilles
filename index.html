@@ -532,13 +532,15 @@ const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
 const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', gams:['maj'], gnb:'3', gone:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
-const VUE = new URLSearchParams(location.search).has('vue');      // 2e fenêtre : « Écran élève »
+const VUE = new URLSearchParams(location.search).has('vue');
+/* empreinte du code : si l'écran élève est resté sur une ancienne version, il se recharge tout seul (une fois) */
+const CODEV = (() => { let h = 0; const t = document.currentScript ? document.currentScript.textContent : ''; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; })();      // 2e fenêtre : « Écran élève »
 const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringify(S)); };
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1393,7 +1395,8 @@ if (VUE) {
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
+        cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) S.pdf.sf = m.f; pdfScroll(); }
