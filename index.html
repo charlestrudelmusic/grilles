@@ -589,7 +589,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.46';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.47';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1048,11 +1048,11 @@ function toggleLock(i) {
 function chordHTML(c) {
   if (c.gam) { const g = GAMS.find(x => x[0] === c.q); return `<span class="ch gam"><b>${SOLF[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}</b><small>${g ? g[1] : ''}</small></span>`; }
   if (!c.n) return `<span class="ch">${c.raw}</span>`;
-  if (c.dm && S.trom === '1') return `<span class="ch rom">${c.tf ? `<small class="tk">${keyLabel(c.k)}</small>` : ''}${c.deg.toUpperCase()}${c.q ? `<sup>${c.q}</sup>` : ''}</span>`;
+  if (c.dm && S.trom === '1') return `<span class="ch rom">${c.tf ? `<small class="tk">${keyLabel(c.k)}</small>` : ''}${c.deg.toUpperCase()}</span>`;
   const q = c.q.replace(/\(b(\d+)\)/g, '(♭$1)').replace(/\(#(\d+)\)/g, '(♯$1)');
   return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
 }
-const chordTxt = c => c.dm && S.trom === '1' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + c.deg.toUpperCase() + c.q : c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+const chordTxt = c => c.dm && S.trom === '1' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + c.deg.toUpperCase() : c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
 function barsOf(part, bars) {
   bars = part.nb || bars;
   const out = [];
