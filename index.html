@@ -127,6 +127,9 @@ body.pres .mini{display:none}
 .m.k2 .ch{font-size:calc(22px * var(--z))}.m.k3 .ch,.m.k4 .ch{font-size:calc(16px * var(--z))}
 .ch .ac{font-size:.8em;position:relative;top:-.4em;margin:0 .03em 0 .04em}
 .ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
+.h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.bs{font-size:calc(24px * var(--z));font-weight:700;color:#b6bcc7}
+body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
 /* ---------- présentation ---------- */
@@ -494,20 +497,31 @@ function parseChord(t) {
   return { n: { l: LET.indexOf(m[1].toUpperCase()), a }, q, k: m[1].toUpperCase() + (a < 0 ? 'b' : a > 0 ? '#' : '') };
 }
 function barText(part, b) { return barTxt(barsOf(part, cur.bars)[b]); }
-const barTxt = h => { const t = h.evs.map(e => chordTxt(e.c)); if (h.cov && (!h.evs.length || h.evs[0].start > h.s0)) t.unshift('%'); return t.join(' '); };
-/* toks : [] = vide, ['%'] = répéter, sinon 1 à 4 accords (ou '%' = l'accord d'avant continue) */
-const LAY = { 1: [4], 2: [2, 2], 3: [2, 1, 1], 4: [1, 1, 1, 1] };
+/* comme ctmSCORE : un mot par temps possible ; « / » ou « . » = le temps continue (C / / G → C 3 temps, G 1 temps).
+   Moins de 4 mots : répartis dans la mesure (C G → 2 + 2). « % » seul = répéter la mesure ; au début = l'accord d'avant continue. */
+const isCont = t => t === '/' || t === '.' || t === '%';
+function toSlots(toks) {
+  const out = Array(Q).fill(null), n = toks.length;
+  toks.forEach((t, j) => { if (n >= Q && j >= Q) return; const k = n >= Q ? j : Math.min(Q - 1, Math.round(j * Q / n)); if (!isCont(t)) out[k] = t; });
+  return out;
+}
+const barTxt = h => {
+  if (h.empty) return '';
+  const sl = Array(Q).fill('/'); h.evs.forEach(e => { sl[e.start - h.s0] = chordTxt(e.c); });
+  if (!h.evs.length) return '%';
+  const lead = h.evs[0].start > h.s0, short = (lead ? ['/'] : []).concat(h.evs.map(e => chordTxt(e.c)));
+  const same = toSlots(short).every((x, k) => !!x === (sl[k] !== '/'));
+  return (same ? short : sl).join(' ');
+};
 function setBar(pi, b, toks) {
   const part = cur.parts[pi], s0 = b * Q, s1 = s0 + Q;
-  toks = toks.slice(0, 4);
   let ev = part.ev.filter(e => e.start < s0 || e.start >= s1).map(e => Object.assign({}, e));
   ev.forEach(e => { if (e.start < s0 && e.start + e.dur > s0) e.dur = s0 - e.start; });
-  const L = LAY[toks.length] || []; let pos = s0;
-  toks.forEach((t, i) => {
-    if (t === '%') { const prev = ev.filter(e => e.start < pos).sort((x, y) => x.start - y.start).pop(); if (prev) prev.dur = pos + L[i] - prev.start; }
-    else ev.push({ c: Object.assign({}, t, { dur: L[i] }), start: pos, dur: L[i] });
-    pos += L[i];
-  });
+  if (toks.length) {
+    const sl = toSlots(toks), first = sl.findIndex(Boolean), upto = first < 0 ? Q : first;
+    if (upto > 0) { const prev = ev.filter(e => e.start < s0).sort((x, y) => x.start - y.start).pop(); if (prev) prev.dur = s0 + upto - prev.start; }
+    sl.forEach((c, k) => { if (!c) return; let e = k + 1; while (e < Q && !sl[e]) e++; ev.push({ c: Object.assign({}, c, { dur: e - k }), start: s0 + k, dur: e - k }); });
+  }
   ev.sort((x, y) => x.start - y.start);
   const end = Math.max(0, ...ev.map(e => e.start + e.dur));
   hist.push(cur);
@@ -574,7 +588,7 @@ function editBar(pi, b) {
   const commit = (move) => {
     if (done) return; done = true;
     const toks = inp.value.trim().split(/\s+/).filter(Boolean);
-    const chs = toks.map(t => t === '%' ? '%' : parseChord(t)).filter(Boolean);
+    const chs = toks.map(t => isCont(t) ? '/' : parseChord(t)).filter(Boolean);
     if (inp.value.trim() !== barText(cur.parts[pi], b)) setBar(pi, b, chs);
     render();
     if (move) {
@@ -584,7 +598,7 @@ function editBar(pi, b) {
   };
   /* dé : autant d'accords qu'il y en a déjà dans la case (sinon le réglage), et jamais la même chose qu'avant */
   const roll = () => {
-    const now = inp.value.trim(), n = now.split(/\s+/).filter(t => t && t !== '%').length || +S.cpb;
+    const now = inp.value.trim(), n = now.split(/\s+/).filter(t => t && !isCont(t)).length || +S.cpb;
     let txt = now;
     for (let k = 0; k < 25 && txt === now; k++) { const r = randomBar(pi, b, n); if (!r) break; txt = r.map(chordTxt).join(' '); }
     inp.value = txt; inp.focus();
@@ -649,8 +663,10 @@ function render() {
     for (const h of barsOf(part, cur.bars)) {
       n++;
       const hl = part.hl || [], segs = segsOf(h), k = segs.length;
+      const uneven = segs.some(g => g.e && g.w !== segs[0].w);   // durées inégales : on montre les temps (C / / A7)
+      const beats = g => uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
-        return `<div class="h${on ? ' hl' : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${g.e ? chordHTML(g.e.c) : g.sim ? SIM : ''}</div>`; }).join('');
+        return `<div class="h${on ? ' hl' : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
       html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
