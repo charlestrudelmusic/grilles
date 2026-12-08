@@ -99,6 +99,8 @@ body.dark .m.ptr{background:#4a2418!important}
 body.ptrmode .m{cursor:pointer}
 #ptrB.on{background:#ffe3d6;color:#c2410c}
 body.dark #ptrB.on{background:#4a2418;color:#ff9b73}
+body.viewer.vhide .pdot{display:none!important}
+.pdot{position:fixed;display:none;width:calc(20px * var(--z));height:calc(20px * var(--z));border-radius:50%;background:#ff6a3d;box-shadow:0 0 0 7px #ff6a3d40,0 0 22px #ff6a3d;transform:translate(-50%,-50%);pointer-events:none;z-index:30;transition:left .05s linear,top .05s linear}
 .rpi{width:22px!important}
 .rpi circle{fill:currentColor;stroke:none}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 22px 12px;background:var(--bg)}
@@ -411,6 +413,7 @@ body.dark.viewer .bars{background:#16191e}
   </section>
 </div>
 <div class="toast" id="toast"></div>
+<div class="pdot" id="pdot"></div>
 
 <script>
 /* ======================= théorie ======================= */
@@ -1174,7 +1177,15 @@ function ptrSet(i) {
   const m = i >= 0 && document.querySelector(`#sheet .m[data-i="${i}"]`); if (m) m.classList.add('ptr');
   if (!VUE) send({ t: 'ptr', bar: i });
 }
-document.getElementById('sheet').addEventListener('mousemove', e => { if (!ptrOn) return; const m = e.target.closest('.m'); ptrSet(m ? +m.dataset.i : -1); });
+let ptrRaf = 0, ptrMsg = null;
+document.getElementById('sheet').addEventListener('mousemove', e => {
+  if (!ptrOn) return;
+  const m = e.target.closest('.m'); ptrSet(m ? +m.dataset.i : -1);
+  if (!m || VUE) return;
+  const r = m.getBoundingClientRect();     // la place dans la mesure, en fraction : l'écran élève n'a pas la même taille
+  ptrMsg = { t: 'ptrxy', bar: +m.dataset.i, fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
+  if (!ptrRaf) ptrRaf = requestAnimationFrame(() => { ptrRaf = 0; send(ptrMsg); });
+});
 document.getElementById('sheet').addEventListener('mouseleave', () => { if (ptrOn) ptrSet(-1); });
 const sheetEl = document.getElementById('sheet');
 sheetEl.addEventListener('dragstart', e => { const h = e.target.closest('.h[draggable]'); if (!h) return; drag = h; h.classList.add('drg'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
@@ -1225,7 +1236,12 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
-      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); }
+      else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; }
+      else if (m.t === 'ptrxy') {
+        const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
+        const r = el.getBoundingClientRect();
+        d.style.left = (r.left + m.fx * r.width) + 'px'; d.style.top = (r.top + m.fy * r.height) + 'px'; d.style.display = 'block';
+      }
       else if (m.t === 'bar') {
         document.querySelectorAll('.m.cur').forEach(x => x.classList.remove('cur'));
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
