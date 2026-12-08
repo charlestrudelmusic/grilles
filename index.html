@@ -572,7 +572,8 @@ function generate(only, keepUpTo) {
     if (parts[i]) continue;
     const ban = new Set();
     if (S.rep === 'non') parts.forEach(p => p && p.used.forEach(k => ban.add(k)));
-    const nb = L.pb ? L.pb[i] : bars;
+    // on tire toujours 16 mesures (ou plus) ; « Mesures » en montre seulement le début, le reste attend de côté
+    const nb = L.pb ? L.pb[i] : S.bars !== 'auto' && S.rep !== 'non' ? Math.max(16, bars) : bars;
     let f = fill(items, nb, ban, S.rep === 'oui' ? false : S.rep);
     if (S.rep === 'oui' && L.parts > 1) {           // varier : éviter de reprendre la ligne d'avant telle quelle
       const soft = new Set(); parts.forEach(p => p && p.used.forEach(k => soft.add(k)));
@@ -582,6 +583,9 @@ function generate(only, keepUpTo) {
       }
     }
     parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false, nb: L.pb ? nb : undefined };
+    if (!L.pb && nb > bars) { const lim = bars * Q, P = parts[i];
+      P.full = { nb, ev: P.ev.map(e => Object.assign({}, e)), hl: [], hlc: {}, reps: [] };
+      P.ev = P.ev.filter(e => e.start < lim).map(e => Object.assign({}, e, { dur: Math.min(e.dur, lim - e.start) })); P.end = Math.min(P.end, lim); }
   }
   if (cur) hist.push(cur);
   if (hist.length > 30) hist.shift();
