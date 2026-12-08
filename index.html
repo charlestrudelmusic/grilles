@@ -188,6 +188,7 @@ body.pm .pbox{display:block}body.pm .deck{grid-template-columns:1fr;height:auto}
 body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],body.pm #back,body.pm #fillB,body.pm #hlB,body.pm #repB,body.pm [data-a="blank"],body.pm .bar .zm:not(.vz),body.pm .vz [data-a^="vz"],body.pm .vz .zv{display:none!important}
 .pfr{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:auto;display:flex;box-shadow:0 4px 18px #0001;overscroll-behavior:contain}
 .pfr canvas{display:none;flex:none;margin:auto}
+.psel{position:absolute;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:3px;pointer-events:none;display:none}
 .pem{inset:0;display:flex;align-items:center;justify-content:center}
 body.viewer.pm .pfr{overflow:hidden}body.ptrmode .pfr canvas{cursor:none}
 .pem{position:absolute;color:var(--mut);font-size:14px}
@@ -372,7 +373,7 @@ body.dark.viewer .bars{background:#16191e}
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
     <div class="ctx hid" id="ctx"></div>
-    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><canvas id="pcv"></canvas><div class="pem" id="pem"></div></div>
+    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><canvas id="pcv"></canvas><div class="psel" id="psel"></div><div class="pem" id="pem"></div></div>
       <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <span class="zm pz"><button class="ib" data-pz="-1" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zv" id="pzv" data-pz="0" title="Revenir à 100 % (0)"></button><button class="ib" data-pz="1" title="Zoom avant (+) · ou pincer sur le trackpad"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
@@ -1378,7 +1379,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pdfPage(-1); return; }
     if (S.pdf && (e.key === '+' || e.key === '=')) { pdfZoom((S.pdf.zoom || 1) * 1.25); return; }
     if (S.pdf && (e.key === '-' || e.key === '_')) { pdfZoom((S.pdf.zoom || 1) * 0.8); return; }
-    if (S.pdf && e.key === '0') { pdfZoom(1); return; }
+    if (S.pdf && (e.key === '0' || (e.key === 'Escape' && (S.pdf.zoom || 1) !== 1))) { S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); return; }
     if (/^[srSR]$/.test(e.key) || e.key === 'Enter') return;
   }
   if (S.view !== 'pdf' && cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
@@ -1492,6 +1493,14 @@ async function pdfDraw() {
   pdfScroll(); pdfNav();
 }
 function pdfShow() { pdfLayout(); pdfDraw(); if (!VUE) send(stateMsg()); }
+function pdfBox(b) {
+  const fr = document.getElementById('pfr'), cv = document.getElementById('pcv'), fw = fr.clientWidth, fh = fr.clientHeight;
+  const cw = parseFloat(cv.style.width), ch = parseFloat(cv.style.height), oz = S.pdf.zoom || 1;
+  let k = Math.min(fw / b.w, fh / b.h); const nz = Math.min(12, oz * k); k = nz / oz;
+  const W = cw * k, H = ch * k, cx = (b.x + b.w / 2) * k, cy = (b.y + b.h / 2) * k;
+  const sx = W > fw ? Math.min(1, Math.max(0, (cx - fw / 2) / (W - fw))) : 0, sy = H > fh ? Math.min(1, Math.max(0, (cy - fh / 2) / (H - fh))) : 0;
+  S.pdf = Object.assign({}, S.pdf, { zoom: Math.round(nz * 100) / 100, sx, sy }); save(); pdfShow();
+}
 function pdfNav() {
   if (VUE) return;
   const P = S.pdf; document.getElementById('pzv').textContent = P ? Math.round((P.zoom || 1) * 100) + ' %' : '';
@@ -1504,7 +1513,7 @@ function pdfScroll() { const fr = document.getElementById('pfr'), P = S.pdf || {
 /* zoom : boutons, + − 0, ou pincer sur le trackpad (autour du point sous les doigts) */
 function pdfZoom(nz, cx, cy) {
   if (!S.pdf) return; const fr = document.getElementById('pfr'), cv = document.getElementById('pcv'), oz = S.pdf.zoom || 1;
-  nz = Math.round(Math.min(6, Math.max(1, nz)) * 100) / 100; if (nz === oz) return;
+  nz = Math.round(Math.min(12, Math.max(1, nz)) * 100) / 100; if (nz === oz) return;
   const r = fr.getBoundingClientRect(); if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
   const k = nz / oz, px = fr.scrollLeft + cx, py = fr.scrollTop + cy;
   if (cv.style.width) { cv.style.width = parseFloat(cv.style.width) * k + 'px'; cv.style.height = parseFloat(cv.style.height) * k + 'px'; }
@@ -1561,6 +1570,19 @@ if (!VUE) {
     const r = cv.getBoundingClientRect(), d = document.getElementById('pdot'); pPtrMsg = { t: 'pptr', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
     d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; d.style.display = 'block';   // aperçu : le même point que chez l'élève
     if (!pPtrT) pPtrT = setTimeout(() => { pPtrT = 0; send(pPtrMsg); }, 25);
+  });
+  /* glisser sur la page = n'afficher que ce rectangle (chez moi et chez l'élève) ; Échap = page entière */
+  cv.addEventListener('mousedown', e => {
+    if (e.button !== 0 || !S.pdf) return; e.preventDefault();
+    const sel = document.getElementById('psel'), r0 = cv.getBoundingClientRect(), x0 = e.clientX - r0.left, y0 = e.clientY - r0.top;
+    let box = null;
+    const mv = ev => { const r = cv.getBoundingClientRect(), x = Math.min(Math.max(ev.clientX - r.left, 0), r.width), y = Math.min(Math.max(ev.clientY - r.top, 0), r.height);
+      box = { x: Math.min(x0, x), y: Math.min(y0, y), w: Math.abs(x - x0), h: Math.abs(y - y0) };
+      if (box.w < 8 && box.h < 8) { sel.style.display = 'none'; return; }
+      Object.assign(sel.style, { display: 'block', left: cv.offsetLeft + box.x + 'px', top: cv.offsetTop + box.y + 'px', width: box.w + 'px', height: box.h + 'px' }); };
+    const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); sel.style.display = 'none';
+      if (box && box.w >= 8 && box.h >= 8) pdfBox(box); };
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
   });
   cv.addEventListener('mouseleave', () => { document.getElementById('pdot').style.display = 'none'; if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
   fr.addEventListener('scroll', () => {
