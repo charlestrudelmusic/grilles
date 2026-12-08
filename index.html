@@ -125,6 +125,7 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .bar{container-type:inline-size}
 /* une seule ligne : les textes partent un à un quand la fenêtre rétrécit */
 .bar{flex-wrap:nowrap}.bar>*{flex:none}.bar .sp{flex:1;min-width:0}
+.grp.stu{background:color-mix(in srgb,var(--c2) 9%,var(--card));border-color:color-mix(in srgb,var(--c2) 40%,var(--line))}.grp.stu .zm{background:color-mix(in srgb,var(--c2) 12%,var(--soft))}.slab{font-weight:700;color:var(--c2)}
 .bico{display:none;width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:2px}
 @container (max-width:1620px){.ib .t3{display:none}}
 @container (max-width:1540px){.ib .t{display:none}}
@@ -132,6 +133,7 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 @container (max-width:1080px){.ib .t4{display:none}.go{padding:0 13px}.brand .bt{display:none}.bico{display:inline-block}}
 @container (max-width:1010px){.bar{gap:5px}.zv{min-width:34px;font-size:11px}.vsw button{padding:4px 8px}.ib{padding:0 7px}}
 @container (max-width:950px){.bar .zv,.bar .brand{display:none}}
+@container (max-width:860px){.slab{display:none}}
 #hlB.on{background:#fff1c9;color:#8a5d00}
 #repB.on{background:var(--acs);color:var(--ac)}
 .bpm{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:12px;padding:0 4px}
@@ -354,12 +356,14 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
       </div>
       <span class="sp"></span>
+      <div class="grp stu">
+        <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="slab">Élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
+        <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
+        <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
+      </div>
       <div class="grp">
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
-        <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
-        <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
-        <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="t3">Écran élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           <div class="pop hid" id="pop">
@@ -590,7 +594,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.50';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.51';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
