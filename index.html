@@ -510,25 +510,33 @@ const lastCh = ev => ev.length ? ev[ev.length - 1].c : null;
 /* ======================= remplir une section ======================= */
 const keyOf = it => it.chs.map(c => c.k + ':' + c.deg + ':' + pc(c.n) + c.q).join('|');
 /* ban = accords interdits (déjà dans une autre ligne), norep = pas deux fois dans cette ligne */
+/* norep : false = tout permis ; 'ligne' = pas deux fois dans la même rangée de 4 mesures (ce qu'on voit) ;
+   'non' = une seule fois dans toute la ligne (et ban = déjà pris par une autre ligne) */
 function fill(items, bars, ban, norep) {
-  const halves = bars * Q, ev = [], used = new Set();
+  const halves = bars * Q, ev = [], used = new Set(), ROW = 4 * Q;
   const pool = items.filter(i => !ban.has(keyOf(i)));
-  let pos = 0, queue = [], guard = 0;
+  let pos = 0, queue = [], guard = 0, row = 0, rowUsed = new Set(), rowSeq = [], prevSeq = [];
   while (pos < halves && guard++ < 500) {
+    if (Math.floor(pos / ROW) !== row) { row = Math.floor(pos / ROW); rowUsed = new Set(); prevSeq = rowSeq; rowSeq = []; queue = norep === 'ligne' ? [] : queue; }
     if (!queue.length) {
-      if (norep && guard > 1) break;
-      queue = order(pool, lastCh(ev));
-      if (!queue.length) break;
+      if (norep === 'non' && guard > 1) break;
+      const src = norep === 'ligne' ? pool.filter(i => !rowUsed.has(keyOf(i))) : pool;
+      queue = order(src, lastCh(ev));
+      // une rangée ne recopie pas celle d'au-dessus dans le même ordre
+      for (let t = 0; t < 12 && prevSeq.length > 1 && !rowSeq.length && queue.slice(0, prevSeq.length).map(keyOf).join() === prevSeq.join(); t++) queue = shuffle(src);
+      if (!queue.length) { if (norep === 'ligne') { pos = (row + 1) * ROW; continue; } break; }   // plus rien pour cette rangée : on passe à la suivante
       if (queue.length > 1 && ev.length && keyOf(queue[0]) === keyOf({ chs: [lastCh(ev)] })) queue.push(queue.shift());
     }
-    const it = queue.shift(); used.add(keyOf(it));
+    const it = queue.shift(), k = keyOf(it);
+    if (norep === 'ligne' && rowUsed.has(k)) continue;
+    used.add(k); rowUsed.add(k); rowSeq.push(k);
     for (const c of it.chs) {
       if (pos >= halves) break;
       ev.push({ c, start: pos, dur: Math.min(c.dur, halves - pos) });
       pos += c.dur;
     }
   }
-  return { ev, used: [...used], end: pos };
+  return { ev, used: [...used], end: Math.min(pos, halves) };
 }
 
 /* ======================= générer ======================= */
@@ -565,7 +573,7 @@ function generate(only) {
     const ban = new Set();
     if (S.rep === 'non') parts.forEach(p => p && p.used.forEach(k => ban.add(k)));
     const nb = L.pb ? L.pb[i] : bars;
-    let f = fill(items, nb, ban, S.rep !== 'oui');
+    let f = fill(items, nb, ban, S.rep === 'oui' ? false : S.rep);
     if (S.rep === 'oui' && L.parts > 1) {           // varier : éviter de reprendre la ligne d'avant telle quelle
       const soft = new Set(); parts.forEach(p => p && p.used.forEach(k => soft.add(k)));
       if (items.some(it => !soft.has(keyOf(it)))) {
