@@ -540,6 +540,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 /* empreinte du code : si l'écran élève est resté sur une ancienne version, il se recharge tout seul (une fois) */
 const CODEV = (() => { let h = 0; const t = document.currentScript ? document.currentScript.textContent : ''; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; })();      // 2e fenêtre : « Écran élève »
 const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringify(S)); };
