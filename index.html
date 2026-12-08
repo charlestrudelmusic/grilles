@@ -156,6 +156,9 @@ body.viewer.vhide .pdot{display:none!important}
 .m:nth-child(4n){border-right:0}
 .bars .m:nth-last-child(-n+4){border-bottom:0}
 .m.cur{background:#dfeafe}.m.cur .h.hl{background:#cfe0fd}
+.tsig{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:calc(25px * var(--z));line-height:.92;padding:0 .15em 0 .45em;font-variant-numeric:tabular-nums}
+body.pres .tsig{font-size:calc(3vw * var(--z))}
+#ts button{padding-left:7px;padding-right:7px}
 .m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4;line-height:1;pointer-events:none}
 body[data-nums="0"] .m .n{display:none}
 body[data-nums="m"] .m .n{font-size:calc(13px * var(--z));color:#8c93a1;font-weight:600;top:6px}
@@ -365,6 +368,10 @@ body.dark.viewer .bars{background:#16191e}
               <button data-v="m">Moyens</button>
               <button data-v="g">Gros</button>
             </div>
+            <div class="lab" style="margin-top:12px">Chiffre indicateur</div>
+            <div class="seg" id="ts" style="--c:var(--ac)">
+              <button data-v="">Aucun</button><button data-v="2/4">2/4</button><button data-v="3/4">3/4</button><button data-v="4/4">4/4</button><button data-v="5/4">5/4</button><button data-v="6/8">6/8</button><button data-v="12/8">12/8</button>
+            </div>
             <div class="row" style="margin-top:6px"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
             <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
@@ -570,11 +577,11 @@ const PCOL = ['#ff6a3d', '#e5383b', '#2fbf71', '#2f80ed', '#9b51e0', '#f2c94c'];
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
-const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', tq:'3', gams:['maj'], gnb:'3', gone:'1',
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', tq:'3', ts:'', gams:['maj'], gnb:'3', gone:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.42';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.43';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -585,7 +592,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1088,7 +1095,8 @@ function render() {
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
         const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
         return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}${kk !== undefined && kk !== false ? ' tc t' + kk : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
-      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
+      const ts = n === 1 && S.ts ? `<div class="tsig"><b>${S.ts.split('/')[0]}</b><b>${S.ts.split('/')[1]}</b></div>` : '';
+      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${ts}${inner}</div>`;
     }
     html += '</div></div>';
   });
@@ -1194,6 +1202,7 @@ function paint() {
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
   seg('look', 'look', () => cur && render());
+  seg('ts', 'ts', () => cur && render());
   seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (cur) render(); });
   seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, zoom: 1, sx: 0, sy: 0 }); save(); } pdfShow(); });
   seg('nums', 'nums', () => cur && render());
@@ -1457,7 +1466,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
