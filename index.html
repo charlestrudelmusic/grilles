@@ -70,6 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .m{cursor:text}
 .m.edit .h,.m.edit .n{visibility:hidden}
 .ed{position:absolute;inset:8px;display:flex;align-items:center;gap:6px}
+.ed input::placeholder{color:#c3c8d1;font-weight:500}
 .ed input{flex:1;min-width:0;height:44px;border:2px solid var(--ac);border-radius:9px;font-size:17px;font-weight:600;padding:0 8px;outline:none;font-family:inherit;color:var(--ink)}
 .dice{width:36px;height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ac);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
 .dice svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -512,12 +513,12 @@ function setBar(pi, b, toks) {
   hist.push(cur);
   cur = Object.assign({}, cur, { parts: cur.parts.map((p, i) => i === pi ? Object.assign({}, p, { ev, end }) : p) });
 }
-function randomBar(pi, b) {
+function randomBar(pi, b, n) {
   const pool = buildItems().flatMap(it => it.chs).map(c => ({ chs: [c] }));
   if (!pool.length) { toast('Aucun accord choisi'); return null; }
   let last = cur.parts[pi].ev.filter(e => e.start < b * Q).map(e => e.c).pop() || null;
   const out = [];
-  for (let i = 0; i < +S.cpb; i++) { const c = pool[pick(pool, last)].chs[0]; out.push(c); last = c; }
+  for (let i = 0; i < (n || +S.cpb); i++) { const c = pool[pick(pool, last)].chs[0]; out.push(c); last = c; }
   return out;
 }
 function blank() {
@@ -567,7 +568,7 @@ function applySel(kind) {
 function editBar(pi, b) {
   const m = document.querySelector(`.m[data-p="${pi}"][data-b="${b}"]`); if (!m) return;
   m.classList.add('edit');
-  m.insertAdjacentHTML('beforeend', `<div class="ed"><input value="${barText(cur.parts[pi], b).replace(/"/g, '&quot;')}" spellcheck="false" autocomplete="off"><button class="dice" title="Au hasard (?)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></button></div>`);
+  m.insertAdjacentHTML('beforeend', `<div class="ed"><input value="${barText(cur.parts[pi], b).replace(/"/g, '&quot;')}" placeholder="Dmi7 G7" spellcheck="false" autocomplete="off"><button class="dice" title="Au hasard (?)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></button></div>`);
   const inp = m.querySelector('input'); inp.focus(); inp.select();
   let done = false;
   const commit = (move) => {
@@ -581,7 +582,13 @@ function editBar(pi, b) {
       if (all[i]) editBar(+all[i].dataset.p, +all[i].dataset.b);
     }
   };
-  const roll = () => { const r = randomBar(pi, b); if (r) inp.value = r.map(chordTxt).join(' '); inp.focus(); };
+  /* dé : autant d'accords qu'il y en a déjà dans la case (sinon le réglage), et jamais la même chose qu'avant */
+  const roll = () => {
+    const now = inp.value.trim(), n = now.split(/\s+/).filter(t => t && t !== '%').length || +S.cpb;
+    let txt = now;
+    for (let k = 0; k < 25 && txt === now; k++) { const r = randomBar(pi, b, n); if (!r) break; txt = r.map(chordTxt).join(' '); }
+    inp.value = txt; inp.focus();
+  };
   inp.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); commit(0); }
     else if (e.key === 'Tab') { e.preventDefault(); commit(e.shiftKey ? -1 : 1); }
