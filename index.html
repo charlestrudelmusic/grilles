@@ -192,6 +192,8 @@ body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
 /* surligner */
+.h.tc{background:var(--tb)}.h.t0{--tb:#dbe8fd}.h.t1{--tb:#fde4cc}.h.t2{--tb:#d5f2df}.h.t3{--tb:#ecdffd}.h.t4{--tb:#fde0ea}.h.t5{--tb:#d2f1f0}.h.t6{--tb:#f3ecc4}.h.t7{--tb:#e3e6ec}
+body.dark .h.t0{--tb:#1d2f52}body.dark .h.t1{--tb:#4a2e16}body.dark .h.t2{--tb:#173d2a}body.dark .h.t3{--tb:#33255a}body.dark .h.t4{--tb:#4a1d2e}body.dark .h.t5{--tb:#123f3e}body.dark .h.t6{--tb:#3f3815}body.dark .h.t7{--tb:#2c313b}
 .h.hl{--hb:#fff1c9;--hd:#e2a30a;background:var(--hb)}
 .h.hl.k1{--hb:#d5f2df;--hd:#2a9d62}.h.hl.k2{--hb:#fde0ea;--hd:#d6457a}.h.hl.k3{--hb:#e9e1fd;--hd:#7a52d6}
 .h.hls{box-shadow:inset 4px 0 0 var(--hd)}.h.hle{box-shadow:inset -4px 0 0 var(--hd)}.h.hls.hle{box-shadow:inset 4px 0 0 var(--hd),inset -4px 0 0 var(--hd)}
@@ -335,6 +337,7 @@ body.dark.viewer .bars{background:#16191e}
             </div>
             <div class="row" style="margin-top:6px"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
+            <div class="row"><span>Couleur par tonalité</span><button class="sw" id="kcol" title="Enchaînements : chaque tonalité a sa couleur"></button></div>
             <div class="row"><span>Suivre au tempo</span><span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span></div>
             <button class="ib act" data-a="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier la grille en texte</button>
           </div>
@@ -504,7 +507,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', cur, look: S.look, nums: S.nums }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', cur, look: S.look, nums: S.nums, kcol: !!S.kcol }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -985,6 +988,8 @@ function render() {
       (VUE ? '' : `<div class="gnav"><button class="ib" data-gn="-1" title="Cacher la dernière (←)"${cur.shown ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${cur.shown} / ${cur.gl.length}</span><button class="ib go" data-gn="1" title="Montrer la suivante (→)"${cur.shown < cur.gl.length ? '' : ' disabled'}>Suivante<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`);
     document.getElementById('fillB').classList.add('hid'); totalBars = 0; return;
   }
+  const kc = {};   // couleur par tonalité : dans l'ordre où les tonalités paraissent
+  if (S.kcol) cur.pat.forEach(pi => cur.parts[pi].ev.forEach(e => { const c = e.c; if (c && c.deg && !(c.k in kc)) kc[c.k] = Object.keys(kc).length % 8; }));
   let html = '', n = 0;
   cur.pat.forEach((pi, si) => {
     const part = cur.parts[pi], barBase = n;
@@ -997,7 +1002,8 @@ function render() {
       const uneven = segs.some(g => g.e && g.w !== segs[0].w);   // durées inégales : on montre les temps (C / / A7)
       const beats = g => uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
-        return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
+        const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
+        return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}${kk !== undefined && kk !== false ? ' tc t' + kk : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
       html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
@@ -1080,6 +1086,7 @@ function paint() {
   document.getElementById('coh').classList.toggle('on', S.coh);
   document.getElementById('dark').classList.toggle('on', !!S.dark);
   document.getElementById('vdark').classList.toggle('on', !!S.vdark);
+  document.getElementById('kcol').classList.toggle('on', !!S.kcol);
   document.getElementById('vhB').classList.toggle('hidn', !!S.vhide);
   document.getElementById('frzB').classList.toggle('hidn', !!frz); document.getElementById('frzT').textContent = frz ? 'Écran élève figé' : '';
   document.getElementById('vhT').textContent = S.vhide ? 'Caché à l\'élève' : '';
@@ -1205,7 +1212,7 @@ const act = {
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
   ptr: () => { ptrOn = !ptrOn; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
-  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums }; } paint(); },
+  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
@@ -1330,7 +1337,7 @@ if (VUE) {
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; }
       else if (m.t === 'ptrxy') {
