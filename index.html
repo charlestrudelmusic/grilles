@@ -206,6 +206,7 @@ body.viewer.pm .pnav,body.viewer.pm .vtools [data-v="hl"],body.viewer.pm .vtools
 body.viewer.vhide .pdfv{visibility:hidden}
 body.dark .pfr{background:#101216}
 .pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
+.appv{font-size:11px;font-weight:500;color:var(--mut);margin-left:3px}
 .ver{font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
 #src button{padding-left:9px;padding-right:9px}
 .gbox{display:none}body.gm .gbox{display:block}body.gm .deck{grid-template-columns:1.9fr 1fr 1.1fr}
@@ -325,7 +326,7 @@ body.dark.viewer .bars{background:#16191e}
 
   <section class="main">
     <div class="bar">
-      <span class="brand">Grilles au hasard</span>
+      <span class="brand">Grilles au hasard <small class="appv" id="appv"></small></span>
       <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button></div>
       <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
@@ -573,7 +574,9 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-{ const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); if (v && !isNaN(d)) v.textContent = 'Version du ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }); }
+const APPV = '0.42';   // numéro de version : +0.01 à chaque mise en ligne
+{ const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
+    if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 /* empreinte du code : si l'écran élève est resté sur une ancienne version, il se recharge tout seul (une fois) */
 const CODEV = (() => { let h = 0; const t = document.currentScript ? document.currentScript.textContent : ''; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; })();      // 2e fenêtre : « Écran élève »
