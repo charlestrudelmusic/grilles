@@ -180,6 +180,27 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 .gl li i{font-style:normal;color:var(--mut);font-weight:500;min-width:1.4em;text-align:right}
 .gl li small{font-size:.62em;font-weight:500}
 .gnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 4vh;font-size:13px;color:var(--mut)}.gnav button:disabled{opacity:.35;pointer-events:none}
+.vsw{margin:0 8px 0 2px}.vsw button{padding:4px 12px}
+.pdfv,.pbox{display:none}
+body.pm .pdfv{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px 6px}
+body.pm .pbox{display:block}body.pm .deck{grid-template-columns:1fr;height:auto}
+body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],body.pm #back,body.pm #fillB,body.pm #hlB,body.pm #repB,body.pm [data-a="blank"],body.pm .bar .zm:not(.vz),body.pm .vz [data-a^="vz"],body.pm .vz .zv{display:none!important}
+.pfr{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #0001}
+.pfr.pw{overflow-y:auto;align-items:flex-start}
+.pfr canvas{display:none;flex:none}body.ptrmode .pfr canvas{cursor:crosshair}
+.pem{position:absolute;color:var(--mut);font-size:14px}
+.pnav{margin:10px 0 0}.pnav .seg{margin-left:14px}
+.prec{display:flex;flex-wrap:wrap;gap:6px}
+.prec .pr{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
+.prec .pr.on{border-color:var(--ac);background:var(--acs)}
+.prec .pr button{border:0;background:transparent;padding:6px 10px;font-size:13px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+.prec .pr .px{padding:6px 8px 6px 2px;color:var(--mut)}
+body.pdrag .stage{outline:3px dashed var(--ac);outline-offset:-10px}
+body.viewer.pm .pdfv{position:fixed;inset:0;padding:0}
+body.viewer.pm .pfr{border:0;border-radius:0;box-shadow:none;background:transparent}
+body.viewer.pm .pnav,body.viewer.pm .vtools [data-v="hl"],body.viewer.pm .vtools [data-v="rep"],body.viewer.pm .vtools [data-v="back"],body.viewer.pm .vtools [data-v="zin"],body.viewer.pm .vtools [data-v="zout"]{display:none!important}
+body.viewer.vhide .pdfv{visibility:hidden}
+body.dark .pfr{background:#101216}
 .gbox{display:none}body.gm .gbox{display:block}body.gm .deck{grid-template-columns:1.9fr 1fr 1.1fr}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
@@ -298,6 +319,7 @@ body.dark.viewer .bars{background:#16191e}
   <section class="main">
     <div class="bar">
       <span class="brand">Grilles au hasard</span>
+      <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button></div>
       <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Nouvelle grille
       </button>
@@ -345,7 +367,10 @@ body.dark.viewer .bars{background:#16191e}
       </div>
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
-    <div class="ctx hid" id="ctx"></div></div>
+    <div class="ctx hid" id="ctx"></div>
+    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><canvas id="pcv"></canvas><div class="pem" id="pem"></div></div>
+      <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
     <div class="deck" id="pan">
     <section class="box" style="--c:var(--c1)">
       <header><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>Accords
@@ -434,6 +459,12 @@ body.dark.viewer .bars{background:#16191e}
       </div>
     </section>
 
+    <section class="box pbox" style="--c:var(--c2)">
+      <header><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></i>PDF
+        <button class="ib popen" data-po="1" style="margin-left:auto">Ouvrir un PDF…</button><input type="file" id="pfile" accept="application/pdf" hidden></header>
+      <div class="prec" id="prec"></div>
+    </section>
+
     <section class="box gbox" style="--c:var(--c3)">
       <header><i><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></i>Liste</header>
         <div class="lab">Combien <span class="tot" id="gtot"></span></div>
@@ -506,8 +537,8 @@ const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringif
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
-const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', cur, look: S.look, nums: S.nums, kcol: !!S.kcol }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
+const stateMsg = () => Object.assign({ t: 'state', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1081,7 +1112,8 @@ function paint() {
     `<button class="pill all" data-gfam="${gt}">${GF.every(g => S.gams.includes(g[0])) ? 'Aucun' : 'Tous'}</button>`;
   const ng = S.gams.length;
   document.getElementById('gtot').textContent = S.gnb === 'all' && nk && ng ? '= ' + nk * ng + ' gammes' : '';
-  document.body.classList.toggle('gm', S.src === 'gam');
+  document.body.classList.toggle('gm', S.src === 'gam' && S.view !== 'pdf');
+  document.body.classList.toggle('pm', S.view === 'pdf'); if (!VUE) pdfPaint();
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
   document.getElementById('coh').classList.toggle('on', S.coh);
   document.getElementById('dark').classList.toggle('on', !!S.dark);
@@ -1104,6 +1136,8 @@ function paint() {
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
   seg('look', 'look', () => cur && render());
+  seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (cur) render(); });
+  seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, sf: 0 }); save(); } pdfShow(); });
   seg('nums', 'nums', () => cur && render());
 }
 document.getElementById('pan').addEventListener('click', e => {
@@ -1212,7 +1246,7 @@ const act = {
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
   ptr: () => { ptrOn = !ptrOn; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
-  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol }; } paint(); },
+  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
@@ -1311,8 +1345,13 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft') act.back();
     return;
   }
-  if (cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
-  if (cur && cur.gl && /^[srlSRL]$/.test(e.key)) return;
+  if (S.view === 'pdf') {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.code === 'Space') { e.preventDefault(); pdfPage(1); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pdfPage(-1); return; }
+    if (/^[srSR+=_-]$/.test(e.key) || e.key === 'Enter') return;
+  }
+  if (S.view !== 'pdf' && cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
+  if (S.view !== 'pdf' && cur && cur.gl && /^[srlSRL]$/.test(e.key)) return;
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
   else if (e.key === 'ArrowLeft') act.back();
   else if (e.key === 'p' || e.key === 'P') act.pres();
@@ -1337,8 +1376,10 @@ if (VUE) {
   let hideT; document.addEventListener('mousemove', () => { document.body.classList.add('vmove'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.remove('vmove'), 2000); });
   if (bc) {
     bc.onmessage = ({ data: m }) => {
-      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+      if (m.t === 'state') { cur = m.cur; S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
+      else if (m.t === 'pptr') pdfDot(m);
+      else if (m.t === 'psc') { if (S.pdf) S.pdf.sf = m.f; pdfScroll(); }
       else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0) document.getElementById('pdot').style.display = 'none'; }
       else if (m.t === 'ptrxy') {
         const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`), d = document.getElementById('pdot'); if (!el) return;
@@ -1350,11 +1391,14 @@ if (VUE) {
         const el = document.querySelector(`.m[data-i="${m.bar}"]`); if (el) { el.classList.add('cur'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
       }
     };
-    bc.postMessage({ t: 'hello' });
+    bc.postMessage({ t: 'hello' }); vSize();
+    let vsT; window.addEventListener('resize', () => { clearTimeout(vsT); vsT = setTimeout(() => { vSize(); if (S.view === 'pdf') { pdfLayout(); pdfDraw(); } }, 150); });
   }
 } else {
   if (bc) bc.onmessage = ({ data: m }) => {
     if (m.t === 'hello') send(stateMsg());
+    else if (m.t === 'vsize') { const ar = m.w / m.h; if (Math.abs((S.vAR || 0) - ar) > 0.005) { S.vAR = ar; save(); if (S.view === 'pdf') { pdfLayout(); pdfDraw(); } } }
+    else if (S.view === 'pdf' && (m.t === 'undo' || m.t === 'edit')) return;
     else if (frz && m.t === 'edit') frz = Object.assign({}, frz, { cur: m.cur });
     else if (frz && m.t === 'undo') return;
     else if (m.t === 'edit') { if (JSON.stringify(m.cur) === JSON.stringify(cur)) return; if (cur) hist.push(cur); cur = m.cur; render(); }
@@ -1362,6 +1406,142 @@ if (VUE) {
     else if (m.t === 'vdark') { S.vdark = m.v; save(); paint(); render(); }
   };
   paint(); generate();
+}
+/* ======================= PDF : projeter une page à l'écran élève ======================= */
+/* Le fichier reste dans l'ordinateur (IndexedDB du navigateur, 10 derniers). Les deux fenêtres lisent la même base. */
+var PDFJS = null, pdoc = null, pdocId = null, pdrawN = 0, prTask = null, pNum = 0, pPtrT = 0, pPtrMsg = null, pScT = 0;
+function pdfDb() { return new Promise((ok, ko) => { const r = indexedDB.open('ctm-grilles-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
+async function pdfDo(mode, fn) { const db = await pdfDb(); return new Promise((ok, ko) => { const tx = db.transaction('f', mode), r = fn(tx.objectStore('f')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); }
+async function pdfLib() {
+  if (!PDFJS) { PDFJS = await import('./lib/pdfjs/pdf.min.mjs'); PDFJS.GlobalWorkerOptions.workerSrc = './lib/pdfjs/pdf.worker.min.mjs'; }
+  return PDFJS;
+}
+/* un seul chargement par fichier, même si deux dessins le demandent en même temps */
+function pdfDoc(id) {
+  if (pdocId === id && pdoc) return pdoc;
+  const old = pdoc; pdocId = id;
+  pdoc = (async () => {
+    const rec = await pdfDo('readonly', st => st.get(id)); if (!rec) return null;
+    const L = await pdfLib();
+    return L.getDocument({ data: new Uint8Array(rec.data.slice(0)), cMapUrl: './lib/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: './lib/pdfjs/standard_fonts/' }).promise;
+  })();
+  pdoc.catch(() => { if (pdocId === id) { pdoc = null; pdocId = null; } });
+  if (old) old.then(d => d && d.destroy()).catch(() => {});
+  return pdoc;
+}
+/* cadre : à l'écran élève = toute la fenêtre ; chez moi = même forme que sa fenêtre, aussi grand que possible */
+function pdfLayout() {
+  const fr = document.getElementById('pfr');
+  if (VUE) { fr.style.width = innerWidth + 'px'; fr.style.height = innerHeight + 'px'; return; }
+  const box = document.getElementById('pdfv'), W = box.clientWidth - 40, H = box.clientHeight - 70, ar = S.vAR || 16 / 9;
+  if (W <= 0 || H <= 0) return;
+  const w = Math.min(W, H * ar); fr.style.width = Math.round(w) + 'px'; fr.style.height = Math.round(w / ar) + 'px';
+}
+async function pdfDraw() {
+  const P = S.pdf, cv = document.getElementById('pcv'), em = document.getElementById('pem'), fr = document.getElementById('pfr');
+  const n = ++pdrawN;
+  if (!P || !P.id) { cv.style.display = 'none'; em.textContent = VUE ? '' : 'Glissez un PDF ici'; pNum = 0; pdfNav(); return; }
+  let d; try { d = await pdfDoc(P.id); } catch (e) { d = null; }
+  if (n !== pdrawN) return;
+  if (!d) { cv.style.display = 'none'; em.textContent = VUE ? '' : 'PDF introuvable'; pNum = 0; pdfNav(); return; }
+  em.textContent = ''; pNum = d.numPages;
+  const pg = Math.min(Math.max(1, P.page || 1), d.numPages), page = await d.getPage(pg);
+  if (n !== pdrawN) return;
+  const fw = fr.clientWidth, fh = fr.clientHeight, v1 = page.getViewport({ scale: 1 });
+  const sc = P.fit === 'width' ? fw / v1.width : Math.min(fw / v1.width, fh / v1.height), dpr = devicePixelRatio || 1;
+  const vp = page.getViewport({ scale: sc * dpr }), off = document.createElement('canvas');
+  off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+  if (prTask) try { prTask.cancel(); } catch (e) {}
+  prTask = page.render({ canvasContext: off.getContext('2d'), viewport: vp, intent: 'print' });   // « print » : dessine même si la fenêtre est cachée derrière une autre
+  try { await prTask.promise; } catch (e) { return; }
+  if (n !== pdrawN) return;
+  cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
+  cv.style.width = (off.width / dpr) + 'px'; cv.style.height = (off.height / dpr) + 'px'; cv.style.display = 'block';
+  fr.classList.toggle('pw', P.fit === 'width'); pdfScroll(); pdfNav();
+}
+function pdfShow() { pdfLayout(); pdfDraw(); if (!VUE) send(stateMsg()); }
+function pdfNav() {
+  if (VUE) return;
+  const P = S.pdf; document.getElementById('pnum').textContent = pNum ? `${Math.min(P.page || 1, pNum)} / ${pNum}` : '';
+  document.querySelectorAll('.pnav [data-pg]').forEach(b => { b.disabled = !pNum || (+b.dataset.pg < 0 ? (P.page || 1) <= 1 : (P.page || 1) >= pNum); });
+}
+function pdfScroll() { const fr = document.getElementById('pfr'); if (S.pdf && S.pdf.fit === 'width') fr.scrollTop = (S.pdf.sf || 0) * (fr.scrollHeight - fr.clientHeight); else fr.scrollTop = 0; }
+function pdfPage(d) {
+  if (!S.pdf || !pNum) return;
+  const p = Math.min(pNum, Math.max(1, (S.pdf.page || 1) + d)); if (p === S.pdf.page) return;
+  S.pdf = Object.assign({}, S.pdf, { page: p, sf: 0 });
+  S.precent = (S.precent || []).map(r => r.id === S.pdf.id ? Object.assign({}, r, { page: p }) : r);
+  save(); pdfShow();
+}
+async function pdfOpen(file) {
+  if (!file || !/pdf$/i.test(file.type || file.name)) { toast('Ce n\'est pas un PDF'); return; }
+  const data = await file.arrayBuffer(), id = file.name + '|' + file.size;
+  await pdfDo('readwrite', st => st.put({ id, name: file.name, data }));
+  const old = (S.precent || []).find(r => r.id === id);
+  S.precent = [{ id, name: file.name.replace(/\.pdf$/i, ''), page: old ? old.page : 1 }].concat((S.precent || []).filter(r => r.id !== id));
+  while (S.precent.length > 10) { const x = S.precent.pop(); pdfDo('readwrite', st => st.delete(x.id)); }
+  pdfGo(id);
+}
+function pdfGo(id) {
+  const r = (S.precent || []).find(x => x.id === id);
+  S.view = 'pdf'; S.pdf = { id, page: r && r.page || 1, fit: S.pfit || 'page', sf: 0 };
+  save(); paint(); pdfShow();
+}
+function pdfPaint() {
+  const el = document.getElementById('prec'); if (!el) return;
+  const id = S.pdf && S.pdf.id;
+  el.innerHTML = (S.precent || []).map(r => `<span class="pr${r.id === id ? ' on' : ''}"><button data-pid="${r.id.replace(/"/g, '&quot;')}" title="${r.name.replace(/"/g, '&quot;')}">${r.name.replace(/</g, '&lt;')}</button><button class="px" data-px="${r.id.replace(/"/g, '&quot;')}" title="Retirer de la liste">×</button></span>`).join('');
+  document.querySelectorAll('#pfit button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.pfit || 'page')));
+}
+/* écran élève : ce que la fenêtre principale envoie */
+function pdfFromState(m) {
+  const on = m.view === 'pdf'; document.body.classList.toggle('pm', on);
+  if (!on) { document.getElementById('pdot').style.display = 'none'; return; }
+  const a = JSON.stringify(Object.assign({}, S.pdf, { sf: 0 })), b = JSON.stringify(Object.assign({}, m.pdf, { sf: 0 }));
+  S.pdf = m.pdf; S.view = 'pdf';
+  if (a !== b || !document.getElementById('pcv').width) { pdfLayout(); pdfDraw(); } else pdfScroll();
+}
+function pdfDot(m) {
+  const d = document.getElementById('pdot'), cv = document.getElementById('pcv');
+  if (m.fx < 0 || cv.style.display === 'none') { d.style.display = 'none'; return; }
+  const r = cv.getBoundingClientRect();
+  d.style.left = (r.left + m.fx * r.width) + 'px'; d.style.top = (r.top + m.fy * r.height) + 'px'; d.style.display = 'block';
+}
+function vSize() { if (bc) bc.postMessage({ t: 'vsize', w: innerWidth, h: innerHeight }); }
+if (!VUE) {
+  const cv = document.getElementById('pcv'), fr = document.getElementById('pfr');
+  cv.addEventListener('mousemove', e => {
+    if (!ptrOn) return;
+    const r = cv.getBoundingClientRect(); pPtrMsg = { t: 'pptr', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
+    if (!pPtrT) pPtrT = setTimeout(() => { pPtrT = 0; send(pPtrMsg); }, 25);
+  });
+  cv.addEventListener('mouseleave', () => { if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
+  fr.addEventListener('scroll', () => {
+    if (!S.pdf || S.pdf.fit !== 'width') return;
+    const f = fr.scrollTop / Math.max(1, fr.scrollHeight - fr.clientHeight); S.pdf.sf = f;
+    if (!pScT) pScT = setTimeout(() => { pScT = 0; send({ t: 'psc', f: S.pdf.sf }); save(); }, 30);
+  });
+  document.querySelector('.pnav').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) pdfPage(+b.dataset.pg); });
+  document.querySelector('.pbox').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.po) document.getElementById('pfile').click();
+    else if (t.dataset.pid) pdfGo(t.dataset.pid);
+    else if (t.dataset.px) {
+      const id = t.dataset.px; S.precent = (S.precent || []).filter(r => r.id !== id); pdfDo('readwrite', st => st.delete(id));
+      if (S.pdf && S.pdf.id === id) S.pdf = null;
+      save(); paint(); pdfShow();
+    }
+  });
+  document.getElementById('pfile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pdfOpen(f); });
+  /* glisser un PDF n'importe où = mode PDF */
+  const hasFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  let dragN = 0;
+  document.addEventListener('dragenter', e => { if (hasFile(e)) { dragN++; document.body.classList.add('pdrag'); } });
+  document.addEventListener('dragleave', e => { if (hasFile(e) && --dragN <= 0) { dragN = 0; document.body.classList.remove('pdrag'); } });
+  document.addEventListener('dragover', e => { if (hasFile(e)) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (!hasFile(e)) return; e.preventDefault(); dragN = 0; document.body.classList.remove('pdrag'); pdfOpen(e.dataTransfer.files[0]); });
+  if (S.view === 'pdf') pdfShow();
+  let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S.view === 'pdf') { pdfLayout(); pdfDraw(); } }, 150); });
 }
 </script>
 </body>
