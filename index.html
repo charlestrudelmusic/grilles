@@ -519,7 +519,7 @@ const keyOf = it => it.chs.map(c => c.k + ':' + c.deg + ':' + pc(c.n) + c.q).joi
 function fill(items, bars, ban, norep, last0) {
   const halves = bars * Q, ev = [], used = new Set(), ROW = 4 * Q;
   const pool = items.filter(i => !ban.has(keyOf(i)));
-  let pos = 0, queue = [], guard = 0, row = 0, rowUsed = new Set(), rowSeq = [], prevSeq = [];
+  let pos = 0, queue = [], guard = 0, row = 0, rowUsed = new Set(), rowSeq = [], prevSeq = [], keys = [];
   while (pos < halves && guard++ < 500) {
     if (Math.floor(pos / ROW) !== row) { row = Math.floor(pos / ROW); rowUsed = new Set(); prevSeq = rowSeq; rowSeq = []; queue = norep === 'ligne' ? [] : queue; }
     if (!queue.length) {
@@ -533,14 +533,14 @@ function fill(items, bars, ban, norep, last0) {
     }
     const it = queue.shift(), k = keyOf(it);
     if (norep === 'ligne' && rowUsed.has(k)) continue;
-    used.add(k); rowUsed.add(k); rowSeq.push(k);
+    used.add(k); rowUsed.add(k); rowSeq.push(k); keys.push(it.chs[0].k);
     for (const c of it.chs) {
       if (pos >= halves) break;
       ev.push({ c, start: pos, dur: Math.min(c.dur, halves - pos) });
       pos += c.dur;
     }
   }
-  return { ev, used: [...used], end: Math.min(pos, halves) };
+  return { ev, used: [...used], end: Math.min(pos, halves), keys };
 }
 
 /* ======================= générer ======================= */
@@ -586,7 +586,7 @@ function generate(only, keepUpTo) {
         if (fresh.reduce((s, it) => s + it.len, 0) >= nb * Q) f = fill(fresh, nb, new Set(), false);
       }
     }
-    parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false, nb: L.pb ? nb : undefined };
+    parts[i] = { ev: f.ev, used: f.used, end: f.end, lock: false, nb: L.pb ? nb : undefined, keys: f.keys };
     if (!L.pb && nb > bars) { const lim = bars * Q, P = parts[i];
       P.full = { nb, ev: P.ev.map(e => Object.assign({}, e)), hl: [], hlc: {}, reps: [] };
       P.ev = P.ev.filter(e => e.start < lim).map(e => Object.assign({}, e, { dur: Math.min(e.dur, lim - e.start) })); P.end = Math.min(P.end, lim); }
@@ -627,13 +627,42 @@ function moreBars() {
       if (nb > have) {
         const f = fill(items, nb - have, ban, S.rep === 'oui' ? false : S.rep, lastCh(P.ev)), off = have * Q;
         P.ev = P.ev.concat(f.ev.map(e => Object.assign({}, e, { start: e.start + off })));
-        P.used = [...new Set([...(p.used || []), ...f.used])]; P.end = off + f.end;
+        P.used = [...new Set([...(p.used || []), ...f.used])]; P.end = off + f.end; if (p.keys) P.keys = p.keys.concat(f.keys);
       }
     }
     return P;
   });
   sel = []; selLast = null;
   hist.push(cur); cur = Object.assign({}, cur, { parts, bars: nb }); render();
+}
+/* ajouter / enlever un degré (II, V, I…) ou changer les accords par mesure : mêmes tonalités, même ordre.
+   Ex. : II seuls à 1 par mesure, puis + V à 2 par mesure → chaque mesure garde son II et reçoit son V. */
+function rebuild() {
+  if (!cur || S.src !== 'ench' || cur.form !== S.form || !cur.parts.every(p => p.keys)) return generate();
+  if (degOn().filter(Boolean).length > 1 && S.tog !== '1') return generate();
+  const items = buildItems(); if (!items.length) return generate();
+  const byK = {}; items.forEach(it => { byK[it.chs[0].k] = it; });
+  const parts = cur.parts.map(p => {
+    const show = p.nb || cur.bars, tot = Math.max(show, p.full ? p.full.nb : show), halves = tot * Q;
+    let ev = [], keys = [], pos = 0;
+    for (const k of p.keys) {
+      if (pos >= halves) break;
+      const it = byK[k]; if (!it) continue;
+      keys.push(k);
+      for (const c of it.chs) { if (pos >= halves) break; ev.push({ c, start: pos, dur: Math.min(c.dur, halves - pos) }); pos += c.dur; }
+    }
+    if (pos < halves) {                 // plus assez de tonalités dans la suite : on complète au hasard
+      const f = fill(items, Math.ceil((halves - pos) / Q), new Set(), S.rep === 'oui' ? false : S.rep, lastCh(ev));
+      f.ev.forEach(e => { const st = e.start + pos; if (st < halves) ev.push(Object.assign({}, e, { start: st, dur: Math.min(e.dur, halves - st) })); });
+      keys = keys.concat(f.keys);
+    }
+    const lim = show * Q, P = Object.assign({}, p, { keys, used: [...new Set(keys.map(k => byK[k] && keyOf(byK[k])).filter(Boolean))], end: lim });
+    P.ev = ev.filter(e => e.start < lim).map(e => Object.assign({}, e, { dur: Math.min(e.dur, lim - e.start) }));
+    if (tot > show) P.full = { nb: tot, ev, hl: p.full ? p.full.hl : [], hlc: p.full ? p.full.hlc : {}, reps: p.full ? p.full.reps : [] }; else delete P.full;
+    return P;
+  });
+  sel = []; selLast = null;
+  hist.push(cur); cur = Object.assign({}, cur, { parts }); render();
 }
 /* changer le nombre de lignes : les lignes déjà là restent */
 function moreLines() { if (!cur || S.form !== 'libre') return generate(); generate(undefined, Math.min(cur.parts.length, +S.lines)); }
@@ -974,7 +1003,8 @@ function paint() {
   const seq = seqOf(), sb = S.sbars || {};
   document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
-  ['src', 'tog', 'qmode', 'cpb', 'form', 'rep'].forEach(id => seg(id, id));
+  ['src', 'qmode', 'form', 'rep'].forEach(id => seg(id, id));
+  seg('cpb', 'cpb', rebuild); seg('tog', 'tog', rebuild);
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
   seg('look', 'look', () => cur && render());
@@ -998,7 +1028,7 @@ document.getElementById('pan').addEventListener('click', e => {
   }
   if (t.dataset.k) { const k = t.dataset.k; S.keys = S.keys.includes(k) ? S.keys.filter(x => x !== k) : S.keys.concat(k); }
   else if (t.dataset.t) S.type = t.dataset.t;
-  else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); }
+  else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); save(); paint(); rebuild(); return; }
   else if (t.dataset.fam) { const f = QFAM[+t.dataset.fam][1].map(q => q[0]), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
   else if (t.dataset.q !== undefined) { const q = t.dataset.q; S.quals = S.quals.includes(q) ? S.quals.filter(x => x !== q) : S.quals.concat(q); }
   else if (t.dataset.a === 'kall') S.keys = KEYS.slice();
