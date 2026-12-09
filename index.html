@@ -170,7 +170,7 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .tsig{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(92px * var(--z));font-weight:700;font-size:calc(40px * var(--z));line-height:.95;font-variant-numeric:tabular-nums;min-width:.7em}
 .ch.rom{position:relative}.ch.rom .tk{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.4em;font-weight:700;color:var(--ac);white-space:nowrap;letter-spacing:0}
 body.pres .tsig{height:calc(12vh * var(--z));font-size:calc(5.2vh * var(--z))}body.pres.hasts .sec{grid-template-columns:3.5vw auto 1fr 3.5vw}
-#ts button{padding-left:7px;padding-right:7px}
+#ts{display:flex}#ts button{flex:1 1 auto;min-width:0;padding-left:3px;padding-right:3px}
 .rowx{position:absolute;top:2px;right:2px;width:22px;height:22px;z-index:3}.rowx svg{width:13px;height:13px}.m:not(:hover) .rowx{opacity:.5}body.look-m .rowx{right:10px}
 .m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4;line-height:1;pointer-events:none}
 body[data-nums="0"] .m .n{display:none}
@@ -391,7 +391,7 @@ body.dark.viewer .bars{background:#16191e}
             <div class="seg" id="ts" style="--c:var(--ac)">
               <button data-v="">Aucun</button><button data-v="2/4">2/4</button><button data-v="3/4">3/4</button><button data-v="4/4">4/4</button><button data-v="5/4">5/4</button><button data-v="6/8">6/8</button><button data-v="12/8">12/8</button>
             </div>
-            <div class="row" style="margin-top:6px"><span>Barres obliques sous les accords</span><button class="sw" id="slb"></button></div>
+            <div class="row" style="margin-top:6px"><span>Slash</span><button class="sw" id="slb"></button></div>
             <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
             <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
@@ -610,7 +610,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.59';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.60';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
