@@ -230,6 +230,7 @@ body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body
 .kin{flex:1;font:inherit;font-size:16px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none}.kin:focus{border-color:var(--c)}
 .kbg{margin-left:10px;gap:5px;display:inline-flex;align-items:center;width:auto;padding:0 10px}.kbg small{color:var(--mut);font-size:11px}
 .kbin{font:inherit;color:inherit;width:100%;min-width:4em;text-align:center;background:transparent;border:0;border-bottom:2px solid var(--ac);outline:none;padding:0}
+.kbst{display:block;height:var(--sth,160px);width:auto;max-width:100%;--staff:var(--ink);--accent:var(--ac);margin-top:4px}.kbs .kbst{height:calc((100cqw - 48px) / 4 * .62)}
 .kbs{container-type:inline-size;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:calc(16px * var(--z))}
 .kbs .kbo{padding:6px;gap:6px}.kbs .pkb{--nw:15;width:100%;--kw:calc((100cqw - 48px) / 60 - 1px)}
 .kbs .kbt{font-size:calc(18px * var(--z));min-height:1.2em}body.viewer .kbs .kbt{font-size:2.6vh}
@@ -575,7 +576,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="line"><span>Accord</span><div class="seg" id="kq"></div></div>
       <div class="line"><span>Renversement</span><div class="seg" id="kinv"><button data-v="0">Fondamental</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div></div>
       <div class="line"><span>Octave</span><span class="zm kboc"><button class="ib" data-ko="-1" title="Une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-ko="1" title="Une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span></div>
-      <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button></div></div>
+      <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button><button data-v="pt">Portée</button></div></div>
     </section>
 
     <section class="box gbox" style="--c:var(--c3)">
@@ -597,6 +598,7 @@ body.dark.viewer .bars{background:#16191e}
 <div class="toast" id="toast"></div>
 <div class="pdot" id="pdot"></div>
 
+<script src="lib/portees.js"></script>
 <script>
 /* ======================= théorie ======================= */
 const LET = ['C','D','E','F','G','A','B'], NAT = [0,2,4,5,7,9,11];
@@ -679,7 +681,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.79';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.80';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1949,6 +1951,17 @@ function kbTitle(R, P) {
     return `<span style="color:${KCOL[c]}">${LET[r.l]}${acc(r.a)}<sup>${q}</sup>${bass}</span>`;
   }).filter(Boolean).join('<span class="kbsep"></span>');
 }
+/* la portée sous le piano (dessin de ctmJAZZ, juste pour voir) : clé de sol + clé de fa, notes en rondes de la couleur de la touche */
+function kbStaff(R, P) {
+  if (!R.pt || typeof Portees === 'undefined') return '';
+  const ns = (P.keys || []).slice().sort((a, b) => a.i - b.i).map(k => {
+    const L = LET.indexOf(k.nm[0]), a = (k.nm.match(/♯/g) || []).length - (k.nm.match(/♭/g) || []).length, pitch = 48 + k.i;   // 1re touche = do3
+    return { d: (Math.floor((pitch - a) / 12) - 1) * 7 + L, acc: a, col: KCOL[k.c || 0] };
+  }).filter((n, j, A) => A.findIndex(m => m.d === n.d && m.acc === n.acc) === j);
+  const G = Portees.geo('piano', ns.map(n => n.d).concat([22, 34]), false), arm = { carte: {}, liste: [] }, W = 200;
+  const fr = Portees.cadre(G, 'piano', arm, 2, W - 2), cx = fr.x + (W - fr.x) / 2;
+  return `<svg class="kbst" viewBox="0 0 ${W} ${G.H}">${fr.svg}${Portees.accord(G, ns, cx, 'piano', arm, n => n.col, 'ronde', n => n.acc || null)}</svg>`;
+}
 function kbKeys(R, P, N, NW) {
   const cols = new Map(), nm = new Map();
   (P.keys || []).forEach(k => { if (k.i >= N) return; if (!cols.has(k.i)) cols.set(k.i, []); const a = cols.get(k.i), cc = KCOL[k.c || 0]; if (!a.includes(cc)) a.push(cc); nm.set(k.i, k.nm); });
@@ -1966,9 +1979,11 @@ function kbDraw() {
   const v = document.getElementById('kbv'); if (!v || !S.pk) return;
   const R = kbRoot(), n = R.n, N = kbN(), NW = kbNW();
   v.classList.toggle('k4', n === 4); v.style.setProperty('--nw', NW);
-  v.innerHTML = R.b.slice(0, n).map((P, j) => `<div class="kbo${n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, N, NW)}</div></div>`).join('');
+  v.innerHTML = R.b.slice(0, n).map((P, j) => `<div class="kbo${n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, N, NW)}</div>${kbStaff(R, P)}</div>`).join('');
   const t = v.querySelector('.kbt'), th = Math.max(t.offsetHeight, 30);
-  const cw = n === 4 ? (v.clientWidth * .96) / 4 - 24 : v.clientWidth * .96, ch = v.clientHeight - th - 60;
+  const avail = v.clientHeight - th - 60, sth = R.pt ? Math.min(avail * .45, 300) : 0;   // la portée prend sa part de la hauteur
+  v.style.setProperty('--sth', sth + 'px');
+  const cw = n === 4 ? (v.clientWidth * .96) / 4 - 24 : v.clientWidth * .96, ch = avail - sth;
   const W = Math.max(160, Math.min(cw, ch * NW / 4.4));   // le plus grand qui entre
   v.querySelectorAll('.pkb').forEach(kb => { kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / NW + 'px'); });
 }
@@ -1996,7 +2011,7 @@ function kbSetN(R, n) {
 function kbStrip(sh) {
   if (!S.kbs || !S.pk) return;
   const R = kbRoot(), d = document.createElement('div'); d.className = 'kbs';
-  d.innerHTML = R.b.slice(0, 4).map((P, j) => `<div class="kbo${R.n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, 25, 15)}</div></div>`).join('');
+  d.innerHTML = R.b.slice(0, 4).map((P, j) => `<div class="kbo${R.n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, 25, 15)}</div>${kbStaff(R, P)}</div>`).join('');
   const sec = sh.querySelector('.sec'), b = sec && sec.querySelector('.bars');
   sh.appendChild(d);
   if (b) { const rs = sec.getBoundingClientRect(), rb = b.getBoundingClientRect(); d.style.marginLeft = (rb.left - rs.left) + 'px'; d.style.width = rb.width + 'px'; }
