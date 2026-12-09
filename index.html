@@ -222,7 +222,7 @@ body.dark .pfr{background:#101216}
 .pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
 .appv{font-size:11px;font-weight:500;color:var(--mut);margin-left:3px}
 .ver{font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
-#src button{padding-left:9px;padding-right:9px}
+#src button{padding-left:7px;padding-right:7px}#src{min-width:0}
 .gbox{display:none}body.gm .gbox{display:block}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
@@ -432,10 +432,9 @@ body.dark.viewer .bars{background:#16191e}
       <div id="dgs" class="hid">
         <div class="lab">Degrés à jouer</div>
         <div class="pills" id="tdeg"></div>
-        <div class="lab">Accords</div>
-        <div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div>
-        <div class="lab">Afficher</div>
-        <div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button></div>
+        <div class="line"><span>Accords</span><div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div></div>
+        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button></div></div>
+        <div class="line"><span>Départ</span><div class="seg" id="tI"><button data-v="1">Sur le I</button><button data-v="0">Au hasard</button></div></div>
       </div>
       <div id="gam" class="hid">
         <div class="ftabs" id="gtabs"></div>
@@ -578,7 +577,7 @@ function fillTonal(nb, row0) {
   for (let b = 0; b < nb; b++) {
     const row = row0 + Math.floor(b / 4), k = keys[row % keys.length];
     for (let j = 0; j < per; j++) {
-      const first = j === 0 && b % 4 === 0 && (row === 0 || keys.length > 1);
+      const kst = j === 0 && b % 4 === 0 && (row === 0 || keys.length > 1), first = kst && S.tI !== '0';   // kst : début d'une tonalité
       let d = TDEG[0];
       const u = used[k] || (used[k] = new Set());
       if (S.rep !== 'oui' && j === 0 && b % 4 === 0 && degs.filter(x => !u.has(x[0])).length < Math.min(4 * per, degs.length)) u.clear();   // pas assez pour la rangée : on repart, sans doublon dans la rangée
@@ -589,7 +588,7 @@ function fillTonal(nb, row0) {
         d = pool[Math.random() * pool.length | 0];
       }
       u.add(d[0]);
-      const c = Object.assign(tonChord(k, d), { dm: 1, tf: first }); last = c;
+      const c = Object.assign(tonChord(k, d), { dm: 1, tf: kst }); last = c;
       ev.push({ c: Object.assign({}, c, { dur: base }), start: b * Q + j * base, dur: base });
     }
   }
@@ -599,11 +598,11 @@ const PCOL = ['#ff6a3d', '#e5383b', '#2fbf71', '#2f80ed', '#9b51e0', '#f2c94c'];
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
-const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', tq:'3', trom:'0', ts:'', gams:['maj'], gnb:'3', gone:'1',
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', tq:'3', tI:'1', trom:'0', ts:'', gams:['maj'], gnb:'3', gone:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.52';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.53';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1220,7 +1219,7 @@ function paint() {
   const seq = seqOf(), sb = S.sbars || {};
   document.getElementById('cust').innerHTML = seq.map((l, i) => `<span class="sc"><button class="scl" data-sl="${i}" title="Changer de lettre (même lettre = même contenu)">${l}</button><button class="scs" data-sm="${l}" title="Moins de mesures">−</button><b title="mesures">${sb[l] || 8}</b><button class="scs" data-sp="${l}" title="Plus de mesures">+</button>${seq.length > 1 ? `<button class="scx" data-sx="${i}" title="Retirer">×</button>` : ''}</span>`).join('') +
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
-  ['src', 'qmode', 'gnb', 'tq', 'form', 'rep'].forEach(id => seg(id, id));
+  ['src', 'qmode', 'gnb', 'tq', 'tI', 'form', 'rep'].forEach(id => seg(id, id));
   seg('gone', 'gone', () => cur && cur.gl ? gShow(S.gone === '1' ? 0 : cur.gl.length) : generate());
   seg('cpb', 'cpb', rebuild); seg('tog', 'tog', rebuild);
   seg('bars', 'bars', moreBars);
