@@ -259,7 +259,8 @@ body.dark .pfr{background:#101216}
 .pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
 .appv{font-size:11px;font-weight:500;color:var(--mut);margin-left:3px}
 .ver{font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
-#dgs{padding-top:2px}#dgs .line{padding:5px 0}#dgs .pills{margin:0}
+#dgs{padding-top:2px}#dgs .line{padding:4px 0}#dgs .pills{margin:0}#dgs .seg{min-width:0;flex:1}#dgs .seg button{min-width:0;padding-left:4px;padding-right:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dgs .line>span{flex:none}
+#tdeg{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0}#tdeg .pill{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;text-align:center;font-weight:700}
 #src button{padding-left:7px;padding-right:7px}#src{min-width:0}
 .gbox{display:none}body.gm .gbox{display:block}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
@@ -493,7 +494,7 @@ body.dark.viewer .bars{background:#16191e}
       <div id="dgs" class="hid">
         <div class="line"><span>Degrés</span><div class="pills" id="tdeg"></div></div>
         <div class="line"><span>Accords</span><div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div></div>
-        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button><button data-v="2">Les deux</button></div></div>
+        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1" title="Chiffres romains">Romains</button><button data-v="2">Les deux</button></div></div>
         <div class="line"><span>Départ</span><div class="seg" id="tI"><button data-v="1">Sur le I</button><button data-v="0">Au hasard</button></div></div>
       </div>
       <div id="gam" class="hid">
@@ -675,7 +676,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.73';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.74';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1312,7 +1313,7 @@ function paint() {
   document.getElementById('gam').classList.toggle('hid', S.src !== 'gam');
   document.getElementById('dgs').classList.toggle('hid', S.src !== 'deg');
   const ton = tdegOn();
-  document.getElementById('tdeg').innerHTML = TDEG.map((d, i) => `<button class="pill${ton[i] ? ' on' : ''}" data-td="${i}">${d[0]}${S.tq === '4' ? '' : d[3] === '°' ? '°' : ''} <span class="q">${S.tq === '4' ? d[4] : d[3] === '°' ? '' : d[3]}</span></button>`).join('');
+  document.getElementById('tdeg').innerHTML = TDEG.map((d, i) => `<button class="pill${ton[i] ? ' on' : ''}" data-td="${i}" title="${d[0]} ${S.tq === '4' ? d[4] : d[3]}">${d[0]}${S.tq === '4' ? (/♭5/.test(d[4]) ? 'ø' : '') : d[3] === '°' ? '°' : ''}</button>`).join('');
   const gt = S.gtab || 0, GF = GFAM[gt][1];
   document.getElementById('gtabs').innerHTML = GFAM.map((f, fi) => { const n = f[1].filter(g => S.gams.includes(g[0])).length;
     return `<button class="${fi === gt ? 'on' : ''}" data-gt="${fi}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
