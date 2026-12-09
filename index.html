@@ -227,6 +227,7 @@ body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .kin{flex:1;font:inherit;font-size:16px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none}.kin:focus{border-color:var(--c)}
 .kbg{margin-left:10px;gap:5px;display:inline-flex;align-items:center;width:auto;padding:0 10px}.kbg small{color:var(--mut);font-size:11px}
+.kbin{font:inherit;color:inherit;width:100%;min-width:4em;text-align:center;background:transparent;border:0;border-bottom:2px solid var(--ac);outline:none;padding:0}
 .kbs{container-type:inline-size;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:calc(16px * var(--z))}
 .kbs .kbo{padding:6px;gap:6px}.kbs .pkb{--nw:15;width:100%;--kw:calc((100cqw - 48px) / 60 - 1px)}
 .kbs .kbt{font-size:calc(18px * var(--z));min-height:1.2em}body.viewer .kbs .kbt{font-size:2.6vh}
@@ -566,7 +567,6 @@ body.dark.viewer .bars{background:#16191e}
         <div class="seg kbn" id="kbn" style="margin-left:14px"><button data-v="1" title="Un grand clavier"><svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" rx="1.5"/></svg></button><button data-v="4" title="4 claviers (enchaînement)"><svg viewBox="0 0 24 16"><rect x="1" y="5" width="4.5" height="6" rx=".8"/><rect x="7" y="5" width="4.5" height="6" rx=".8"/><rect x="13" y="5" width="4.5" height="6" rx=".8"/><rect x="19" y="5" width="4" height="6" rx=".8"/></svg></button></div>
         <button class="ib kbg" id="kbg" title="Remplir les 4 claviers avec les accords de la grille, renversements les plus proches (recliquer = les 4 suivants)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 15l3 3 3-3M18 9v9"/></svg><span>Depuis la grille</span><small id="kbgn"></small></button>
         <span class="kcols" id="kcols" style="margin-left:auto"></span><button class="ib" data-kb="clr">Tout éteindre</button></header>
-      <div class="line"><span>Taper</span><input id="kin" class="kin" autocomplete="off" spellcheck="false" placeholder="Dmi7 G7/D CMaj7"></div>
       <div class="line"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
       <div class="line"><span>Accord</span><div class="seg" id="kq"></div></div>
       <div class="line"><span>Renversement</span><div class="seg" id="kinv"><button data-v="0">Fondamental</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div></div>
@@ -675,7 +675,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.71';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.72';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1922,9 +1922,23 @@ function kbChord() {
   P.keys = (P.keys || []).filter(k => (k.c || 0) !== c).concat(ks);
   P.ch = P.ch || {}; P.ch[c] = { r: P.r, q: P.q, inv: P.inv };
 }
+/* notes entrées à la main → nom de l'accord (la plus grave en basse ; on essaie d'abord la basse comme fondamentale) */
+function kbRecog(ks) {
+  ks = ks.slice().sort((x, y) => x.i - y.i); if (ks.length < 3) return '';
+  const pcs = [...new Set(ks.map(k => k.i % 12))]; if (pcs.length < 3 || pcs.length > 4) return '';
+  const tries = [ks[0]].concat(ks.slice(1));
+  for (const rk of tries) {
+    const rel = pcs.map(p => (p - rk.i % 12 + 12) % 12).sort((a, b) => a - b).join(',');
+    const q = KQ.find(x => x[1].map(y => y[1]).sort((a, b) => a - b).join(',') === rel);
+    if (q) { const qq = q[0] === 'Maj' ? '' : q[0], bass = rk.i % 12 !== ks[0].i % 12 ? ' / ' + ks[0].nm : ''; return `${rk.nm.replace('♭', '<span class="ac">♭</span>')}<sup>${qq}</sup>${bass}`; }
+  }
+  return '';
+}
 function kbTitle(R, P) {
-  if (!R.ti || !P.ch) return '';
-  return Object.keys(P.ch).sort().map(c => {
+  if (!R.ti) return '';
+  const cs = [...new Set((P.keys || []).map(k => String(k.c || 0)).concat(Object.keys(P.ch || {})))].sort();
+  return cs.map(c => {
+    if (!P.ch || !P.ch[c]) { const t = kbRecog(P.keys.filter(k => String(k.c || 0) === c)); return t ? `<span style="color:${KCOL[c]}">${t}</span>` : ''; }
     const h = P.ch[c], ks = P.keys.filter(k => (k.c || 0) === +c).sort((x, y) => x.i - y.i); if (!ks.length) return '';
     const r = parse(h.r), q = h.q === 'Maj' ? '' : h.q, bass = h.inv ? ' / ' + ks[0].nm : '';
     return `<span style="color:${KCOL[c]}">${LET[r.l]}${acc(r.a)}<sup>${q}</sup>${bass}</span>`;
@@ -1986,11 +2000,43 @@ function kbClick(e) {
   const bo = e.target.closest('[data-bo]'); if (!bo) return; e.preventDefault(); e.stopPropagation();
   const R = kbRoot(), j = +bo.dataset.bo, k = e.target.closest('[data-ki]');
   if (bo.closest('.kbs') && R.n !== 4) kbSetN(R, 4);
+  kbFocus = true;
   if (j !== R.a) { R.a = j; kbLoad(R.b[j], R); }   // 4 claviers : un clic choisit le clavier
-  if (!k) { save(); kbPaint(); kbStripRefresh(); send(stateMsg()); return; }
+  if (!k) { save(); kbPaint(); kbStripRefresh(); send(stateMsg()); if (!VUE) kbEdit(j, ''); return; }
   const i = +k.dataset.ki;   // clic : allumer / éteindre la touche dans la couleur choisie
   kbSet((P, R) => { const c = R.col || 0, x = P.keys.findIndex(y => y.i === i && (y.c || 0) === c); if (P.ch) delete P.ch[c];
     if (x >= 0) P.keys.splice(x, 1); else P.keys.push({ i, nm: KB_FLAT[i % 12], c }); });
+}
+/* écrire l'accord directement dans la case du piano : lettre = commencer, Entrée = clavier suivant, ← → = changer de clavier */
+var kbFocus = false;
+const kbBox = j => (S.view === 'piano' ? document.querySelector(`#kbv [data-bo="${j}"]`) : document.querySelector(`#sheet .kbs [data-bo="${j}"]`));
+function kbEdit(j, first) {
+  const bo = kbBox(j); if (!bo) return; const t = bo.querySelector('.kbt');
+  t.innerHTML = '<input class="kbin" spellcheck="false" autocomplete="off">'; const inp = t.firstChild; inp.value = first; inp.focus();
+  let done = false;
+  const go = (d, apply) => {
+    if (done) return; done = true;
+    const R = kbRoot(), list = apply ? kbParse(inp.value) : [];
+    if (apply && inp.value.trim() && !list.length) toast('Accord non reconnu');
+    const n = R.n === 4 ? 4 : 1, nx = Math.max(0, Math.min(n - 1, j + (list.length > 1 ? list.length - 1 : 0) + d));
+    kbSet((P, R) => { if (list.length) kbPlace(R, list, j); R.a = nx; kbLoad(R.b[nx], R); });
+    if (d && nx !== j) kbEdit(nx, '');
+  };
+  inp.addEventListener('keydown', e => { e.stopPropagation();
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); go(e.shiftKey ? -1 : 1, true); }
+    else if (e.key === 'Escape') { e.preventDefault(); done = true; kbFocus = S.view === 'piano'; kbPaint(); kbStripRefresh(); }
+    else if ((e.key === 'ArrowRight' && inp.selectionStart === inp.value.length) || (e.key === 'ArrowLeft' && inp.selectionStart === 0)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1, true); } });
+  inp.addEventListener('blur', () => setTimeout(() => go(0, true), 0));
+}
+if (!VUE) {
+  document.addEventListener('keydown', e => {
+    if (!(S.view === 'piano' || (S.kbs && kbFocus)) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    const R = kbRoot();
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && R.n === 4) { e.preventDefault(); e.stopImmediatePropagation(); const j = Math.max(0, Math.min(3, R.a + (e.key === 'ArrowRight' ? 1 : -1))); kbSet((P, R) => { R.a = j; kbLoad(R.b[j], R); }); return; }
+    if (/^[A-Ga-g]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); kbEdit(R.n === 4 ? R.a : 0, e.key.toUpperCase()); }
+  }, true);
+  document.addEventListener('mousedown', e => { if (!e.target.closest('.kbs, #kbv, .kbox')) kbFocus = false; }, true);
 }
 function kbSet(f) { const P = kbState(); f(P, kbRoot()); save(); kbPaint(); kbStripRefresh(); send(stateMsg()); }
 const kbLoad = (P, R) => { const h = P.ch && P.ch[R.col || 0]; if (h) { P.r = h.r; P.q = h.q; P.inv = h.inv; } };
@@ -2000,12 +2046,6 @@ if (!VUE) {
   document.getElementById('kinv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) kbSet(P => { P.inv = +b.dataset.v; kbChord(); }); };
   document.getElementById('kshow').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R[b.dataset.v] = !R[b.dataset.v]; }); };
   document.getElementById('kbg').onclick = kbFromGrid;
-  document.getElementById('kin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); return; } if (e.key !== 'Enter') return;
-    const list = kbParse(e.target.value); if (!list.length) { toast('Accord non reconnu'); return; }
-    e.target.value = '';
-    kbSet((P, R) => { const from = R.n === 4 && list.length > 1 ? (R.a + list.length > 4 ? 0 : R.a) : R.a; kbPlace(R, list, from);
-      R.a = R.n === 4 ? Math.min(3, from + list.length - (list.length > 1 ? 1 : 0)) : 0; kbLoad(R.b[R.a], R); });   // un accord seul : on passe au clavier suivant
-  });
   document.getElementById('kbn').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => kbSetN(R, +b.dataset.v)); };
   document.querySelector('.kboc').onclick = e => { const b = e.target.closest('[data-ko]'); if (!b) return; kbSet((P, R) => { const c = R.col || 0; if (!(P.ch && P.ch[c])) return; P.oc = P.oc || {}; const d = +b.dataset.ko, ks = P.keys.filter(k => (k.c || 0) === c);
     if (ks.some(k => k.i + 12 * d < 0 || k.i + 12 * d >= kbN())) return; P.oc[c] = (P.oc[c] || 0) + d; kbLoad(P, R); kbChord(); }); };
