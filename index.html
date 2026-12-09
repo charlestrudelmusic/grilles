@@ -166,9 +166,10 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .m:nth-child(4n){border-right:0}
 .bars .m:nth-last-child(-n+4){border-bottom:0}
 .m.cur{background:#dfeafe}.m.cur .h.hl{background:#cfe0fd}
-.tsig{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:calc(25px * var(--z));line-height:.92;padding:0 .15em 0 .45em;font-variant-numeric:tabular-nums}
+.tsw{display:none}body.hasts .tsw{display:block}body.hasts .sec{grid-template-columns:34px auto 1fr}
+.tsig{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(92px * var(--z));font-weight:700;font-size:calc(40px * var(--z));line-height:.95;font-variant-numeric:tabular-nums;min-width:.7em}
 .ch.rom{position:relative}.ch.rom .tk{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.4em;font-weight:700;color:var(--ac);white-space:nowrap;letter-spacing:0}
-body.pres .tsig{font-size:calc(3vw * var(--z))}
+body.pres .tsig{height:calc(12vh * var(--z));font-size:calc(5.2vh * var(--z))}body.pres.hasts .sec{grid-template-columns:3.5vw auto 1fr 3.5vw}
 #ts button{padding-left:7px;padding-right:7px}
 .m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4;line-height:1;pointer-events:none}
 body[data-nums="0"] .m .n{display:none}
@@ -602,7 +603,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.54';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.55';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1109,7 +1110,7 @@ function render() {
     const part = cur.parts[pi], barBase = n;
     html += `<div class="sec${part.lock ? ' lk' : ''}"><div class="sl">${cur.labs[si] ? `<span>${cur.labs[si]}</span>` : ''}
       <button class="mini" data-re="${pi}" title="Refaire cette ligne">${IC.re}</button>
-      <button class="mini${part.lock ? ' on' : ''}" data-lk="${pi}" title="Garder cette ligne">${part.lock ? IC.lk : IC.ul}</button></div><div class="bars">`;
+      <button class="mini${part.lock ? ' on' : ''}" data-lk="${pi}" title="Garder cette ligne">${part.lock ? IC.lk : IC.ul}</button></div><div class="tsw">${si === 0 && S.ts ? `<div class="tsig"><b>${S.ts.split('/')[0]}</b><b>${S.ts.split('/')[1]}</b></div>` : ''}</div><div class="bars">`;
     for (const h of barsOf(part, cur.bars)) {
       n++;
       const hl = part.hl || [], segs = segsOf(h), k = segs.length;
@@ -1118,11 +1119,11 @@ function render() {
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
         const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
         return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}${kk !== undefined && kk !== false ? ' tc t' + kk : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
-      const ts = n === 1 && S.ts ? `<div class="tsig"><b>${S.ts.split('/')[0]}</b><b>${S.ts.split('/')[1]}</b></div>` : '';
-      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${ts}${inner}</div>`;
+      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
     }
     html += '</div></div>';
   });
+  document.body.classList.toggle('hasts', !!S.ts);   // chiffre indicateur : à gauche de la 1re barre
   sh.innerHTML = html;
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
