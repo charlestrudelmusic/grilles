@@ -200,6 +200,23 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 .gnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 4vh;font-size:13px;color:var(--mut)}.gnav button:disabled{opacity:.35;pointer-events:none}
 .vsw{margin:0 8px 0 2px}.vsw button{padding:4px 12px}
 .pdfv,.pbox{display:none}
+/* Piano : un clavier projeté à l'élève (renversements) */
+.kbv,.kbox{display:none}
+body.km .kbv{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:14px 20px}
+body.km .stage{display:none}body.km .kbox{display:block}body.km .deck{grid-template-columns:1fr;height:auto}
+body.km .sheet,body.km #ctx,body.km #pan .box:not(.kbox),body.km [data-a="gen"],body.km #back,body.km #fillB,body.km #hlB,body.km #repB,body.km #ptrB,body.km [data-a="blank"],body.km .bar .zm:not(.vz),body.km .vz [data-a^="vz"],body.km .vz .zv{display:none!important}
+.kb{position:relative;width:var(--kw2, 90%);aspect-ratio:15/4.4;display:flex;user-select:none;flex:none}
+.kb .w{flex:1;position:relative;background:#fbfbfc;border:1px solid #9aa0ab;border-left:0;border-radius:0 0 7px 7px;box-shadow:inset 0 -6px 0 #e3e5ea}
+.kb .w:first-child{border-left:1px solid #9aa0ab}
+.kb .k{position:absolute;top:0;width:calc(100% / 15 * .62);height:62%;background:#1d2027;border-radius:0 0 5px 5px;z-index:2;box-shadow:inset 0 -5px 0 #3a3f4a}
+.kb .on{background:var(--pc)!important;box-shadow:none}.kb .w.on{border-color:#9aa0ab}
+.kb b{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--kw, 40px) * .36);font-weight:800;color:#fff;pointer-events:none}
+.kb .k b{bottom:10%;font-size:calc(var(--kw, 40px) * .27)}
+body:not(.viewer) .kb .w,body:not(.viewer) .kb .k{cursor:pointer}
+.kbt{font-size:calc(34px * var(--z));font-weight:700;min-height:1.2em;text-align:center}
+body.viewer .kbt{font-size:6vh}
+#kroot button{padding-left:6px;padding-right:6px;min-width:0}#kq button{padding-left:7px;padding-right:7px}
+#kshow{gap:2px}
 body.pm .pdfv{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:14px 20px 6px}
 body.pm .pbox{display:block}body.pm .deck{grid-template-columns:1fr;height:auto}
 body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],body.pm #back,body.pm #fillB,body.pm #hlB,body.pm #repB,body.pm [data-a="blank"],body.pm .bar .zm:not(.vz),body.pm .vz [data-a^="vz"],body.pm .vz .zv{display:none!important}
@@ -235,15 +252,21 @@ body.gm #pan .box:nth-child(3),body.gm #pan .box:nth-child(4),body.gm #fillB,bod
 .h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
 .bs{font-size:calc(24px * var(--z));font-weight:700;color:#b6bcc7}
 /* barres obliques sous les accords (⚙) */
-.slr{position:absolute;left:0;right:0;bottom:calc(8px * var(--z));display:flex;justify-content:space-around;pointer-events:none;font-size:calc(22px * var(--z));font-weight:700;color:#b6bcc7;line-height:1}
-.slr i{font-style:normal}
-body.slon .h{height:auto;align-self:stretch;padding-bottom:calc(26px * var(--z))}
-.bticks{position:absolute;left:0;right:0;bottom:calc(9px * var(--z));display:grid;pointer-events:none;justify-items:center;align-items:end}
-.bticks span{display:block;width:2px;height:calc(13px * var(--z));background:var(--ink);opacity:.55;border-radius:1px}
-.bticks span.fort{height:calc(18px * var(--z));width:2.5px;opacity:.8}.bticks span.ct{height:calc(7px * var(--z));opacity:.4}
+/* sous les accords : slash ou temps, chacun au début de son temps ; les accords s'alignent dessus */
+body{--bi:calc(12px * var(--z))}body.pres{--bi:calc(1vw * var(--z))}
+.slr,.bticks{position:absolute;left:0;right:0;bottom:calc(8px * var(--z));display:grid;pointer-events:none;align-items:end}
+.slr i{font-style:normal;padding-left:var(--bi);font-size:calc(22px * var(--z));font-weight:700;color:#b6bcc7;line-height:1}
+.bticks span{display:flex;flex-direction:column;align-items:flex-start;padding-left:var(--bi)}
+.bticks i{display:block;width:2px;height:calc(12px * var(--z));background:var(--ink);opacity:.55;border-radius:1px}
+.bticks .fort i{height:calc(17px * var(--z));width:2.5px;opacity:.8}.bticks .ct i{height:calc(7px * var(--z));opacity:.4}
+.bticks em{font-style:normal;font-size:calc(11px * var(--z));font-weight:700;color:var(--mut);line-height:1;margin-top:calc(3px * var(--z));transform:translateX(calc(-50% + 1px))}
+.bticks .ct em{font-weight:500;opacity:.8}
+body.slon .m{height:calc(118px * var(--z))}body.slon .tsig{height:calc(118px * var(--z))}body.bvsl .m,body.bvsl .tsig{height:calc(104px * var(--z))}
+body.slon .h{height:auto;align-self:stretch;justify-content:flex-start;padding:0 0 calc(40px * var(--z)) var(--bi)}
 #bv svg{width:30px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-body.pres .bticks{bottom:calc(1.1vh * var(--z))}body.pres .bticks span{height:calc(1.6vh * var(--z))}body.pres .bticks span.fort{height:calc(2.2vh * var(--z))}body.pres .bticks span.ct{height:calc(.9vh * var(--z))}
-body.pres .slr{font-size:calc(2.6vh * var(--z));bottom:calc(1vh * var(--z))}body.pres.slon .h{padding-bottom:calc(3.2vh * var(--z))}
+body.pres.slon .m,body.pres.slon .tsig{height:calc(15vh * var(--z))}body.bvsl .h{padding-bottom:calc(28px * var(--z))}body.pres.bvsl .h{padding-bottom:calc(3.6vh * var(--z))}body.pres.slon .h{padding-bottom:calc(5vh * var(--z))}
+body.pres .slr i{font-size:calc(2.6vh * var(--z))}body.pres .slr,body.pres .bticks{bottom:calc(1vh * var(--z))}
+body.pres .bticks i{height:calc(1.5vh * var(--z))}body.pres .bticks .fort i{height:calc(2.1vh * var(--z))}body.pres .bticks .ct i{height:calc(.9vh * var(--z))}body.pres .bticks em{font-size:calc(1.4vh * var(--z))}
 body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
@@ -354,7 +377,7 @@ body.dark.viewer .bars{background:#16191e}
   <section class="main">
     <div class="bar">
       <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles au hasard</span> <small class="appv" id="appv"></small></span>
-      <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button></div>
+      <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div>
       <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="t4">Nouvelle grille</span>
       </button>
@@ -415,6 +438,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <span class="zm pz"><button class="ib" data-pz="-1" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zv" id="pzv" data-pz="0" title="Revenir à 100 % (0)"></button><button class="ib" data-pz="1" title="Zoom avant (+) · ou pincer sur le trackpad"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
+    <div class="kbv" id="kbv"><div class="kbt" id="kbt"></div><div class="kb" id="kb"></div></div>
     <div class="deck" id="pan">
     <section class="box" style="--c:var(--c1)">
       <header><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>Accords
@@ -514,6 +538,15 @@ body.dark.viewer .bars{background:#16191e}
       <header><i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></i>PDF
         <button class="ib popen" data-po="1" style="margin-left:auto">Ouvrir un PDF…</button><input type="file" id="pfile" accept="application/pdf" hidden></header>
       <div class="prec" id="prec"></div>
+    </section>
+
+    <section class="box kbox" style="--c:var(--c2)">
+      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/></svg></i>Piano
+        <button class="ib" data-kb="clr" style="margin-left:auto">Tout éteindre</button></header>
+      <div class="line"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
+      <div class="line"><span>Accord</span><div class="seg" id="kq"></div></div>
+      <div class="line"><span>Renversement</span><div class="seg" id="kinv"><button data-v="0">Fondamental</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div></div>
+      <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button></div></div>
     </section>
 
     <section class="box gbox" style="--c:var(--c3)">
@@ -617,7 +650,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.61';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.62';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -628,7 +661,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1163,8 +1196,8 @@ function render() {
       const hl = part.hl || [], segs = segsOf(h), k = segs.length;
       const uneven = segs.some(g => g.e && g.w !== segs[0].w);   // durées inégales : on montre les temps (C / / A7)
       const nbt = +(S.ts || '4/4').split('/')[0] || 4, bv = S.bv || '', nc = bv === 'tc' ? nbt * 2 : nbt;
-      const slr = bv === 'sl' ? `<div class="slr">${'<i>/</i>'.repeat(nbt)}</div>`
-        : bv ? `<div class="bticks" style="grid-template-columns:repeat(${nc},1fr)">${Array.from({ length: nc }, (_, q) => { const t = bv === 'tc' ? q / 2 : q; return `<span class="${t % 1 ? 'ct' : t === 0 || (nbt % 2 === 0 && nbt >= 4 && t === nbt / 2) ? 'fort' : ''}"></span>`; }).join('')}</div>` : '';   // temps (comme ctmSCORE) + contretemps
+      const slr = bv === 'sl' ? `<div class="slr" style="grid-template-columns:repeat(${nbt},1fr)">${'<i>/</i>'.repeat(nbt)}</div>`
+        : bv ? `<div class="bticks" style="grid-template-columns:repeat(${nc},1fr)">${Array.from({ length: nc }, (_, q) => { const t = bv === 'tc' ? q / 2 : q; return `<span class="${t % 1 ? 'ct' : t === 0 || (nbt % 2 === 0 && nbt >= 4 && t === nbt / 2) ? 'fort' : ''}"><i></i><em>${t % 1 ? 'et' : t + 1}</em></span>`; }).join('')}</div>` : '';   // temps (comme ctmSCORE) + contretemps
       const beats = g => !S.bv && uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
         const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
@@ -1173,7 +1206,7 @@ function render() {
     }
     html += '</div></div>';
   });
-  document.body.classList.toggle('hasts', !!S.ts); document.body.classList.toggle('slon', !!S.bv);   // chiffre indicateur : à gauche de la 1re barre
+  document.body.classList.toggle('hasts', !!S.ts); document.body.classList.toggle('slon', !!S.bv); document.body.classList.toggle('bvsl', S.bv === 'sl');   // chiffre indicateur : à gauche de la 1re barre
   sh.innerHTML = html;
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
@@ -1261,7 +1294,8 @@ function paint() {
     `<button class="pill all" data-gfam="${gt}">${GF.every(g => S.gams.includes(g[0])) ? 'Aucun' : 'Tous'}</button>`;
   const ng = S.gams.length;
   document.getElementById('gtot').textContent = S.gnb === 'all' && nk && ng ? '= ' + nk * ng + ' gammes' : '';
-  document.body.classList.toggle('gm', S.src === 'gam' && S.view !== 'pdf');
+  document.body.classList.toggle('gm', S.src === 'gam' && (S.view || 'grille') === 'grille');
+  document.body.classList.toggle('km', S.view === 'piano'); if (S.view === 'piano' && KQ) kbPaint();
   document.body.classList.toggle('pm', S.view === 'pdf'); if (!VUE) pdfPaint();
   document.getElementById('barsT').textContent = S.form !== 'libre' ? 'Mesures par section' : S.lines > 1 ? 'Mesures par ligne' : 'Mesures';
   document.getElementById('coh').classList.toggle('on', S.coh);
@@ -1290,7 +1324,7 @@ function paint() {
   seg('ts', 'ts', () => cur && render());
   seg('trom', 'trom', () => cur && render());
   seg('bv', 'bv', () => cur && render());
-  seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (cur) render(); });
+  seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (S.view === 'piano') { kbDraw(); send(stateMsg()); } else if (cur) render(); });
   seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, zoom: 1, sx: 0, sy: 0 }); save(); } pdfShow(); });
   seg('nums', 'nums', () => cur && render());
 }
@@ -1402,7 +1436,7 @@ const act = {
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
   ptr: () => { ptrOn = !ptrOn; ptrPin = false; document.body.classList.remove('ptrpin'); if (!ptrOn && !VUE) document.getElementById('pdot').style.display = 'none'; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
-  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null }; } paint(); },
+  frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null, pk: S.pk ? JSON.parse(JSON.stringify(S.pk)) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
 };
 document.querySelector('.bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](); });
@@ -1554,7 +1588,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
@@ -1763,6 +1797,65 @@ if (!VUE) {
   if (S.view === 'pdf') pdfShow();
   let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S.view === 'pdf') { pdfLayout(); pdfDraw(); } }, 150); });
 }
+/* ======================= Piano : clavier projeté (renversements) ======================= */
+var KB_N = 25, KB_FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+var KROOTS = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+var KQ = [['Maj',[[0,0],[2,4],[4,7]]],['mi',[[0,0],[2,3],[4,7]]],['°',[[0,0],[2,3],[4,6]]],['+',[[0,0],[2,4],[4,8]]],['sus4',[[0,0],[3,5],[4,7]]],
+  ['Maj7',[[0,0],[2,4],[4,7],[6,11]]],['7',[[0,0],[2,4],[4,7],[6,10]]],['mi7',[[0,0],[2,3],[4,7],[6,10]]],['mi7(♭5)',[[0,0],[2,3],[4,6],[6,10]]],
+  ['°7',[[0,0],[2,3],[4,6],[6,9]]],['mi(Maj7)',[[0,0],[2,3],[4,7],[6,11]]],['6',[[0,0],[2,4],[4,7],[5,9]]],['mi6',[[0,0],[2,3],[4,7],[5,9]]]];
+function kbState() { if (!S.pk) { S.pk = { r: 'C', q: 'Maj', inv: 0, keys: [], nt: true, ti: true }; kbChord(); } return S.pk; }
+/* accord + renversement → touches (la basse dans la 1re octave, puis on empile vers le haut) */
+function kbChord() {
+  const P = kbState(), q = KQ.find(x => x[0] === P.q) || KQ[0], root = parse(P.r);
+  if (P.inv >= q[1].length) P.inv = 0;
+  const tones = q[1].map(([st, se]) => { const n = tr(root, st, se); return { p: pc(n), nm: LET[n.l] + acc(n.a) }; });
+  const ord = tones.slice(P.inv).concat(tones.slice(0, P.inv));
+  let last = -1; P.keys = ord.map(t => { let i = t.p; while (i <= last) i += 12; last = i; return { i, nm: t.nm }; });
+  if (P.keys.some(k => k.i >= KB_N)) P.keys.forEach(k => k.i -= 12);
+  if (P.keys.some(k => k.i < 0)) P.keys.forEach(k => k.i += 12);
+  P.man = false;
+}
+function kbTitle(P) {
+  if (!P || P.man || !P.ti || !P.keys.length) return '';
+  const q = P.q === 'Maj' ? '' : P.q, rn = P.keys.length && P.inv ? P.keys[0].nm : '';
+  const r = parse(P.r), root = LET[r.l] + acc(r.a);
+  return `${root}<sup>${q}</sup>${rn ? ' / ' + rn : ''}`;
+}
+function kbDraw() {
+  const P = S.pk, kb = document.getElementById('kb'); if (!kb) return;
+  const on = new Map(((P && P.keys) || []).map(k => [k.i, k.nm]));
+  let w = '', bl = '', wi = 0;
+  for (let i = 0; i < KB_N; i++) {
+    const isW = NAT.includes(i % 12), lit = on.has(i), lab = lit && P.nt ? `<b>${on.get(i)}</b>` : '';
+    if (isW) { w += `<div class="w${lit ? ' on' : ''}" data-ki="${i}">${lab}</div>`; wi++; }
+    else bl += `<div class="k${lit ? ' on' : ''}" data-ki="${i}" style="left:calc(100% / 15 * ${wi} - 100% / 15 * .31)">${lab}</div>`;
+  }
+  kb.innerHTML = w + bl;
+  document.getElementById('kbt').innerHTML = kbTitle(P);
+  const v = document.getElementById('kbv'), t = document.getElementById('kbt'), W = Math.max(200, Math.min(v.clientWidth * .96, (v.clientHeight - t.offsetHeight - 60) * 15 / 4.4));   // le plus grand qui entre
+  kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / 15 + 'px');
+}
+function kbPaint() {
+  if (VUE) return; const P = kbState();
+  document.getElementById('kroot').innerHTML = KROOTS.map(r => { const n = parse(r); return `<button data-v="${r}" class="${!P.man && P.r === r ? 'on' : ''}">${LET[n.l]}${acc(n.a)}</button>`; }).join('');
+  document.getElementById('kq').innerHTML = KQ.map(q => `<button data-v="${q[0]}" class="${!P.man && P.q === q[0] ? 'on' : ''}">${q[0]}</button>`).join('');
+  const nq = (KQ.find(x => x[0] === P.q) || KQ[0])[1].length;
+  document.querySelectorAll('#kinv button').forEach(b => { b.classList.toggle('on', !P.man && +b.dataset.v === P.inv); b.disabled = +b.dataset.v >= nq; });
+  document.querySelectorAll('#kshow button').forEach(b => b.classList.toggle('on', !!P[b.dataset.v]));
+  kbDraw();
+}
+function kbSet(f) { const P = kbState(); f(P); save(); kbPaint(); send(stateMsg()); }
+if (!VUE) {
+  document.getElementById('kroot').onclick = e => { const b = e.target.closest('button'); if (b) kbSet(P => { P.r = b.dataset.v; kbChord(); }); };
+  document.getElementById('kq').onclick = e => { const b = e.target.closest('button'); if (b) kbSet(P => { P.q = b.dataset.v; kbChord(); }); };
+  document.getElementById('kinv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) kbSet(P => { P.inv = +b.dataset.v; kbChord(); }); };
+  document.getElementById('kshow').onclick = e => { const b = e.target.closest('button'); if (b) kbSet(P => { P[b.dataset.v] = !P[b.dataset.v]; }); };
+  document.querySelector('[data-kb="clr"]').onclick = () => kbSet(P => { P.keys = []; P.man = true; });
+  document.getElementById('kb').addEventListener('mousedown', e => { const k = e.target.closest('[data-ki]'); if (!k) return; e.preventDefault(); const i = +k.dataset.ki;   // clic : allumer / éteindre une touche
+    kbSet(P => { if (!P.man) { P.man = true; } const j = P.keys.findIndex(x => x.i === i); if (j >= 0) P.keys.splice(j, 1); else P.keys.push({ i, nm: KB_FLAT[i % 12] }); }); });
+}
+window.addEventListener('resize', () => { if (S.view === 'piano') kbDraw(); });
+if (!VUE && S.view === 'piano') kbPaint();
 </script>
 </body>
 </html>
