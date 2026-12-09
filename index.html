@@ -127,13 +127,15 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .bar{flex-wrap:nowrap}.bar>*{flex:none}.bar .sp{flex:1;min-width:0}
 .grp.stu{background:color-mix(in srgb,var(--c2) 9%,var(--card));border-color:color-mix(in srgb,var(--c2) 40%,var(--line))}.grp.stu .zm{background:color-mix(in srgb,var(--c2) 12%,var(--soft))}.slab{font-weight:700;color:var(--c2)}
 .bico{display:none;width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:2px}
-@container (max-width:1620px){.ib .t3{display:none}}
-@container (max-width:1540px){.ib .t{display:none}}
-@container (max-width:1400px){.ib .t2{display:none}}
-@container (max-width:1080px){.ib .t4{display:none}.go{padding:0 13px}.brand .bt{display:none}.bico{display:inline-block}}
-@container (max-width:1010px){.bar{gap:5px}.zv{min-width:34px;font-size:11px}.vsw button{padding:4px 8px}.ib{padding:0 7px}}
-@container (max-width:950px){.bar .zv,.bar .brand{display:none}}
-@container (max-width:860px){.slab{display:none}}
+/* la barre se resserre par étapes jusqu'à tout faire entrer (jamais de défilement de côté) : classes f1…f8 posées par barFit() */
+.bar.f1 .ib .t3{display:none}
+.bar.f2 .ib .t{display:none}
+.bar.f3 .ib .t2{display:none}
+.bar.f4 .ib .t4{display:none}.bar.f4 .go{padding:0 13px}.bar.f4 .brand .bt{display:none}.bar.f4 .bico{display:inline-block}
+.bar.f5{gap:5px;padding-left:14px;padding-right:14px}.bar.f5 .zv{min-width:34px;font-size:11px}.bar.f5 .vsw button{padding:4px 8px}.bar.f5 .ib{padding:0 7px}
+.bar.f6 .slab{display:none}
+.bar.f7 .zv,.bar.f7 .brand{display:none}
+.bar.f8 .ib{padding:0 4px;min-width:28px}.bar.f8{gap:3px}
 #hlB.on{background:#fff1c9;color:#8a5d00}
 #repB.on{background:var(--acs);color:var(--ac)}
 .bpm{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:12px;padding:0 4px}
@@ -676,7 +678,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.75';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.76';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2074,6 +2076,14 @@ function noteAttach(sh) {
   if (noteEl.value !== (S.note || '')) noteEl.value = S.note || '';
   sh.appendChild(noteEl); noteAlign(sh, noteEl);
 }
+/* barre du haut : toujours sur une ligne, sans défilement */
+function barFit() {
+  const b = document.querySelector('.bar'); if (!b) return;
+  for (let k = 1; k <= 8; k++) b.classList.remove('f' + k);
+  for (let k = 1; k <= 8 && b.scrollWidth > b.clientWidth + 1; k++) b.classList.add('f' + k);
+}
+paint = (f => function () { const r = f.apply(this, arguments); barFit(); return r; })(paint);   // le contenu de la barre change (Caché à l'élève, Figé…)
+window.addEventListener('resize', barFit); setTimeout(barFit, 0); if (document.fonts) document.fonts.ready.then(barFit);
 </script>
 </body>
 </html>
