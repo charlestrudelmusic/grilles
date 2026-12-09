@@ -227,6 +227,10 @@ body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .kin{flex:1;font:inherit;font-size:16px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none}.kin:focus{border-color:var(--c)}
 .kbg{margin-left:10px;gap:5px;display:inline-flex;align-items:center;width:auto;padding:0 10px}.kbg small{color:var(--mut);font-size:11px}
+.kbs{container-type:inline-size;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:calc(16px * var(--z))}
+.kbs .kbo{padding:6px;gap:6px}.kbs .pkb{--nw:15;width:100%;--kw:calc((100cqw - 48px) / 60 - 1px)}
+.kbs .kbt{font-size:calc(18px * var(--z));min-height:1.2em}body.viewer .kbs .kbt{font-size:2.6vh}
+body:not(.viewer) .kbs .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbs .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .kbn svg{width:20px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6}.kbn button{padding-left:8px;padding-right:8px}
 #kroot button{padding-left:6px;padding-right:6px;min-width:0}#kq button{padding-left:7px;padding-right:7px}
 #kshow{gap:2px}
@@ -411,6 +415,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="grp stu">
         <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="slab">Élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
+        <button class="ib" data-a="kbs" id="kbsB" title="4 pianos sous la grille (montrer / cacher)"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M7 7v6M12 7v6M17 7v6"/></svg></button>
         <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
       </div>
       <div class="grp">
@@ -670,7 +675,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.70';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.71';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -681,7 +686,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', kbs: !!S.kbs, bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1227,7 +1232,7 @@ function render() {
     html += '</div></div>';
   });
   document.body.classList.toggle('hasts', !!S.ts); document.body.classList.toggle('slon', !!S.bv); document.body.classList.toggle('bvsl', S.bv === 'sl');   // chiffre indicateur : à gauche de la 1re barre
-  sh.innerHTML = html; noteAttach(sh);
+  sh.innerHTML = html; kbStrip(sh); noteAttach(sh);
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
   const kOf = h => h && h.classList.contains('hl') ? [...h.classList].find(c => /^k\d$/.test(c)) : null;
@@ -1324,7 +1329,7 @@ function paint() {
   document.getElementById('kcol').classList.toggle('on', !!S.kcol);
   document.getElementById('pcs').innerHTML = PCOL.map(c => `<button data-pc="${c}" class="${(S.pcol || PCOL[0]) === c ? 'on' : ''}" style="background:${c};color:${c}"></button>`).join('');
   document.documentElement.style.setProperty('--pc', S.pcol || PCOL[0]);
-  document.getElementById('vhB').classList.toggle('hidn', !!S.vhide);
+  document.getElementById('vhB').classList.toggle('hidn', !!S.vhide); document.getElementById('kbsB').classList.toggle('on', !!S.kbs);
   document.getElementById('frzB').classList.toggle('hidn', !!frz); document.getElementById('frzT').textContent = frz ? 'Écran élève figé' : '';
   document.getElementById('vhT').textContent = S.vhide ? 'Caché à l\'élève' : '';
   document.getElementById('vhI').innerHTML = S.vhide ? '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.4M6.6 6.6A17 17 0 0 0 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>' : '<path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>';
@@ -1455,6 +1460,7 @@ const act = {
   blank, fillE: fillEmpty,
   deck: () => { S.nodeck = !S.nodeck; save(); paint(); },
   ptr: () => { ptrOn = !ptrOn; ptrPin = false; document.body.classList.remove('ptrpin'); if (!ptrOn && !VUE) document.getElementById('pdot').style.display = 'none'; document.getElementById('ptrB').classList.toggle('on', ptrOn); document.body.classList.toggle('ptrmode', ptrOn); if (!ptrOn) ptrSet(-1); },
+  kbs: () => { S.kbs = !S.kbs; if (S.kbs) { const R = kbRoot(); if (R.n !== 4) kbSetN(R, 4); } save(); paint(); if (cur) render(); send(stateMsg()); },
   vhide: () => { S.vhide = !S.vhide; save(); paint(); send(stateMsg()); },
   frz: () => { if (frz) { frz = null; render(); } else { if (ptrOn) act.ptr(); frz = { cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf ? Object.assign({}, S.pdf) : null, pk: S.pk ? JSON.parse(JSON.stringify(S.pk)) : null }; } paint(); },
   vue: () => window.open(location.pathname + '?vue=1', 'grilles-vue', 'width=1100,height=720'),
@@ -1608,7 +1614,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.kbs = !!m.kbs; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
@@ -1830,7 +1836,7 @@ function kbRoot() {
   const R = S.pk;
   if (!R.b) { R.b = [{ r: R.r || 'C', q: R.q || 'Maj', inv: R.inv || 0, keys: R.keys || [], ch: R.ch || {}, oc: R.oc || {} }]; ['r', 'q', 'inv', 'keys', 'ch', 'oc', 'man'].forEach(k => delete R[k]); }   // ancien format : un seul clavier
   while (R.b.length < 4) R.b.push({ r: 'C', q: 'Maj', inv: 0, keys: [], ch: {}, oc: {} });
-  R.n = R.n === 4 ? 4 : 1; R.a = R.n === 4 ? Math.min(3, R.a || 0) : 0;
+  R.n = R.n === 4 ? 4 : 1; R.a = Math.min(3, R.a || 0);
   return R;
 }
 function kbState() { const R = kbRoot(), B = R.b[R.a]; if (!R.init) { R.init = 1; if (!R.b[0].keys.length) kbChord(); } return B; }
@@ -1960,7 +1966,33 @@ function kbPaint() {
   document.getElementById('kbox').style.setProperty('--c', KCOL[R.col || 0]);
   kbDraw();
 }
-function kbSet(f) { const P = kbState(); f(P, kbRoot()); save(); kbPaint(); send(stateMsg()); }
+/* 1 ou 4 claviers : les accords se replacent */
+function kbSetN(R, n) {
+  R.n = n; R.a = 0; const N = kbN();
+  R.b.forEach((B, j) => { Object.keys(B.ch || {}).forEach(c => { const sc = R.col; R.a = j; R.col = +c; Object.assign(B, B.ch[c]); kbChord(); R.col = sc; }); B.keys = B.keys.filter(k => k.i < N); });
+  R.a = 0; kbLoad(R.b[0], R);
+}
+/* les 4 pianos sous la grille (au besoin) : taille fixe, suit la largeur de la grille */
+function kbStrip(sh) {
+  if (!S.kbs || !S.pk) return;
+  const R = kbRoot(), d = document.createElement('div'); d.className = 'kbs';
+  d.innerHTML = R.b.slice(0, 4).map((P, j) => `<div class="kbo${R.n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, 25, 15)}</div></div>`).join('');
+  const sec = sh.querySelector('.sec'), b = sec && sec.querySelector('.bars');
+  sh.appendChild(d);
+  if (b) { const rs = sec.getBoundingClientRect(), rb = b.getBoundingClientRect(); d.style.marginLeft = (rb.left - rs.left) + 'px'; d.style.width = rb.width + 'px'; }
+}
+function kbStripRefresh() { const old = document.querySelector('#sheet .kbs'); if (!old) return; const sh = old.parentNode, nt = sh.querySelector('.gnote'); old.remove(); kbStrip(sh); if (nt) sh.appendChild(nt); }
+function kbClick(e) {
+  const bo = e.target.closest('[data-bo]'); if (!bo) return; e.preventDefault(); e.stopPropagation();
+  const R = kbRoot(), j = +bo.dataset.bo, k = e.target.closest('[data-ki]');
+  if (bo.closest('.kbs') && R.n !== 4) kbSetN(R, 4);
+  if (j !== R.a) { R.a = j; kbLoad(R.b[j], R); }   // 4 claviers : un clic choisit le clavier
+  if (!k) { save(); kbPaint(); kbStripRefresh(); send(stateMsg()); return; }
+  const i = +k.dataset.ki;   // clic : allumer / éteindre la touche dans la couleur choisie
+  kbSet((P, R) => { const c = R.col || 0, x = P.keys.findIndex(y => y.i === i && (y.c || 0) === c); if (P.ch) delete P.ch[c];
+    if (x >= 0) P.keys.splice(x, 1); else P.keys.push({ i, nm: KB_FLAT[i % 12], c }); });
+}
+function kbSet(f) { const P = kbState(); f(P, kbRoot()); save(); kbPaint(); kbStripRefresh(); send(stateMsg()); }
 const kbLoad = (P, R) => { const h = P.ch && P.ch[R.col || 0]; if (h) { P.r = h.r; P.q = h.q; P.inv = h.inv; } };
 if (!VUE) {
   document.getElementById('kroot').onclick = e => { const b = e.target.closest('button'); if (b) kbSet(P => { P.r = b.dataset.v; kbChord(); }); };
@@ -1974,19 +2006,13 @@ if (!VUE) {
     kbSet((P, R) => { const from = R.n === 4 && list.length > 1 ? (R.a + list.length > 4 ? 0 : R.a) : R.a; kbPlace(R, list, from);
       R.a = R.n === 4 ? Math.min(3, from + list.length - (list.length > 1 ? 1 : 0)) : 0; kbLoad(R.b[R.a], R); });   // un accord seul : on passe au clavier suivant
   });
-  document.getElementById('kbn').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R.n = +b.dataset.v; R.a = 0; const N = kbN();   // les accords se replacent dans le clavier
-    R.b.forEach(B => { const keep = R.a; Object.keys(B.ch || {}).forEach(c => { R.a = R.b.indexOf(B); const sc = R.col; R.col = +c; Object.assign(B, B.ch[c]); kbChord(); R.col = sc; }); B.keys = B.keys.filter(k => k.i < N); R.a = keep; }); kbLoad(R.b[0], R); }); };
+  document.getElementById('kbn').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => kbSetN(R, +b.dataset.v)); };
   document.querySelector('.kboc').onclick = e => { const b = e.target.closest('[data-ko]'); if (!b) return; kbSet((P, R) => { const c = R.col || 0; if (!(P.ch && P.ch[c])) return; P.oc = P.oc || {}; const d = +b.dataset.ko, ks = P.keys.filter(k => (k.c || 0) === c);
     if (ks.some(k => k.i + 12 * d < 0 || k.i + 12 * d >= kbN())) return; P.oc[c] = (P.oc[c] || 0) + d; kbLoad(P, R); kbChord(); }); };
   document.getElementById('kcols').onclick = e => { const b = e.target.closest('[data-kc]'); if (b) kbSet((P, R) => { R.col = +b.dataset.kc; kbLoad(P, R); }); };
   document.querySelector('[data-kb="clr"]').onclick = () => kbSet((P, R) => { R.b.forEach(B => { B.keys = []; B.ch = {}; }); });
-  document.getElementById('kbv').addEventListener('mousedown', e => { const bo = e.target.closest('[data-bo]'); if (!bo) return; e.preventDefault();
-    const R = kbRoot(), j = +bo.dataset.bo, k = e.target.closest('[data-ki]');
-    if (j !== R.a) { R.a = j; kbLoad(R.b[j], R); }   // 4 claviers : un clic choisit le clavier
-    if (!k) { save(); kbPaint(); send(stateMsg()); return; }
-    const i = +k.dataset.ki;   // clic : allumer / éteindre la touche dans la couleur choisie
-    kbSet((P, R) => { const c = R.col || 0, x = P.keys.findIndex(y => y.i === i && (y.c || 0) === c); if (P.ch) delete P.ch[c];
-      if (x >= 0) P.keys.splice(x, 1); else P.keys.push({ i, nm: KB_FLAT[i % 12], c }); }); });
+  document.getElementById('kbv').addEventListener('mousedown', kbClick);
+  document.getElementById('sheet').addEventListener('mousedown', e => { if (e.target.closest('.kbs')) kbClick(e); }, true);
 }
 window.addEventListener('resize', () => { if (S.view === 'piano') kbDraw(); });
 if (!VUE && S.view === 'piano') kbPaint();
