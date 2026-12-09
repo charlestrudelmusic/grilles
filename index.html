@@ -609,7 +609,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.57';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.58';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1058,6 +1058,13 @@ function editBar(pi, b) {
   inp.addEventListener('blur', () => setTimeout(() => { if (!m.contains(document.activeElement)) commit(0); }, 0));
   m.querySelector('.dice').addEventListener('mousedown', e => { e.preventDefault(); roll(); });
 }
+/* enlever une ligne (forme Libre) : les suivantes remontent, la numérotation repart à 1 */
+function delLine(si) {
+  if (!cur || cur.form !== 'libre' || cur.pat.length < 2) return;
+  const pi = cur.pat[si], parts = cur.parts.filter((_, j) => j !== pi);
+  hist.push(cur); cur = Object.assign({}, cur, { parts, pat: parts.map((_, j) => j), labs: parts.map(() => '') });
+  S.lines = String(parts.length); save(); paint(); render();   // ↻ d'une ligne garde ce nombre de lignes
+}
 function toggleLock(i) {
   if (!cur) return;
   cur = Object.assign({}, cur, { parts: cur.parts.map((p, j) => j === i ? Object.assign({}, p, { lock: !p.lock }) : p) });
@@ -1097,6 +1104,7 @@ const IC = {
   re: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
   lk: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   ul: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 };
 function render() {
   send(VUE ? { t: 'edit', cur } : stateMsg());
@@ -1116,7 +1124,7 @@ function render() {
     const part = cur.parts[pi], barBase = n;
     html += `<div class="sec${part.lock ? ' lk' : ''}"><div class="sl">${cur.labs[si] ? `<span>${cur.labs[si]}</span>` : ''}
       <button class="mini" data-re="${pi}" title="Refaire cette ligne">${IC.re}</button>
-      <button class="mini${part.lock ? ' on' : ''}" data-lk="${pi}" title="Garder cette ligne">${part.lock ? IC.lk : IC.ul}</button></div><div class="tsw">${si === 0 && S.ts ? `<div class="tsig"><b>${S.ts.split('/')[0]}</b><b>${S.ts.split('/')[1]}</b></div>` : ''}</div><div class="bars">`;
+      <button class="mini${part.lock ? ' on' : ''}" data-lk="${pi}" title="Garder cette ligne">${part.lock ? IC.lk : IC.ul}</button>${cur.form === 'libre' && cur.pat.length > 1 ? `<button class="mini" data-dl="${si}" title="Enlever cette ligne (⌘Z pour la remettre)">${IC.x}</button>` : ''}</div><div class="tsw">${si === 0 && S.ts ? `<div class="tsig"><b>${S.ts.split('/')[0]}</b><b>${S.ts.split('/')[1]}</b></div>` : ''}</div><div class="bars">`;
     for (const h of barsOf(part, cur.bars)) {
       n++;
       const hl = part.hl || [], segs = segsOf(h), k = segs.length;
@@ -1459,7 +1467,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
   if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; document.body.classList.add('ptrpin'); document.getElementById('pdot').style.display = 'none'; clearTimeout(ptrRaf); ptrRaf = 0; ptrBar = -1; ptrSet(+m.dataset.i); } return; }
   if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
-  if (b.dataset.re !== undefined) generate(+b.dataset.re); else toggleLock(+b.dataset.lk);
+  if (b.dataset.re !== undefined) generate(+b.dataset.re); else if (b.dataset.dl !== undefined) delLine(+b.dataset.dl); else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); act.back(); return; }
