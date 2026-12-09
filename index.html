@@ -205,10 +205,10 @@ body.dark[data-nums="m"] .m .n,body.dark[data-nums="g"] .m .n{color:#8b93a5}
 body.km .kbv{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:14px 20px}
 body.km .stage{display:none}body.km .kbox{display:block}body.km .deck{grid-template-columns:1fr;height:auto}
 body.km .sheet,body.km #ctx,body.km #pan .box:not(.kbox),body.km [data-a="gen"],body.km #back,body.km #fillB,body.km #hlB,body.km #repB,body.km #ptrB,body.km [data-a="blank"],body.km .bar .zm:not(.vz),body.km .vz [data-a^="vz"],body.km .vz .zv{display:none!important}
-.pkb{position:relative;width:var(--kw2, 90%);aspect-ratio:15/4.4;display:flex;user-select:none;flex:none}
+.pkb{position:relative;width:var(--kw2, 90%);aspect-ratio:22/4.4;display:flex;user-select:none;flex:none}
 .pkb .w{flex:1;position:relative;background:#fbfbfc;border:1px solid #9aa0ab;border-left:0;border-radius:0 0 7px 7px;box-shadow:inset 0 -6px 0 #e3e5ea}
 .pkb .w:first-child{border-left:1px solid #9aa0ab}
-.pkb .k{position:absolute;top:0;width:calc(100% / 15 * .62);height:62%;background:#1d2027;border-radius:0 0 5px 5px;z-index:2;box-shadow:inset 0 -5px 0 #3a3f4a}
+.pkb .k{position:absolute;top:0;width:calc(100% / 22 * .62);height:62%;background:#1d2027;border-radius:0 0 5px 5px;z-index:2;box-shadow:inset 0 -5px 0 #3a3f4a}
 .pkb .on{background:var(--kc, var(--pc))!important;box-shadow:none}.pkb .w.on b,.pkb .k.on b{text-shadow:0 1px 2px #0006}
 .kcols{display:inline-flex;gap:6px;margin-right:10px}.kcols button{width:22px;height:22px;border-radius:50%;border:0;background:var(--kc);cursor:pointer;padding:0}.kcols button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--kc)}.pkb .w.on{border-color:#9aa0ab}
 .pkb b{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--kw, 40px) * .36);font-weight:800;color:#fff;pointer-events:none}
@@ -655,7 +655,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.64';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.65';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1803,7 +1803,7 @@ if (!VUE) {
   let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S.view === 'pdf') { pdfLayout(); pdfDraw(); } }, 150); });
 }
 /* ======================= Piano : clavier projeté (renversements) ======================= */
-var KCOL = ['#ff6a3d', '#2f80ed', '#2fbf71', '#9b51e0'], KB_N = 25, KB_FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+var KCOL = ['#ff6a3d', '#2f80ed', '#2fbf71', '#9b51e0'], KB_N = 37, KB_FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 var KROOTS = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 var KQ = [['Maj',[[0,0],[2,4],[4,7]]],['mi',[[0,0],[2,3],[4,7]]],['°',[[0,0],[2,3],[4,6]]],['+',[[0,0],[2,4],[4,8]]],['sus4',[[0,0],[3,5],[4,7]]],
   ['Maj7',[[0,0],[2,4],[4,7],[6,11]]],['7',[[0,0],[2,4],[4,7],[6,10]]],['mi7',[[0,0],[2,3],[4,7],[6,10]]],['mi7(♭5)',[[0,0],[2,3],[4,6],[6,10]]],
@@ -1819,6 +1819,7 @@ function kbChord() {
   let last = -1; const ks = ord.map(t => { let i = t.p; while (i <= last) i += 12; last = i; return { i, nm: t.nm, c }; });
   if (ks.some(k => k.i >= KB_N)) ks.forEach(k => k.i -= 12);
   if (ks.some(k => k.i < 0)) ks.forEach(k => k.i += 12);
+  ks.forEach(k => k.i += 12);   // départ : octave du milieu
   P.oc = P.oc || {}; let o = P.oc[c] || 0;   // octave choisie pour cette couleur (si elle entre)
   while (o && ks.some(k => k.i + 12 * o < 0 || k.i + 12 * o >= KB_N)) o -= Math.sign(o);
   P.oc[c] = o; ks.forEach(k => k.i += 12 * o);
@@ -1843,12 +1844,12 @@ function kbDraw() {
     const bg = !lit ? '' : cs.length === 1 ? cs[0] : `linear-gradient(to right,${cs.map((c, j) => `${c} ${j * 100 / cs.length}% ${(j + 1) * 100 / cs.length}%`).join(',')})`;   // note partagée : les couleurs côte à côte
     const st = lit ? `--kc:${bg};` : '';
     if (isW) { w += `<div class="w${lit ? ' on' : ''}" data-ki="${i}" style="${st}">${lab}</div>`; wi++; }
-    else bl += `<div class="k${lit ? ' on' : ''}" data-ki="${i}" style="${st}left:calc(100% / 15 * ${wi} - 100% / 15 * .31)">${lab}</div>`;
+    else bl += `<div class="k${lit ? ' on' : ''}" data-ki="${i}" style="${st}left:calc(100% / 22 * ${wi} - 100% / 22 * .31)">${lab}</div>`;
   }
   kb.innerHTML = w + bl;
   document.getElementById('kbt').innerHTML = kbTitle(P);
-  const v = document.getElementById('kbv'), t = document.getElementById('kbt'), W = Math.max(200, Math.min(v.clientWidth * .96, (v.clientHeight - t.offsetHeight - 60) * 15 / 4.4));   // le plus grand qui entre
-  kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / 15 + 'px');
+  const v = document.getElementById('kbv'), t = document.getElementById('kbt'), W = Math.max(200, Math.min(v.clientWidth * .96, (v.clientHeight - t.offsetHeight - 60) * 22 / 4.4));   // le plus grand qui entre
+  kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / 22 + 'px');
 }
 function kbPaint() {
   if (VUE) return; const P = kbState(), has = !!(P.ch && P.ch[P.col || 0]);
