@@ -217,7 +217,7 @@ body:not(.viewer) .pkb .w,body:not(.viewer) .pkb .k{cursor:pointer}
 .kbt{font-size:calc(34px * var(--z));font-weight:700;min-height:1.2em;text-align:center;display:flex;justify-content:center;flex-wrap:wrap}.kbsep{width:1.2em}.kboc{display:inline-flex;margin-left:auto}
 body.viewer .kbt{font-size:6vh}
 .kbo{display:flex;flex-direction:column;align-items:center;gap:1.5vh;border-radius:12px;padding:8px}
-.kbv.k4{display:grid!important;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:center;justify-items:center;align-content:center}
+body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:center;justify-items:center;align-content:center}
 .kbv.k4 .kbt{font-size:calc(24px * var(--z))}body.viewer .kbv.k4 .kbt{font-size:4vh}
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .kin{flex:1;font:inherit;font-size:16px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none}.kin:focus{border-color:var(--c)}
@@ -665,7 +665,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.68';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.69';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
