@@ -571,15 +571,24 @@ const tdegOn = () => TDEG.map((_, i) => S.tdeg ? !!S.tdeg[i] : [1, 1, 0, 1, 1, 1
 let tonKeys = [];
 const tonChord = (k, d) => ({ n: tr(parse(k), d[1], d[2]), q: S.tq === '4' ? d[4] : d[3], k, deg: d[0] });
 /* Degrés : une tonalité par rangée de 4 mesures ; le premier accord d'une tonalité est toujours le I (point d'appui) */
+let tonUsed = {};   // degrés déjà joués par tonalité (Répéter : pas dans la ligne / jamais)
 function fillTonal(nb, row0) {
   const keys = tonKeys.length ? tonKeys : KEYS.filter(k => S.keys.includes(k)), on = tdegOn(), degs = TDEG.filter((_, i) => on[i]);
-  const per = +S.cpb, base = Q / per, ev = []; let last = null;
+  const per = +S.cpb, base = Q / per, ev = [], used = S.rep === 'ligne' ? {} : tonUsed; let last = null;
   for (let b = 0; b < nb; b++) {
     const row = row0 + Math.floor(b / 4), k = keys[row % keys.length];
     for (let j = 0; j < per; j++) {
       const first = j === 0 && b % 4 === 0 && (row === 0 || keys.length > 1);
       let d = TDEG[0];
-      if (!first && degs.length) { const pool = degs.length > 1 ? degs.filter(x => !(last && last.deg === x[0] && last.k === k)) : degs; d = pool[Math.random() * pool.length | 0]; }
+      const u = used[k] || (used[k] = new Set());
+      if (S.rep !== 'oui' && j === 0 && b % 4 === 0 && degs.filter(x => !u.has(x[0])).length < Math.min(4 * per, degs.length)) u.clear();   // pas assez pour la rangée : on repart, sans doublon dans la rangée
+      if (!first && degs.length) {
+        let pool = degs;
+        if (S.rep !== 'oui') { const free = degs.filter(x => !u.has(x[0])); if (!free.length) u.clear(); else pool = free; }   // tous joués : on recommence
+        if (pool.length > 1) pool = pool.filter(x => !(last && last.deg === x[0] && last.k === k));
+        d = pool[Math.random() * pool.length | 0];
+      }
+      u.add(d[0]);
       const c = Object.assign(tonChord(k, d), { dm: 1, tf: first }); last = c;
       ev.push({ c: Object.assign({}, c, { dur: base }), start: b * Q + j * base, dur: base });
     }
@@ -594,7 +603,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.51';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.52';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -743,7 +752,7 @@ function generate(only, keepUpTo) {
     const keep = old[i] && (keepUpTo !== undefined ? i < keepUpTo : only !== undefined ? i !== only : old[i].lock);
     parts.push(keep ? old[i] : null);
   }
-  if (S.src === 'deg') tonKeys = shuffle(KEYS.filter(k => S.keys.includes(k)));
+  if (S.src === 'deg') { tonKeys = shuffle(KEYS.filter(k => S.keys.includes(k))); tonUsed = {}; }
   let rowAcc = 0;
   for (let i = 0; i < L.parts; i++) {
     const row0 = rowAcc; rowAcc += Math.ceil((L.pb ? L.pb[i] : bars) / 4);
