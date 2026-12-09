@@ -222,6 +222,7 @@ body.dark .pfr{background:#101216}
 .pcs{display:flex;gap:6px}.pcs button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 1px #0002}.pcs button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor}
 .appv{font-size:11px;font-weight:500;color:var(--mut);margin-left:3px}
 .ver{font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
+#dgs{padding-top:2px}#dgs .line{padding:5px 0}#dgs .pills{margin:0}
 #src button{padding-left:7px;padding-right:7px}#src{min-width:0}
 .gbox{display:none}body.gm .gbox{display:block}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
@@ -430,8 +431,7 @@ body.dark.viewer .bars{background:#16191e}
         </div>
       </div>
       <div id="dgs" class="hid">
-        <div class="lab">Degrés à jouer</div>
-        <div class="pills" id="tdeg"></div>
+        <div class="line"><span>Degrés</span><div class="pills" id="tdeg"></div></div>
         <div class="line"><span>Accords</span><div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div></div>
         <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button></div></div>
         <div class="line"><span>Départ</span><div class="seg" id="tI"><button data-v="1">Sur le I</button><button data-v="0">Au hasard</button></div></div>
@@ -602,7 +602,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.53';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.54';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
