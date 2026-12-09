@@ -603,7 +603,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.55';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.56';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1154,9 +1154,20 @@ function render() {
 }
 /* un accord trop long pour sa case : on le rapetisse juste assez */
 function fitChords() {
-  document.querySelectorAll('#sheet .ch').forEach(c => { c.style.fontSize = ''; const h = c.parentElement, room = h.clientWidth - 8;
-    for (let k = 0; k < 4; k++) { const w = c.getBoundingClientRect().width; if (w <= room || room <= 0) break; c.style.fontSize = (parseFloat(getComputedStyle(c).fontSize) * room / w * 0.98) + 'px'; } });
+  const chs = [...document.querySelectorAll('#sheet .ch')], min = {};
+  chs.forEach(c => { c.style.fontSize = ''; const h = c.parentElement, room = h.clientWidth - 8;
+    for (let k = 0; k < 8; k++) { const w = c.getBoundingClientRect().width; if (w <= room || room <= 0) break; c.style.fontSize = (parseFloat(getComputedStyle(c).fontSize) * room / w * 0.95) + 'px'; }
+    const m = c.closest('.m'), g = m ? (m.className.match(/\bk\d\b/) || ['k'])[0] : 'k', f = parseFloat(getComputedStyle(c).fontSize);
+    if (!(g in min) || f < min[g]) min[g] = f; });
+  const grp = c => { const m = c.closest('.m'); return m ? (m.className.match(/\bk\d\b/) || ['k'])[0] : 'k'; };
+  for (let pass = 0; pass < 4; pass++) {   // même taille pour tous les accords d'un même type de mesure ; on resserre si l'un dépasse encore
+    chs.forEach(c => { const g = grp(c); if (min[g]) c.style.fontSize = min[g] + 'px'; });
+    let again = false;
+    chs.forEach(c => { const g = grp(c), room = c.parentElement.clientWidth - 8, w = c.getBoundingClientRect().width; if (room > 0 && w > room) { min[g] = Math.min(min[g], min[g] * room / w * 0.95); again = true; } });
+    if (!again) break;
+  }
 }
+if (document.fonts) document.fonts.ready.then(() => cur && fitChords());
 window.addEventListener('resize', () => cur && fitChords());
 function textOf() {
   if (cur.gl) return cur.gl.map((c, i) => `${i + 1}. ${SOLF[c.n.l]}${acc(c.n.a)} ${GAMS.find(g => g[0] === c.q)[1]}`).join('\n');
