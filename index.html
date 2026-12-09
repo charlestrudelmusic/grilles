@@ -125,6 +125,14 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .bar{container-type:inline-size}
 /* une seule ligne : les textes partent un à un quand la fenêtre rétrécit */
 .bar{flex-wrap:nowrap}.bar>*{flex:none}.bar .sp{flex:1;min-width:0}
+.zn{display:flex;flex-direction:column;gap:2px;flex:none}.znc{display:flex;align-items:center;gap:8px}.znl{display:none}
+/* Barre « avec noms » : un petit nom au-dessus de chaque zone */
+body.barA .bar{align-items:flex-end}body.barA .znl{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700;padding-left:6px;line-height:1.2}
+body.barA .zn[data-z="elv"] .znl{color:var(--c2)}body.barA .slab,body.barB .slab{display:none}
+/* Barre « avec couleurs » : icônes seules, un filet de couleur sous chaque zone */
+body.barB .znc{border-bottom:2.5px solid var(--zc,var(--line));padding-bottom:3px}body.barB .grp{background:transparent;border-color:transparent}
+body.barB .zn[data-z="gri"]{--zc:var(--ac)}body.barB .zn[data-z="ann"]{--zc:#e8963f}body.barB .zn[data-z="elv"]{--zc:var(--c2)}body.barB .zn[data-z="moi"]{--zc:var(--mut)}
+body.barB .ib .t,body.barB .ib .t2,body.barB .ib .t3{display:none}body.barB .grp.stu .zm{background:transparent}
 .grp.stu{background:color-mix(in srgb,var(--c2) 9%,var(--card));border-color:color-mix(in srgb,var(--c2) 40%,var(--line))}.grp.stu .zm{background:color-mix(in srgb,var(--c2) 12%,var(--soft))}.slab{font-weight:700;color:var(--c2)}
 .bico{display:none;width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:2px}
 /* la barre se resserre par étapes jusqu'à tout faire entrer (jamais de défilement de côté) : classes f1…f8 posées par barFit() */
@@ -403,28 +411,28 @@ body.dark.viewer .bars{background:#16191e}
   <section class="main">
     <div class="bar">
       <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles</span> <small class="appv" id="appv"></small></span>
-      <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div>
-      <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
+      <div class="zn" data-z="aff"><small class="znl">Afficher</small><div class="znc"><div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div></div></div>
+      <div class="zn" data-z="gri"><small class="znl">Grille</small><div class="znc"><button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="t4">Nouvelle grille</span>
       </button>
       <div class="grp">
         <button class="ib" data-a="back" id="back" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
         <button class="ib" data-a="blank" title="Effacer : grille vide, à écrire"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M5.6 14.4 14.3 5.7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10 20H7.4l-1.8-1.8a2.7 2.7 0 0 1 0-3.8z"/><path d="M9.5 10.5l5 5"/></svg><span class="t">Grille vide</span></button>
         <button class="ib hid" data-a="fillE" id="fillB" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg><span class="t">Remplir les vides</span></button>
-      </div>
-      <div class="grp">
+      </div></div></div>
+      <div class="zn" data-z="ann"><small class="znl">Annoter</small><div class="znc"><div class="grp">
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
-      </div>
+      </div></div></div>
       <span class="sp"></span>
-      <div class="grp stu">
+      <div class="zn" data-z="elv"><small class="znl">Élève</small><div class="znc"><div class="grp stu">
         <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="slab">Élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
         <button class="ib" data-a="kbs" id="kbsB" title="4 pianos sous la grille (montrer / cacher)"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M7 7v6M12 7v6M17 7v6"/></svg></button>
         <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
-      </div>
-      <div class="grp">
+      </div></div></div>
+      <div class="zn" data-z="moi"><small class="znl">Mon écran</small><div class="znc"><div class="grp">
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
         <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -448,6 +456,8 @@ body.dark.viewer .bars{background:#16191e}
             </div>
             <div class="lab" style="margin-top:12px">Sous les accords</div>
             <div class="seg" id="bv" style="--c:var(--ac)"><button data-v="">Rien</button><button data-v="sl" title="Slash"><svg viewBox="0 0 40 16"><path d="M5 14 9 2M15 14l4-12M25 14l4-12M35 14l4-12"/></svg></button><button data-v="t" title="Temps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/></svg></button><button data-v="tc" title="Temps et contretemps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/><path d="M9 10v4M19 10v4M29 10v4M39 10v4" stroke-width="1.2"/></svg></button></div>
+            <div class="lab" style="margin-top:12px">Barre du haut</div>
+            <div class="seg" id="barS" style="--c:var(--ac)"><button data-v="n">Avec noms</button><button data-v="c">Avec couleurs</button></div>
             <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
             <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
@@ -458,6 +468,7 @@ body.dark.viewer .bars{background:#16191e}
           </div>
         </span>
       </div>
+    </div></div>
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
     <div class="ctx hid" id="ctx"></div>
@@ -677,12 +688,12 @@ const PCOL = ['#ff6a3d', '#e5383b', '#2fbf71', '#2f80ed', '#9b51e0', '#f2c94c'];
 
 /* ======================= réglages ======================= */
 const Q = 4;   // cases par mesure (1, 2 ou 4 accords)
-const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', tq:'3', tI:'1', trom:'0', bv:'', ts:'', gams:['maj'], gnb:'3', gone:'1',
+const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1', quals:['','mi'], qmode:'mix', barS:'n', tq:'3', tI:'1', trom:'0', bv:'', ts:'', gams:['maj'], gnb:'3', gone:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.81';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.82';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1337,6 +1348,7 @@ function paint() {
   document.getElementById('kcol').classList.toggle('on', !!S.kcol);
   document.getElementById('pcs').innerHTML = PCOL.map(c => `<button data-pc="${c}" class="${(S.pcol || PCOL[0]) === c ? 'on' : ''}" style="background:${c};color:${c}"></button>`).join('');
   document.documentElement.style.setProperty('--pc', S.pcol || PCOL[0]);
+  document.body.classList.toggle('barA', S.barS !== 'c'); document.body.classList.toggle('barB', S.barS === 'c');
   document.getElementById('vhB').classList.toggle('hidn', !!S.vhide); document.getElementById('kbsB').classList.toggle('on', !!S.kbs);
   document.getElementById('frzB').classList.toggle('hidn', !!frz); document.getElementById('frzT').textContent = frz ? 'Écran élève figé' : '';
   document.getElementById('vhT').textContent = S.vhide ? 'Caché à l\'élève' : '';
@@ -1356,6 +1368,7 @@ function paint() {
   seg('look', 'look', () => cur && render());
   seg('ts', 'ts', () => cur && render());
   seg('trom', 'trom', () => cur && render());
+  seg('barS', 'barS', () => barFit());
   seg('bv', 'bv', () => cur && render());
   seg('view', 'view', () => { if (S.view === 'pdf') pdfShow(); else if (S.view === 'piano') { kbDraw(); send(stateMsg()); } else if (cur) render(); });
   seg('pfit', 'pfit', () => { if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { fit: S.pfit, zoom: 1, sx: 0, sy: 0 }); save(); } pdfShow(); });
