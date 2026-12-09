@@ -220,6 +220,7 @@ body.viewer .kbt{font-size:6vh}
 .kbv.k4{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2vh 2vw;align-items:center;justify-items:center}
 .kbv.k4 .kbt{font-size:calc(24px * var(--z))}body.viewer .kbv.k4 .kbt{font-size:4vh}
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.kbg{margin-left:10px;gap:5px;display:inline-flex;align-items:center;width:auto;padding:0 10px}.kbg small{color:var(--mut);font-size:11px}
 .kbn svg{width:20px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6}.kbn button{padding-left:8px;padding-right:8px}
 #kroot button{padding-left:6px;padding-right:6px;min-width:0}#kq button{padding-left:7px;padding-right:7px}
 #kshow{gap:2px}
@@ -552,6 +553,7 @@ body.dark.viewer .bars{background:#16191e}
     <section class="box kbox" id="kbox" style="--c:var(--c2)">
       <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/></svg></i>Piano
         <div class="seg kbn" id="kbn" style="margin-left:14px"><button data-v="1" title="Un grand clavier"><svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" rx="1.5"/></svg></button><button data-v="4" title="4 claviers (enchaînement)"><svg viewBox="0 0 24 16"><rect x="2" y="2" width="9" height="5" rx="1"/><rect x="13" y="2" width="9" height="5" rx="1"/><rect x="2" y="9" width="9" height="5" rx="1"/><rect x="13" y="9" width="9" height="5" rx="1"/></svg></button></div>
+        <button class="ib kbg" id="kbg" title="Remplir les 4 claviers avec les accords de la grille, renversements les plus proches (recliquer = les 4 suivants)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 15l3 3 3-3M18 9v9"/></svg><span>Depuis la grille</span><small id="kbgn"></small></button>
         <span class="kcols" id="kcols" style="margin-left:auto"></span><button class="ib" data-kb="clr">Tout éteindre</button></header>
       <div class="line"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
       <div class="line"><span>Accord</span><div class="seg" id="kq"></div></div>
@@ -661,7 +663,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.66';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.67';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1825,6 +1827,57 @@ function kbRoot() {
   return R;
 }
 function kbState() { const R = kbRoot(), B = R.b[R.a]; if (!R.init) { R.init = 1; if (!R.b[0].keys.length) kbChord(); } return B; }
+/* accord → qualité du piano (on garde la base à 3 ou 4 sons) */
+function kbQual(q) {
+  q = (q || '').replace(/♭/g, 'b').replace(/♯/g, '#');
+  if (/ø|mi7\(b5\)|m7b5/.test(q)) return 'mi7(♭5)';
+  if (/^(°|dim)7/.test(q)) return '°7';
+  if (/^(°|dim)/.test(q)) return '°';
+  if (/^mi/.test(q)) return /Maj/.test(q) ? 'mi(Maj7)' : /^mi6/.test(q) ? 'mi6' : /7|9|11|13/.test(q) ? 'mi7' : 'mi';
+  if (/^Maj/.test(q)) return 'Maj7';
+  if (/^6/.test(q)) return '6';
+  if (/^(\+|aug)/.test(q)) return '+';
+  if (/sus/.test(q) && !/7|9|13/.test(q)) return 'sus4';
+  if (/7|9|11|13/.test(q)) return '7';
+  return 'Maj';
+}
+/* une position (renversement + octave) → touches, ou null si elle sort du clavier */
+function kbVoice(r, qn, inv, o, N, c) {
+  const q = KQ.find(x => x[0] === qn) || KQ[0], root = parse(r);
+  const tones = q[1].map(([st, se]) => { const n = tr(root, st, se); return { p: pc(n), nm: LET[n.l] + acc(n.a) }; });
+  const ord = tones.slice(inv).concat(tones.slice(0, inv));
+  let last = -1; const ks = ord.map(t => { let i = t.p; while (i <= last) i += 12; last = i; return { i, nm: t.nm, c }; });
+  if (N > 25) ks.forEach(k => k.i += 12);
+  while (ks.some(k => k.i >= N)) ks.forEach(k => k.i -= 12);
+  ks.forEach(k => k.i += 12 * o);
+  return ks.some(k => k.i < 0 || k.i >= N) ? null : ks;
+}
+/* remplir les 4 claviers depuis la grille : chaque accord prend la position la plus proche du précédent */
+function kbFromGrid() {
+  if (!cur) return;
+  const all = []; cur.parts.forEach(pt => pt.ev.slice().sort((a, b) => a.start - b.start).forEach(e => { if (e.c && e.c.n && !e.c.gam) all.push(e.c); }));
+  if (!all.length) return toast && toast('Aucun accord dans la grille');
+  kbSet((P, R) => {
+    R.n = 4; const N = kbN(), c = R.col || 0;
+    let g = R.gi || 0; if (g >= all.length) g = 0;
+    let prev = null;
+    for (let j = 0; j < 4; j++) {
+      const B = R.b[j], ch = all[(g + j) % all.length], r = LET[ch.n.l] + (ch.n.a < 0 ? 'b' : ch.n.a > 0 ? '#' : ''), qn = kbQual(ch.q), nq = (KQ.find(x => x[0] === qn) || KQ[0])[1].length;
+      let best = null, bc = 1e9;
+      for (let inv = 0; inv < nq; inv++) for (let o = -2; o <= 2; o++) {
+        const ks = kbVoice(r, qn, inv, o, N, c); if (!ks) continue;
+        const ps = ks.map(k => k.i);
+        const cost = prev ? ps.reduce((t, x) => t + Math.min(...prev.map(y => Math.abs(x - y))), 0) + prev.reduce((t, y) => t + Math.min(...ps.map(x => Math.abs(x - y))), 0)
+          : Math.abs(ps.reduce((a, b) => a + b, 0) / ps.length - N / 2) + inv * 2;   // 1er accord : au milieu, de préférence à l'état fondamental
+        if (cost < bc) { bc = cost; best = { inv, o, ks }; }
+      }
+      if (!best) continue;
+      B.r = r; B.q = qn; B.inv = best.inv; B.keys = best.ks; B.ch = { [c]: { r, q: qn, inv: best.inv } }; B.oc = { [c]: best.o };
+      prev = best.ks.map(k => k.i);
+    }
+    R.gi = g + 4; R.gt = all.length; R.gf = g; R.a = 0; kbLoad(R.b[0], R);
+  });
+}
 function kbChord() {
   const R = kbRoot(), P = R.b[R.a], N = kbN(), c = R.col || 0, q = KQ.find(x => x[0] === P.q) || KQ[0], root = parse(P.r);
   if (P.inv >= q[1].length) P.inv = 0;
@@ -1878,6 +1931,7 @@ function kbPaint() {
   document.querySelectorAll('#kinv button').forEach(b => { b.classList.toggle('on', has && +b.dataset.v === P.inv); b.disabled = +b.dataset.v >= nq; });
   document.querySelectorAll('#kshow button').forEach(b => b.classList.toggle('on', !!R[b.dataset.v]));
   document.querySelectorAll('#kbn button').forEach(b => b.classList.toggle('on', +b.dataset.v === R.n));
+  document.getElementById('kbgn').textContent = R.n === 4 && R.gt ? `${R.gf + 1}–${Math.min(R.gf + 4, R.gt)} / ${R.gt}` : '';
   document.getElementById('kcols').innerHTML = KCOL.map((c, j) => `<button data-kc="${j}" class="${(R.col || 0) === j ? 'on' : ''}" style="--kc:${c}" title="Couleur ${j + 1}"></button>`).join('');
   document.getElementById('kbox').style.setProperty('--c', KCOL[R.col || 0]);
   kbDraw();
@@ -1889,6 +1943,7 @@ if (!VUE) {
   document.getElementById('kq').onclick = e => { const b = e.target.closest('button'); if (b) kbSet(P => { P.q = b.dataset.v; kbChord(); }); };
   document.getElementById('kinv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) kbSet(P => { P.inv = +b.dataset.v; kbChord(); }); };
   document.getElementById('kshow').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R[b.dataset.v] = !R[b.dataset.v]; }); };
+  document.getElementById('kbg').onclick = kbFromGrid;
   document.getElementById('kbn').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R.n = +b.dataset.v; R.a = 0; const N = kbN();   // les accords se replacent dans le clavier
     R.b.forEach(B => { const keep = R.a; Object.keys(B.ch || {}).forEach(c => { R.a = R.b.indexOf(B); const sc = R.col; R.col = +c; Object.assign(B, B.ch[c]); kbChord(); R.col = sc; }); B.keys = B.keys.filter(k => k.i < N); R.a = keep; }); kbLoad(R.b[0], R); }); };
   document.querySelector('.kboc').onclick = e => { const b = e.target.closest('[data-ko]'); if (!b) return; kbSet((P, R) => { const c = R.col || 0; if (!(P.ch && P.ch[c])) return; P.oc = P.oc || {}; const d = +b.dataset.ko, ks = P.keys.filter(k => (k.c || 0) === c);
