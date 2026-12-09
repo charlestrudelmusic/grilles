@@ -173,7 +173,7 @@ body.viewer .gnote{font-size:calc(3vh * var(--z));padding:0 .2em}
 .m.cur{background:#dfeafe}.m.cur .h.hl{background:#cfe0fd}
 .tsw{display:none}body.hasts .tsw{display:block}body.hasts .sec{grid-template-columns:34px auto 1fr}
 .tsig{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(92px * var(--z));font-weight:700;font-size:calc(40px * var(--z));line-height:.95;font-variant-numeric:tabular-nums;min-width:.7em}
-.ch.rom{position:relative}.ch.rom .tk{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.4em;font-weight:700;color:var(--ac);white-space:nowrap;letter-spacing:0}
+.ch.rom{position:relative}.ch.both .rmn{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.42em;font-weight:700;color:var(--mut);white-space:nowrap;letter-spacing:.02em;margin-top:.12em}.ch.rom .tk{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.4em;font-weight:700;color:var(--ac);white-space:nowrap;letter-spacing:0}
 body.pres .tsig{height:calc(12vh * var(--z));font-size:calc(5.2vh * var(--z))}body.pres.hasts .sec{grid-template-columns:3.5vw auto 1fr 3.5vw}
 #ts{display:flex}#ts button{flex:1 1 auto;min-width:0;padding-left:3px;padding-right:3px}
 .rowx{position:absolute;top:2px;right:2px;width:22px;height:22px;z-index:3}.rowx svg{width:13px;height:13px}.m:not(:hover) .rowx{opacity:.5}body.look-m .rowx{right:10px}
@@ -493,7 +493,7 @@ body.dark.viewer .bars{background:#16191e}
       <div id="dgs" class="hid">
         <div class="line"><span>Degrés</span><div class="pills" id="tdeg"></div></div>
         <div class="line"><span>Accords</span><div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div></div>
-        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button></div></div>
+        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1">Chiffres romains</button><button data-v="2">Les deux</button></div></div>
         <div class="line"><span>Départ</span><div class="seg" id="tI"><button data-v="1">Sur le I</button><button data-v="0">Au hasard</button></div></div>
       </div>
       <div id="gam" class="hid">
@@ -675,7 +675,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.72';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.73';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1143,9 +1143,10 @@ function chordHTML(c) {
   if (!c.n) return `<span class="ch">${c.raw}</span>`;
   if (c.dm && S.trom === '1') return `<span class="ch rom">${c.tf ? `<small class="tk">${keyLabel(c.k)}</small>` : ''}${c.deg.toUpperCase()}</span>`;
   const q = c.q.replace(/\(b(\d+)\)/g, '(♭$1)').replace(/\(#(\d+)\)/g, '(♯$1)');
+  if (c.dm && S.trom === '2') return `<span class="ch rom both">${c.tf ? `<small class="tk">${keyLabel(c.k)}</small>` : ''}${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}<small class="rmn">${c.deg.toUpperCase()}</small></span>`;   // accord + chiffre romain en petit dessous
   return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
 }
-const chordTxt = c => c.dm && S.trom === '1' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + c.deg.toUpperCase() : c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+const chordTxt = c => c.dm && S.trom === '2' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + LET[c.n.l] + acc(c.n.a) + c.q + ' (' + c.deg.toUpperCase() + ')' : c.dm && S.trom === '1' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + c.deg.toUpperCase() : c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
 /* ✕ au bout d'une rangée de 4 mesures (forme Libre) : enlève ces mesures, la suite remonte */
 function rowX(si, b, part) {
   if (VUE || !cur || cur.form !== 'libre') return '';
