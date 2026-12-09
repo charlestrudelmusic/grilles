@@ -233,6 +233,11 @@ body.gm #pan .box:nth-child(3),body.gm #pan .box:nth-child(4),body.gm #fillB,bod
 .ch sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}
 .h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
 .bs{font-size:calc(24px * var(--z));font-weight:700;color:#b6bcc7}
+/* barres obliques sous les accords (⚙) */
+.slr{position:absolute;left:0;right:0;bottom:calc(8px * var(--z));display:flex;justify-content:space-around;pointer-events:none;font-size:calc(22px * var(--z));font-weight:700;color:#b6bcc7;line-height:1}
+.slr i{font-style:normal}
+body.slon .h{height:auto;align-self:stretch;padding-bottom:calc(26px * var(--z))}
+body.pres .slr{font-size:calc(2.6vh * var(--z));bottom:calc(1vh * var(--z))}body.pres.slon .h{padding-bottom:calc(3.2vh * var(--z))}
 body.pres .bs{font-size:calc(2.4vw * var(--z))}
 .sim{width:calc(34px * var(--z));height:calc(26px * var(--z));fill:#9aa1ad}
 .empty{color:var(--mut);text-align:center;margin-top:80px}
@@ -385,7 +390,8 @@ body.dark.viewer .bars{background:#16191e}
             <div class="seg" id="ts" style="--c:var(--ac)">
               <button data-v="">Aucun</button><button data-v="2/4">2/4</button><button data-v="3/4">3/4</button><button data-v="4/4">4/4</button><button data-v="5/4">5/4</button><button data-v="6/8">6/8</button><button data-v="12/8">12/8</button>
             </div>
-            <div class="row" style="margin-top:6px"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
+            <div class="row" style="margin-top:6px"><span>Barres obliques sous les accords</span><button class="sw" id="slb"></button></div>
+            <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
             <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
             <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
             <div class="row"><span>Couleur par tonalité</span><button class="sw" id="kcol" title="Enchaînements : chaque tonalité a sa couleur"></button></div>
@@ -603,7 +609,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.56';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.57';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -614,7 +620,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', slb: !!S.slb, trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1115,15 +1121,16 @@ function render() {
       n++;
       const hl = part.hl || [], segs = segsOf(h), k = segs.length;
       const uneven = segs.some(g => g.e && g.w !== segs[0].w);   // durées inégales : on montre les temps (C / / A7)
-      const beats = g => uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
+      const nbt = +(S.ts || '4/4').split('/')[0] || 4, slr = S.slb ? `<div class="slr">${'<i>/</i>'.repeat(nbt)}</div>` : '';
+      const beats = g => !S.slb && uneven && g.e && g.w > 1 ? `<span class="bt">${chordHTML(g.e.c)}</span>` + '<span class="bt bs">/</span>'.repeat(g.w - 1) : null;
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
         const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
         return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}${kk !== undefined && kk !== false ? ' tc t' + kk : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
-      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}</div>`;
+      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}${slr}</div>`;
     }
     html += '</div></div>';
   });
-  document.body.classList.toggle('hasts', !!S.ts);   // chiffre indicateur : à gauche de la 1re barre
+  document.body.classList.toggle('hasts', !!S.ts); document.body.classList.toggle('slon', !!S.slb);   // chiffre indicateur : à gauche de la 1re barre
   sh.innerHTML = html;
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
@@ -1218,6 +1225,7 @@ function paint() {
   document.getElementById('dark').classList.toggle('on', !!S.dark);
   document.getElementById('vdark').classList.toggle('on', !!S.vdark);
   document.getElementById('kcol').classList.toggle('on', !!S.kcol);
+  document.getElementById('slb').classList.toggle('on', !!S.slb);
   document.getElementById('pcs').innerHTML = PCOL.map(c => `<button data-pc="${c}" class="${(S.pcol || PCOL[0]) === c ? 'on' : ''}" style="background:${c};color:${c}"></button>`).join('');
   document.documentElement.style.setProperty('--pc', S.pcol || PCOL[0]);
   document.getElementById('vhB').classList.toggle('hidn', !!S.vhide);
@@ -1503,7 +1511,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.ts = m.ts || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; S.slb = !!m.slb; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
