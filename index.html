@@ -153,6 +153,11 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 
 /* ================= grille ================= */
 .sheet{flex:1;overflow:auto;padding:8px 24px 80px}
+/* indications pour l'élève, sous la grille */
+.gnote{display:block;box-sizing:border-box;width:auto;margin:calc(14px * var(--z)) 0 0;padding:8px 12px;font:inherit;font-size:calc(19px * var(--z));font-weight:600;line-height:1.35;color:var(--ink);white-space:pre-wrap;background:transparent;border:1px dashed transparent;border-radius:8px;resize:none;outline:none;field-sizing:content;min-height:2.4em}
+textarea.gnote{border-color:var(--line)}textarea.gnote:hover,textarea.gnote:focus{border-color:var(--ac)}textarea.gnote::placeholder{color:var(--mut);font-weight:500}
+body.pres textarea.gnote:placeholder-shown{display:none}body.pres .gnote{font-size:calc(2.6vh * var(--z))}
+body.viewer .gnote{font-size:calc(3vh * var(--z));padding:0 .2em}
 .sec{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin:0 0 16px}
 .sl{font-weight:700;color:var(--ac);font-size:18px;padding-top:4px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .mini{width:28px;height:28px;border:0;background:transparent;border-radius:8px;color:#a3a9b5;display:inline-flex;align-items:center;justify-content:center;padding:0;opacity:.45;transition:opacity .15s}
@@ -665,7 +670,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.69';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.70';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -676,7 +681,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1222,7 +1227,7 @@ function render() {
     html += '</div></div>';
   });
   document.body.classList.toggle('hasts', !!S.ts); document.body.classList.toggle('slon', !!S.bv); document.body.classList.toggle('bvsl', S.bv === 'sl');   // chiffre indicateur : à gauche de la 1re barre
-  sh.innerHTML = html;
+  sh.innerHTML = html; noteAttach(sh);
   if (typeof paintSel === 'function') paintSel();
   const hs = [...sh.querySelectorAll('.h')];
   const kOf = h => h && h.classList.contains('hl') ? [...h.classList].find(c => /^k\d$/.test(c)) : null;
@@ -1603,7 +1608,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
@@ -1985,6 +1990,22 @@ if (!VUE) {
 }
 window.addEventListener('resize', () => { if (S.view === 'piano') kbDraw(); });
 if (!VUE && S.view === 'piano') kbPaint();
+/* indications pour l'élève : un texte libre sous la grille (écran élève aussi) */
+var noteEl;   // sans « = null » : render() a déjà pu le créer plus haut
+function noteAlign(sh, el) {   // aligné sur les mesures (pas sous les numéros de ligne)
+  const sec = sh.querySelector('.sec'), b = sec && sec.querySelector('.bars'); if (!b) return;
+  const rs = sec.getBoundingClientRect(), rb = b.getBoundingClientRect(); el.style.marginLeft = (rb.left - rs.left) + 'px'; el.style.width = rb.width + 'px';
+}
+function noteAttach(sh) {
+  if (VUE) { if (S.note) { const d = document.createElement('div'); d.className = 'gnote'; d.textContent = S.note; sh.appendChild(d); noteAlign(sh, d); } return; }
+  if (!noteEl) {
+    noteEl = document.createElement('textarea'); noteEl.className = 'gnote'; noteEl.rows = 1; noteEl.placeholder = 'Indications pour l’élève…'; noteEl.spellcheck = false;
+    noteEl.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') noteEl.blur(); });
+    noteEl.addEventListener('input', () => { S.note = noteEl.value; save(); send(stateMsg()); });
+  }
+  if (noteEl.value !== (S.note || '')) noteEl.value = S.note || '';
+  sh.appendChild(noteEl); noteAlign(sh, noteEl);
+}
 </script>
 </body>
 </html>
