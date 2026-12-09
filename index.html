@@ -228,6 +228,7 @@ body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align
 .kbv.k4 .kbt{font-size:calc(24px * var(--z))}body.viewer .kbv.k4 .kbt{font-size:4vh}
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .kin{flex:1;font:inherit;font-size:16px;font-weight:600;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none}.kin:focus{border-color:var(--c)}
+.kbox:not(.lsts) .klst{display:none}#klB.on{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .kbg{margin-left:10px;gap:5px;display:inline-flex;align-items:center;width:auto;padding:0 10px}.kbg small{color:var(--mut);font-size:11px}
 .kbin{font:inherit;color:inherit;width:100%;min-width:4em;text-align:center;background:transparent;border:0;border-bottom:2px solid var(--ac);outline:none;padding:0}
 .kbst{display:block;height:var(--sth,160px);width:auto;max-width:100%;--staff:var(--ink);--accent:var(--ac);margin-top:4px}.kbs .kbst{height:calc((100cqw - 48px) / 4 * .62)}
@@ -570,10 +571,10 @@ body.dark.viewer .bars{background:#16191e}
       <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/></svg></i>Piano
         <div class="seg kbn" id="kbn" style="margin-left:14px"><button data-v="1" title="Un grand clavier"><svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" rx="1.5"/></svg></button><button data-v="4" title="4 claviers (enchaînement)"><svg viewBox="0 0 24 16"><rect x="1" y="5" width="4.5" height="6" rx=".8"/><rect x="7" y="5" width="4.5" height="6" rx=".8"/><rect x="13" y="5" width="4.5" height="6" rx=".8"/><rect x="19" y="5" width="4" height="6" rx=".8"/></svg></button></div>
         <button class="ib kbg" id="kbg" title="Remplir les 4 claviers avec les accords de la grille, renversements les plus proches (recliquer = les 4 suivants)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 15l3 3 3-3M18 9v9"/></svg><span>Depuis la grille</span><small id="kbgn"></small></button>
-        <span class="kcols" id="kcols" style="margin-left:auto"></span><button class="ib" data-kb="clr">Tout éteindre</button></header>
+        <span class="kcols" id="kcols" style="margin-left:auto"></span><button class="ib" id="klB" title="Montrer / cacher les listes Fondamentale et Accord (on peut écrire l’accord au clavier dans la case du piano)"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ib" data-kb="clr">Tout éteindre</button></header>
       <div class="line"><span>Placement</span><div class="seg" id="kvl"><button data-v="f">Position fondamentale</button><button data-v="c">Notes communes</button></div></div>
-      <div class="line"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
-      <div class="line"><span>Accord</span><div class="seg" id="kq"></div></div>
+      <div class="line klst"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
+      <div class="line klst"><span>Accord</span><div class="seg" id="kq"></div></div>
       <div class="line"><span>Renversement</span><div class="seg" id="kinv"><button data-v="0">Fondamental</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div></div>
       <div class="line"><span>Octave</span><span class="zm kboc"><button class="ib" data-ko="-1" title="Une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-ko="1" title="Une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span></div>
       <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button><button data-v="pt">Portée</button></div></div>
@@ -681,7 +682,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.80';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.81';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1999,6 +2000,7 @@ function kbPaint() {
   document.getElementById('kbgn').textContent = R.n === 4 && R.gt ? `${R.gf + 1}–${Math.min(R.gf + 4, R.gt)} / ${R.gt}` : '';
   document.getElementById('kcols').innerHTML = KCOL.map((c, j) => `<button data-kc="${j}" class="${(R.col || 0) === j ? 'on' : ''}" style="--kc:${c}" title="Couleur ${j + 1}"></button>`).join('');
   document.getElementById('kbox').style.setProperty('--c', KCOL[R.col || 0]);
+  document.getElementById('kbox').classList.toggle('lsts', !!R.lst); document.getElementById('klB').classList.toggle('on', !!R.lst);
   kbDraw();
 }
 /* 1 ou 4 claviers : les accords se replacent */
@@ -2067,6 +2069,7 @@ if (!VUE) {
   document.getElementById('kinv').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) kbSet(P => { P.inv = +b.dataset.v; kbChord(); }); };
   document.getElementById('kshow').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R[b.dataset.v] = !R[b.dataset.v]; }); };
   document.getElementById('kbg').onclick = kbFromGrid;
+  document.getElementById('klB').onclick = () => kbSet((P, R) => { R.lst = !R.lst; });
   document.getElementById('kvl').onclick = e => { const b = e.target.closest('button'); if (!b) return;   // changer de placement : on replace les accords de gauche à droite
     kbSet((P, R) => { R.vl = b.dataset.v; const c = R.col || 0, n = R.n === 4 ? 4 : 1, list = [];
       for (let j = 0; j < n; j++) { const h = R.b[j].ch && R.b[j].ch[c]; if (!h) break; list.push({ r: h.r, q: h.q, inv: h.fx ? h.inv : null }); }
