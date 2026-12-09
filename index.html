@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grilles au hasard</title>
+<title>Grilles</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -678,7 +678,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.77';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.78';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
