@@ -400,7 +400,7 @@ body.dark.viewer .bars{background:#16191e}
 
   <section class="main">
     <div class="bar">
-      <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles au hasard</span> <small class="appv" id="appv"></small></span>
+      <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles</span> <small class="appv" id="appv"></small></span>
       <div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div>
       <button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="t4">Nouvelle grille</span>
@@ -678,7 +678,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.76';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.77';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
