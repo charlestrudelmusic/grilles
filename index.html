@@ -171,6 +171,7 @@ body:not(.viewer) .pdot{transition:none;will-change:left,top}
 .ch.rom{position:relative}.ch.rom .tk{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.4em;font-weight:700;color:var(--ac);white-space:nowrap;letter-spacing:0}
 body.pres .tsig{height:calc(12vh * var(--z));font-size:calc(5.2vh * var(--z))}body.pres.hasts .sec{grid-template-columns:3.5vw auto 1fr 3.5vw}
 #ts button{padding-left:7px;padding-right:7px}
+.rowx{position:absolute;top:2px;right:2px;width:22px;height:22px;z-index:3}.rowx svg{width:13px;height:13px}.m:not(:hover) .rowx{opacity:.5}body.look-m .rowx{right:10px}
 .m .n{position:absolute;top:5px;left:8px;font-size:10px;color:#b3b9c4;line-height:1;pointer-events:none}
 body[data-nums="0"] .m .n{display:none}
 body[data-nums="m"] .m .n{font-size:calc(13px * var(--z));color:#8c93a1;font-weight:600;top:6px}
@@ -609,7 +610,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
   cpb:'1', form:'libre', bars:'auto', lines:'1', rep:'oui', zoom:1.2, look:'cases', nums:'p', dark:false, vdark:false, coh:true, bpm:100 };
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.58';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.59';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1080,6 +1081,31 @@ function chordHTML(c) {
   return `<span class="ch">${LET[c.n.l]}${c.n.a ? `<span class="ac">${acc(c.n.a)}</span>` : ''}${q ? `<sup>${q}</sup>` : ''}</span>`;
 }
 const chordTxt = c => c.dm && S.trom === '1' ? (c.tf ? keyLabel(c.k) + ' : ' : '') + c.deg.toUpperCase() : c.gam ? SOLF[c.n.l] + acc(c.n.a) + c.q : !c.n ? c.raw : LET[c.n.l] + acc(c.n.a) + c.q.replace(/\(b(\d+)\)/g, '(♭$1)');
+/* ✕ au bout d'une rangée de 4 mesures (forme Libre) : enlève ces mesures, la suite remonte */
+function rowX(si, b, part) {
+  if (VUE || !cur || cur.form !== 'libre') return '';
+  const cnt = part.nb || cur.bars, last = Math.min(b - b % 4 + 3, cnt - 1);
+  if (b !== last || (cnt <= 4 && cur.pat.length < 2)) return '';
+  return `<button class="mini rowx" data-rx="${si}:${b - b % 4}" title="Enlever cette rangée (⌘Z pour la remettre)">${IC.x}</button>`;
+}
+function delRow(si, a) {
+  const pi = cur.pat[si], p = cur.parts[pi], cnt = p.nb || cur.bars;
+  if (cnt <= 4) return delLine(si);
+  const k = Math.min(4, cnt - a), a0 = a * Q, a1 = (a + k) * Q, D = k * Q;
+  const mv = v => v < a0 ? v : v >= a1 ? v - D : null;
+  const P = Object.assign({}, p, {
+    ev: p.ev.filter(e => e.start < a0 || e.start >= a1).map(e => e.start < a0 ? Object.assign({}, e, { dur: Math.min(e.dur, a0 - e.start) }) : Object.assign({}, e, { start: e.start - D })),
+    hl: (p.hl || []).map(mv).filter(v => v !== null),
+    hlc: Object.fromEntries(Object.entries(p.hlc || {}).map(([x, c]) => [mv(+x), c]).filter(([x]) => x !== null && x !== 'null')),
+    reps: (p.reps || []).filter(r => r.b < a || r.a >= a + k).map(r => r.a >= a + k ? Object.assign({}, r, { a: r.a - k, b: r.b - k }) : r),
+    end: p.end >= a1 ? p.end - D : Math.min(p.end, a0) });
+  delete P.full;
+  const parts = cur.parts.map((x, j) => j === pi ? P : x);
+  hist.push(cur);
+  if (cur.pat.length === 1) { delete P.nb; cur = Object.assign({}, cur, { parts, bars: cnt - k }); if (S.bars !== 'auto') { S.bars = String(cnt - k); save(); paint(); } }
+  else { P.nb = cnt - k; cur = Object.assign({}, cur, { parts }); }
+  render();
+}
 function barsOf(part, bars) {
   bars = part.nb || bars;
   const out = [];
@@ -1134,7 +1160,7 @@ function render() {
       const inner = segs.map(g => { const on = [...Array(g.w).keys()].every(j => hl.includes(g.s + j));
         const ce = g.e || (g.sim && part.ev.filter(x => x.start < g.s).sort((x, y) => x.start - y.start).pop()), kk = ce && ce.c.deg && kc[ce.c.k];
         return `<div class="h${on ? ' hl k' + ((part.hlc || {})[g.s] || 0) : ''}${kk !== undefined && kk !== false ? ' tc t' + kk : ''}"${g.e && !hlMode ? ' draggable="true"' : ''} data-p="${pi}" data-s="${g.s}" data-w="${g.w}" style="flex:${g.w}">${beats(g) || (g.e ? chordHTML(g.e.c) : g.sim ? SIM : '')}</div>`; }).join('');
-      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}${slr}</div>`;
+      html += `<div class="m k${k}${h.empty ? ' vide' : ''}" data-i="${n - 1}" data-p="${pi}" data-b="${n - 1 - barBase}"><span class="n">${n}</span>${inner}${slr}${rowX(si, n - 1 - barBase, part)}</div>`;
     }
     html += '</div></div>';
   });
@@ -1467,7 +1493,7 @@ document.getElementById('sheet').addEventListener('click', e => {
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
   if (!b && ptrOn) { const m = e.target.closest('.m'); if (m) { ptrPin = true; document.body.classList.add('ptrpin'); document.getElementById('pdot').style.display = 'none'; clearTimeout(ptrRaf); ptrRaf = 0; ptrBar = -1; ptrSet(+m.dataset.i); } return; }
   if (!b) { if (hlMode || ptrOn) return; const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) editBar(+m.dataset.p, +m.dataset.b); return; }
-  if (b.dataset.re !== undefined) generate(+b.dataset.re); else if (b.dataset.dl !== undefined) delLine(+b.dataset.dl); else toggleLock(+b.dataset.lk);
+  if (b.dataset.re !== undefined) generate(+b.dataset.re); else if (b.dataset.dl !== undefined) delLine(+b.dataset.dl); else if (b.dataset.rx) { const [si, a] = b.dataset.rx.split(':').map(Number); delRow(si, a); } else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); act.back(); return; }
