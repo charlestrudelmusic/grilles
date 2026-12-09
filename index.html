@@ -405,7 +405,7 @@ body.dark.viewer .bars{background:#16191e}
       </button>
       <div class="grp">
         <button class="ib" data-a="back" id="back" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-        <button class="ib" data-a="blank" title="Grille vide, à écrire"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="t">Grille vide</span></button>
+        <button class="ib" data-a="blank" title="Effacer : grille vide, à écrire"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M5.6 14.4 14.3 5.7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10 20H7.4l-1.8-1.8a2.7 2.7 0 0 1 0-3.8z"/><path d="M9.5 10.5l5 5"/></svg><span class="t">Grille vide</span></button>
         <button class="ib hid" data-a="fillE" id="fillB" title="Remplir les mesures vides au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg><span class="t">Remplir les vides</span></button>
       </div>
       <div class="grp">
@@ -676,7 +676,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.74';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.75';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
