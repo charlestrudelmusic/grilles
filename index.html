@@ -230,7 +230,7 @@ body.km .sheet,body.km #ctx,body.km #pan .box:not(.kbox),body.km [data-a="gen"],
 .pkb b{position:absolute;left:0;right:0;bottom:8%;text-align:center;font-size:calc(var(--kw, 40px) * .36);font-weight:800;color:#fff;pointer-events:none}
 .pkb .k b{bottom:10%;font-size:calc(var(--kw, 40px) * .27)}
 body:not(.viewer) .pkb .w,body:not(.viewer) .pkb .k{cursor:pointer}
-.kbt{font-size:calc(34px * var(--z));font-weight:700;min-height:1.2em;text-align:center;display:flex;justify-content:center;flex-wrap:wrap}.kbsep{width:1.2em}.kboc{display:inline-flex;margin-left:auto}
+.kbt{font-size:calc(34px * var(--z));font-weight:700;min-height:1.2em;text-align:center;display:flex;justify-content:center;flex-wrap:wrap}.kbsep{width:1.2em}.kbbr{flex-basis:100%;height:0}.kbt:has(.kbbr){line-height:1.05}.kboc{display:inline-flex;margin-left:auto}
 body.viewer .kbt{font-size:6vh}
 .kbo{display:flex;flex-direction:column;align-items:center;gap:1.5vh;border-radius:12px;padding:8px}
 .kbo{position:relative}.kbnum{position:absolute;top:6px;left:8px;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mut);font-weight:750;font-size:calc(13px * var(--z))}body.viewer .kbnum{font-size:2.2vh}
@@ -704,7 +704,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.88';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.89';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1984,13 +1984,14 @@ const KTC = ['', 'var(--ink)', '#ff6a3d', '#2f80ed', '#2fbf71', '#9b51e0', '#e04
 const kbTC = (R, c) => R.tc == null ? 'var(--ink)' : R.tc ? R.tc : KCOL[c];   // par défaut : noir (blanc en mode sombre)   // couleur des noms : comme les touches, ou une couleur choisie
 function kbTitle(R, P) {
   if (!R.ti) return '';
-  const cs = [...new Set((P.keys || []).map(k => String(k.c || 0)).concat(Object.keys(P.ch || {})))].sort();
+  const hi = c => { const ks = (P.keys || []).filter(k => String(k.c || 0) === c); return ks.length ? ks.reduce((x, k) => x + k.i, 0) / ks.length : -99; };
+  const cs = [...new Set((P.keys || []).map(k => String(k.c || 0)).concat(Object.keys(P.ch || {})))].sort((x, y) => hi(y) - hi(x));   // l'accord le plus aigu en haut
   return cs.map(c => {
     if (!P.ch || !P.ch[c]) { const t = kbRecog(P.keys.filter(k => String(k.c || 0) === c)); return t ? `<span style="color:${kbTC(R, c)}">${t}</span>` : ''; }
     const h = P.ch[c], ks = P.keys.filter(k => (k.c || 0) === +c).sort((x, y) => x.i - y.i); if (!ks.length) return '';
     const r = parse(h.r), q = h.q === 'Maj' ? '' : h.q, bass = h.inv ? ' / ' + ks[0].nm : '';
     return `<span style="color:${kbTC(R, c)}">${LET[r.l]}${acc(r.a)}<sup>${q}</sup>${bass}</span>`;
-  }).filter(Boolean).join('<span class="kbsep"></span>');
+  }).filter(Boolean).join('<span class="kbbr"></span>');
 }
 /* la portée sous le piano (dessin de ctmJAZZ, juste pour voir) : clé de sol + clé de fa, notes en rondes de la couleur de la touche */
 function kbStaff(R, P) {
