@@ -704,7 +704,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.85';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.86';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1916,7 +1916,7 @@ function kbPlace(R, list, from) {
     }
     if (!best) return;
     B.r = x.r; B.q = x.q; B.inv = best.inv; B.keys = B.keys.filter(k => (k.c || 0) !== c).concat(best.ks);
-    B.ch = Object.assign(B.ch || {}, { [c]: { r: x.r, q: x.q, inv: best.inv, fx: x.inv != null } }); B.oc = Object.assign(B.oc || {}, { [c]: best.o });
+    B.ch = Object.assign(B.ch || {}, { [c]: { r: x.r, q: x.q, inv: best.inv, fx: x.inv != null } }); B.oc = Object.assign(B.oc || {}, { [c]: best.o }); kbDedupe(B, c);
     prev = best.ks.map(k => k.i);
   });
 }
@@ -1942,6 +1942,18 @@ function kbFromGrid() {
     R.gi = g + 4; R.gt = all.length; R.gf = g; R.a = 0; kbLoad(R.b[0], R);
   });
 }
+/* le même accord (mêmes touches) déjà là dans une autre couleur : il prend la nouvelle couleur au lieu d'être en double */
+function kbDedupe(B, c) {
+  const set = d => (B.keys || []).filter(k => (k.c || 0) === d).map(k => k.i).sort((x, y) => x - y).join(), mine = set(c);
+  if (!mine) return;
+  const id = x => x ? [x.r, x.q, x.inv || 0].join() : null, me = B.ch && id(B.ch[c]);
+  [...new Set((B.keys || []).map(k => k.c || 0))].filter(d => d !== c && (set(d) === mine || (me && B.ch && id(B.ch[d]) === me))).forEach(d => {
+    if (set(d) !== mine) {   // même accord, autre octave : la nouvelle couleur prend la place de l'ancienne
+      B.keys = B.keys.filter(k => (k.c || 0) !== c).map(k => (k.c || 0) === d ? Object.assign({}, k, { c }) : k); if (B.oc) B.oc[c] = B.oc[d] || 0;
+    } else B.keys = B.keys.filter(k => (k.c || 0) !== d);
+    if (B.ch) delete B.ch[d]; if (B.oc) delete B.oc[d];
+  });
+}
 function kbChord() {
   const R = kbRoot(), P = R.b[R.a], N = kbN(), c = R.col || 0, q = KQ.find(x => x[0] === P.q) || KQ[0], root = parse(P.r);
   if (P.inv >= q[1].length) P.inv = 0;
@@ -1954,7 +1966,7 @@ function kbChord() {
   while (o && ks.some(k => k.i + 12 * o < 0 || k.i + 12 * o >= N)) o -= Math.sign(o);
   P.oc[c] = o; ks.forEach(k => k.i += 12 * o);
   P.keys = (P.keys || []).filter(k => (k.c || 0) !== c).concat(ks);
-  P.ch = P.ch || {}; P.ch[c] = { r: P.r, q: P.q, inv: P.inv };
+  P.ch = P.ch || {}; P.ch[c] = { r: P.r, q: P.q, inv: P.inv }; kbDedupe(P, c);
 }
 /* notes entrées à la main → nom de l'accord (la plus grave en basse ; on essaie d'abord la basse comme fondamentale) */
 function kbRecog(ks) {
