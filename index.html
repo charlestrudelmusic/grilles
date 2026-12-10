@@ -704,7 +704,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.86';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.87';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2019,6 +2019,7 @@ function kbKeys(R, P, N, NW) {
 function kbDraw() {
   const v = document.getElementById('kbv'); if (!v || !S.pk) return;
   const R = kbRoot(), n = R.n, N = kbN(), NW = kbNW();
+  R.b.forEach(B => { const cs = [...new Set((B.keys || []).map(k => k.c || 0))].sort((x, y) => (y === R.col) - (x === R.col)); cs.forEach(c => kbDedupe(B, c)); });   // anciens doublons : on garde la couleur choisie
   const ly = n === 4 ? (R.ly || 'l') : '';
   v.classList.toggle('k4', n === 4); ['l', 'c', 'h'].forEach(x => v.classList.toggle('ly' + x, ly === x)); v.style.setProperty('--nw', NW);
   v.innerHTML = R.b.slice(0, n).map((P, j) => `<div class="kbo${n === 4 && j === R.a ? ' act' : ''}" data-bo="${j}">${n === 4 ? `<span class="kbnum">${j + 1}</span>` : ''}<div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, N, NW)}</div>${kbStaff(R, P)}</div>`).join('');
