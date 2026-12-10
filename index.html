@@ -704,7 +704,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.89';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.90';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1869,8 +1869,14 @@ function kbRoot() {
   if (!S.pk) S.pk = { nt: true, ti: true };
   const R = S.pk;
   if (!R.b) { R.b = [{ r: R.r || 'C', q: R.q || 'Maj', inv: R.inv || 0, keys: R.keys || [], ch: R.ch || {}, oc: R.oc || {} }]; ['r', 'q', 'inv', 'keys', 'ch', 'oc', 'man'].forEach(k => delete R[k]); }   // ancien format : un seul clavier
+  if (!Array.isArray(R.b)) R.b = [];
   while (R.b.length < 4) R.b.push({ r: 'C', q: 'Maj', inv: 0, keys: [], ch: {}, oc: {} });
-  R.n = R.n === 4 ? 4 : 1; R.a = Math.min(3, R.a || 0);
+  R.b.forEach((B, j) => {   // réparer un état abîmé plutôt que de tout bloquer
+    if (!B || typeof B !== 'object') B = R.b[j] = {};
+    B.keys = (Array.isArray(B.keys) ? B.keys : []).filter(k => k && Number.isFinite(k.i)); B.keys.forEach(k => { if (typeof k.nm !== 'string' || !k.nm) k.nm = KB_FLAT[((k.i % 12) + 12) % 12]; });
+    if (!B.ch || typeof B.ch !== 'object') B.ch = {}; if (!B.oc || typeof B.oc !== 'object') B.oc = {}; if (!B.r) B.r = 'C'; if (!B.q) B.q = 'Maj'; if (!Number.isInteger(B.inv)) B.inv = 0;
+  });
+  R.n = R.n === 4 ? 4 : 1; R.a = Number.isInteger(R.a) ? Math.max(0, Math.min(3, R.a)) : 0; if (!Number.isInteger(R.col) || R.col < 0 || R.col > 3) R.col = 0;
   return R;
 }
 function kbState() { const R = kbRoot(), B = R.b[R.a]; if (!R.init) { R.init = 1; if (!R.b[0].keys.length) kbChord(); } return B; }
@@ -1996,6 +2002,9 @@ function kbTitle(R, P) {
 /* la portée sous le piano (dessin de ctmJAZZ, juste pour voir) : clé de sol + clé de fa, notes en rondes de la couleur de la touche */
 function kbStaff(R, P) {
   if (!R.pt || typeof Portees === 'undefined') return '';
+  try { return kbStaff0(R, P); } catch (err) { console.error('Portée :', err); return ''; }
+}
+function kbStaff0(R, P) {
   const ns = (P.keys || []).slice().sort((a, b) => a.i - b.i).map(k => {
     const L = LET.indexOf(k.nm[0]), a = (k.nm.match(/♯/g) || []).length - (k.nm.match(/♭/g) || []).length, pitch = 48 + k.i;   // 1re touche = do3
     return { d: (Math.floor((pitch - a) / 12) - 1) * 7 + L, acc: a, col: KCOL[k.c || 0] };
@@ -2038,6 +2047,10 @@ function kbDraw() {
   v.querySelectorAll('.pkb').forEach(kb => { kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / NW + 'px'); });
 }
 function kbPaint() {
+  try { kbPaint0(); } catch (err) { console.error('Piano :', err); if (!kbPaint.r) { kbPaint.r = 1; S.pk = null; kbRoot(); save(); kbPaint0(); } }   // en dernier recours : pianos remis à neuf
+  kbPaint.r = 0;
+}
+function kbPaint0() {
   if (VUE) return; const R = kbRoot(), P = kbState(), has = !!(P.ch && P.ch[R.col || 0]);
   document.getElementById('kroot').innerHTML = KROOTS.map(r => { const n = parse(r); return `<button data-v="${r}" class="${has && P.r === r ? 'on' : ''}">${LET[n.l]}${acc(n.a)}</button>`; }).join('');
   document.getElementById('kq').innerHTML = KQ.map(q => `<button data-v="${q[0]}" class="${has && P.q === q[0] ? 'on' : ''}">${q[0]}</button>`).join('');
