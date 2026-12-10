@@ -603,7 +603,7 @@ body.dark.viewer .bars{background:#16191e}
       <div class="line"><span>Renversement</span><div class="seg" id="kinv"><button data-v="0">Fondamental</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div></div>
       <div class="line"><span>Octave</span><span class="zm kboc"><button class="ib" data-ko="-1" title="Une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-ko="1" title="Une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span></div>
       <div class="line"><span title="Couleur des noms d’accords">Noms</span><span class="kcols ktc" id="ktc"></span></div>
-      <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button><button data-v="pt">Portée</button><button data-v="mv" title="4 claviers : notes communes en gris, la note qui bouge en couleur avec une flèche">Mouvement</button></div></div>
+      <div class="line"><span>Afficher</span><div class="seg" id="kshow"><button data-v="nt">Noms des notes</button><button data-v="ti">Nom de l'accord</button><button data-v="pt">Portée</button><button data-v="mv" title="4 claviers : les notes qui restent en gris, seules les notes qui bougent en couleur">Mouvement</button></div></div>
     </section>
 
     <section class="box gbox" style="--c:var(--c3)">
@@ -708,7 +708,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.91';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.92';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2019,7 +2019,7 @@ function kbStaff0(R, P) {
   return `<svg class="kbst" viewBox="0 0 ${W} ${G.H}">${fr.svg}${Portees.accord(G, ns, cx, 'sol', arm, n => n.col, 'ronde', n => n.acc || null)}</svg>`;
 }
 /* Mouvement (4 claviers) : ce qui reste (gris), ce qui part (contour) et ce qui arrive (couleur), avec une flèche de la note de départ à la note d'arrivée */
-const KMV_ST = '#9aa3b5';
+const KMV_ST = '#c3c8d2';
 function kbMove(R, P, N) {
   if (!R.mv || R.n !== 4) return null;
   const Q = R.b[R.b.indexOf(P) - 1]; if (!Q || !(Q.keys || []).length || !(P.keys || []).length) return null;
@@ -2035,14 +2035,14 @@ function kbKeys(R, P, N, NW) {
   (P.keys || []).forEach(k => { if (k.i >= N) return; if (!cols.has(k.i)) cols.set(k.i, []); const a = cols.get(k.i), cc = M && M.was.has(k.i) ? KMV_ST : KCOL[k.c || 0]; if (!a.includes(cc)) a.push(cc); nm.set(k.i, k.nm); });
   let w = '', bl = '', wi = 0; const xs = {};
   for (let i = 0; i < N; i++) {
-    const isW = NAT.includes(i % 12), cs = cols.get(i), lit = !!cs, gh = !lit && M && M.dep.has(i);
+    const isW = NAT.includes(i % 12), cs = cols.get(i), lit = !!cs, gh = false;   // version simple : pas de contour pour la note qui part
     const lab = lit && R.nt ? `<b>${nm.get(i)}</b>` : gh && R.nt ? `<b style="color:${M.depCol(i)};text-shadow:none">${M.depNm(i)}</b>` : '';
     const bg = !lit ? '' : cs.length === 1 ? cs[0] : `linear-gradient(to right,${cs.map((c, j) => `${c} ${j * 100 / cs.length}% ${(j + 1) * 100 / cs.length}%`).join(',')})`;   // note partagée : les couleurs côte à côte
     const st = lit ? `--kc:${bg};` : gh ? `--gc:${M.depCol(i)};` : '', cl = lit ? ' on' : gh ? ' gh' : '';
     if (isW) { xs[i] = (wi + .5) / NW * 100; w += `<div class="w${cl}" data-ki="${i}" style="${st}">${lab}</div>`; wi++; }
     else { xs[i] = wi / NW * 100; bl += `<div class="k${cl}" data-ki="${i}" style="${st}left:calc(100% / ${NW} * ${wi} - 100% / ${NW} * .31)">${lab}</div>`; }
   }
-  const ar = M ? M.pairs.map(([d, a]) => { const x1 = xs[d], x2 = xs[a], L = Math.min(x1, x2);
+  const ar = '' && M ? M.pairs.map(([d, a]) => { const x1 = xs[d], x2 = xs[a], L = Math.min(x1, x2);
     return `<i class="kar ${x2 < x1 ? 'tl' : 'tr'}" style="left:${L}%;width:${Math.abs(x2 - x1)}%;--ac2:${M.colOf(a)};--ah:${Math.min(.95, .35 + .1 * Math.abs(a - d))}"></i>`; }).join('') : '';
   return w + bl + ar;
 }
