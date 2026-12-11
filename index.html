@@ -257,7 +257,7 @@ body.km .kbv.k4.lyc{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;ali
 body.km .kbv.k4.lyh{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);align-items:stretch;justify-items:stretch;gap:8px;padding:8px 12px}
 .kbv.k4.lyh .kbo{flex-direction:row;justify-content:flex-start;gap:24px;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px}.kbv.k4.lyh .kbo:last-child{border-bottom:0}
 .kbv.k4.lyh .kbnum{position:static;flex:none}.kbv.k4.lyh .kbt{min-width:5.5em;justify-content:center}
-.kvk button{position:relative;padding:6px 4px!important;min-width:2.3em;text-align:center}#kva.off{opacity:.3;pointer-events:none}
+.kvk button{position:relative;padding:6px 4px!important;min-width:2.3em;text-align:center}#kva.off{opacity:.3;pointer-events:none}.kocts{gap:4px}.kocts>span:not(.zm){font-size:12px;color:var(--mut);margin-left:4px}#ksot{min-width:2.6em;font-size:12px;font-style:italic}
 .kbv.k4.lyh .kbo{min-height:0;overflow:hidden}.kbv.k4.lyh .kbf{font-size:min(calc(16px * var(--z)), calc(var(--kfh, 200px) / 7.5))}.kvk small{position:absolute;top:-1px;right:1px;font-size:8px;font-weight:800;color:var(--c)}.kbv.k4.lyh .kbst{margin-top:0}
 body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:center;justify-items:center;align-content:center}
 .kbv.k4 .kbt{font-size:calc(24px * var(--z))}body.viewer .kbv.k4 .kbt{font-size:4vh}
@@ -643,6 +643,7 @@ body.dark.viewer .bars{background:#16191e}
         <div class="kg kly"><div class="kgl">Un à la fois <button class="kswb" id="krv" title="Montrer les claviers un après l’autre (↓ ↑)"></button></div><div class="kgi"><span class="krvn" id="krvn"><button class="ib" data-rv="-1" title="Cacher le dernier (↑)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b id="krvt"></b><button class="ib" data-rv="1" title="Montrer le suivant (↓)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span><div class="seg krp" id="krp"><button data-v="0" title="Les claviers s’ajoutent et restent">Garder</button><button data-v="1" title="Un mouvement à la fois : l’accord d’avant et le nouveau seulement">2 à la fois</button><button data-v="2" title="Un seul clavier à la fois : suivant (↓), précédent (↑)">1 seul</button></div></div></div>
         <div class="kg"><div class="kgl"><span id="kact">Clavier</span></div><div class="kgi"><div class="seg" id="kinv"><button data-v="0">Fond.</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div><span class="zm kboc"><button class="ib" data-ko="-1" title="Une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-ko="1" title="Une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span><button class="ib" id="klB" title="Montrer / cacher les listes Fondamentale et Accord (on peut écrire l’accord au clavier dans la case du piano)"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ib" data-kb="clr" title="Tout éteindre"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg></button></div></div>
         <div class="kg"><div class="kgl">Couleurs</div><div class="kgi"><span class="kcols" id="kcols"></span><span class="kgsep"></span><span class="kcols ktc" id="ktc" title="Couleur des noms d’accords"></span></div></div>
+        <div class="kg kly"><div class="kgl">Octave</div><div class="kgi kocts"><span>Claviers</span><span class="zm" id="kko"><button class="ib" data-v="-1" title="Les 4 claviers une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-v="1" title="Les 4 claviers une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span><span>Portées</span><span class="zm" id="kso"><button class="ib" data-v="-1" title="Les notes des portées une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-v="1" title="Les notes des portées une octave plus haut (8vb, 15mb)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span><b id="ksot"></b></div></div>
         <div class="kg"><div class="kgl">Afficher</div><div class="kgi"><div class="seg ktl" id="kshow"><button data-v="nt"><svg viewBox="0 0 26 20"><rect x="2" y="3" width="22" height="14" rx="2"/><path d="M8 3v8M13 3v8M18 3v8"/></svg>Notes</button><button data-v="ti"><svg viewBox="0 0 26 20"><text x="3" y="16" font-size="14" font-weight="700" fill="currentColor" stroke="none">A</text><text x="13" y="9" font-size="7" fill="currentColor" stroke="none">mi</text></svg>Accord</button><button data-v="pt"><svg viewBox="0 0 26 20"><path d="M1 5h24M1 9h24M1 13h24M1 17h24"/><ellipse cx="16" cy="11" rx="3" ry="2.2"/></svg>Portée</button><button data-v="mv" title="Les notes qui restent en gris, seules les notes qui bougent en couleur"><svg viewBox="0 0 26 20"><rect x="3" y="10" width="6" height="8" rx="1" fill="#c3c8d2" stroke="none"/><rect x="13" y="10" width="6" height="8" rx="1" fill="currentColor" stroke="none"/></svg>Mouvement</button></div></div></div>
       </div>
       <div class="line klst"><span>Fondamentale</span><div class="seg" id="kroot"></div></div>
@@ -751,7 +752,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.00';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.01';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2082,16 +2083,17 @@ function kbStaff(R, P, big) {
   if (!R.pt || typeof Portees === 'undefined') return '';
   try { return kbStaff0(R, P, big); } catch (err) { console.error('Portée :', err); return ''; }
 }
-const kbVo = P => !!(P.ch && Object.values(P.ch).some(h => h.vo));   // voicing A/B : écrit une octave plus haut, avec 8vb
+const kbVo = P => !!(P.ch && Object.values(P.ch).some(h => h.vo));   // voicing A/B : écrit dans la portée, à jouer une octave plus bas (8vb)
+const kbOtt = R => { if (R.n !== 4) return ''; const t = (R.b.slice(0, 4).some(kbVo) ? 1 : 0) + (+R.so || 0); return ({ 1: '8vb', 2: '15mb', '-1': '8va', '-2': '15ma' })[t] || ''; };
 function kbStaff0(R, P, big) {
   const ns = kbStNotes(P), all = R.b.slice(0, R.n === 4 ? 4 : 1).flatMap(B => kbStNotes(B).map(n => n.d));   // même hauteur de portée pour tous les claviers
   const G = Portees.geo('sol', all.concat([30, 38]), false), arm = { carte: {}, liste: [] }, W = 150;
   const fr = Portees.cadre(G, 'sol', arm, 2, W - 2), cx = fr.x + (W - fr.x) / 2;
-  const top = big && R.n === 4 && R.ti ? 22 : 0, vo = R.n === 4 && R.b.slice(0, 4).some(kbVo), bot = vo ? 16 : 0;
+  const ott0 = kbOtt(R), top = (big && R.n === 4 && R.ti) || /a$/.test(ott0) ? 22 : 0, ott = kbOtt(R), bot = ott ? 16 : 0;
   let nm = '';
   if (top) { const c = Object.keys(P.ch || {})[0], h = c != null && P.ch[c]; if (h && (P.keys || []).length) { const r = parse(h.r), q = h.q === 'Maj' ? '' : h.q;   // le nom en petit au-dessus, comme rappel
     nm = `<text x="${cx}" y="-6" text-anchor="middle" font-size="15" font-weight="700" fill="${kbTC(R, c)}" font-family="-apple-system,system-ui,sans-serif">${LET[r.l]}${acc(r.a)}<tspan font-size="10" dy="-5" font-weight="600">${q}</tspan></text>`; } }
-  const v8 = kbVo(P) ? `<text x="14" y="${G.H + 12}" font-size="13" font-style="italic" font-weight="600" fill="var(--staff)" font-family="-apple-system,system-ui,sans-serif">8vb</text>` : '';
+  const v8 = ott ? `<text x="14" y="${/a$/.test(ott) ? -4 : G.H + 12}" font-size="13" font-style="italic" font-weight="600" fill="var(--staff)" font-family="-apple-system,system-ui,sans-serif">${ott}</text>` : '';
   return `<svg class="kbst" viewBox="0 ${-top} ${W} ${G.H + top + bot}">${nm}${fr.svg}${Portees.accord(G, ns, cx, 'sol', arm, n => n.col, 'ronde', n => n.acc || null)}${v8}</svg>`;
 }
 function kbStNotes(P) {
@@ -2099,7 +2101,7 @@ function kbStNotes(P) {
     const L = LET.indexOf(k.nm[0]), a = (k.nm.match(/♯/g) || []).length - (k.nm.match(/♭/g) || []).length, pitch = 48 + k.i;   // 1re touche = do3
     return { d: (Math.floor((pitch - a) / 12) - 1) * 7 + L, acc: a, col: KCOL[k.c || 0] };
   }).filter((n, j, A) => A.findIndex(m => m.d === n.d && m.acc === n.acc) === j);
-  if (kbVo(P) && S.pk && S.pk.n === 4) ns.forEach(n => n.d += 7);   // voicing A/B : une octave plus haut (8vb), plus facile à lire
+  const so = S.pk && S.pk.n === 4 ? +S.pk.so || 0 : 0; if (so) ns.forEach(n => n.d += 7 * so);   // octave des portées, choisie à part des claviers
   { const pm = 48 + Math.floor(kbN() / 2), dm = (Math.floor(pm / 12) - 1) * 7 + [0,0,1,1,2,3,3,4,4,5,5,6][pm % 12], sh = Math.round((34 - dm) / 7) * 7; ns.forEach(n => n.d += sh); }   // même décalage pour tous les claviers : le milieu du clavier = le milieu de la portée ; une octave plus haut au clavier = une octave plus haut sur la portée, et les claviers restent conjoints entre eux
   return ns;
 }
@@ -2175,6 +2177,7 @@ function kbPaint0() {
     document.querySelectorAll('#kvm button').forEach(b => b.classList.toggle('on', b.dataset.v === vm));
     document.getElementById('kvk').innerHTML = KVK[vm].map((k, i) => { const n = parse(k); return `<button data-v="${i}" class="${(R.vk || 0) === i ? 'on' : ''}">${LET[n.l]}${acc(n.a)}<small>${i < 6 ? 'A' : 'B'}</small></button>`; }).join('');
     const ka = document.getElementById('kva'); ka.classList.toggle('off', vm !== 'm');   // toujours là (rien ne bouge), grisé en majeur
+    document.getElementById('ksot').textContent = kbOtt(R);
     ka.innerHTML = KVA.map((a, i) => `<button data-v="${i}" class="${(R.va || 0) === i ? 'on' : ''}">${kvTxt(a[0])} ${kvTxt(a[1])}</button>`).join(''); }
   document.getElementById('kbgn').textContent = R.n === 4 && R.gt ? `${R.gf + 1}–${Math.min(R.gf + 4, R.gt)} / ${R.gt}` : '';
   document.getElementById('kcols').innerHTML = KCOL.map((c, j) => `<button data-kc="${j}" class="${(R.col || 0) === j ? 'on' : ''}" style="--kc:${c}" title="Couleur ${j + 1}"></button>`).join('');
@@ -2261,6 +2264,9 @@ if (!VUE) {
   document.getElementById('krvn').onclick = e => { const b = e.target.closest('[data-rv]'); if (b) kbReveal(+b.dataset.rv); };
   document.getElementById('klB').onclick = () => kbSet((P, R) => { R.lst = !R.lst; });
   [['kvm', 'vm', x => x], ['kvk', 'vk', x => +x], ['kva', 'va', x => +x]].forEach(([id, f, cv]) => document.getElementById(id).onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R[f] = cv(b.dataset.v); kbVoicings(R); kbLoad(R.b[0], R); }); });
+  document.getElementById('kso').onclick = e => { const b = e.target.closest('button'); if (b) kbSet((P, R) => { R.so = Math.max(-2, Math.min(2, (+R.so || 0) + +b.dataset.v)); }); };
+  document.getElementById('kko').onclick = e => { const b = e.target.closest('button'); if (!b) return; kbSet((P, R) => { const d = 12 * b.dataset.v, N = kbN(), bs = R.b.slice(0, 4);   // les 4 claviers ensemble, s'ils entrent
+    if (bs.every(B => (B.keys || []).every(k => k.i + d >= 0 && k.i + d < N))) bs.forEach(B => { B.keys.forEach(k => k.i += d); Object.keys(B.oc || {}).forEach(c => B.oc[c] += d / 12); }); }); };
   document.getElementById('kvl').onclick = e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.v === 'v') return kbSet((P, R) => { kbVoicings(R); kbLoad(R.b[0], R); });
     if (kbRoot().vl === 'v') return kbSet((P, R) => { R.vl = b.dataset.v; });   // en sortant des voicings : les claviers restent   // changer de placement : on replace les accords de gauche à droite
