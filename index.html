@@ -292,8 +292,9 @@ body.ptool #pink{pointer-events:auto;cursor:crosshair;touch-action:none}body[dat
 .pcsel{position:absolute;display:none;outline:2px solid var(--ac);pointer-events:none}.pcsel i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--ac);border-radius:3px;pointer-events:auto;margin:-7px}
 .pcsel [data-ph="tl"]{left:0;top:0;cursor:nwse-resize}.pcsel [data-ph="tr"]{right:0;top:0;margin:-7px -7px 0 0;cursor:nesw-resize}.pcsel [data-ph="bl"]{left:0;bottom:0;margin:0 0 -7px -7px;cursor:nesw-resize}.pcsel [data-ph="br"]{right:0;bottom:0;margin:0 -7px -7px 0;cursor:nwse-resize}
 .ptxt{position:absolute;line-height:1.2;font-weight:600;font-family:-apple-system,system-ui,sans-serif;border:1px dashed var(--ac);background:#fff9;outline:0;resize:none;padding:0;margin:0;min-width:4em;overflow:hidden;field-sizing:content}
-.pmo{display:none}body.ptool .ptools .t2{display:none}body.pm:not(.viewer) .pmo{display:inline-flex;align-items:center;gap:2px}
-.popt{display:inline-flex;align-items:center;gap:5px;padding:0 8px;margin:0 4px;border-left:1px solid var(--line);border-right:1px solid var(--line)}.popt:empty{display:none}
+.pmo{display:none}.ptools .t2,body.pm #ptrB .t2{display:none}body.pm:not(.viewer) .pmo{display:inline-flex;align-items:center;gap:2px}body.pm:not(.viewer) .zn.pmo{display:flex}body.pm:not(.viewer) .zn.pmo .znc{gap:2px}
+.zn[data-z="pdf"] .ib.on{background:var(--soft);color:var(--ac)}body.barA .zn[data-z="pdf"] .znl{color:var(--ac)}
+.pdfv{position:relative}.popt{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:5px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 16px #0002}.popt:empty{display:none}body.viewer .popt{display:none!important}
 .popt i{width:18px;height:18px;border-radius:50%;background:var(--kc);cursor:pointer;box-shadow:0 0 0 1px #0002;display:block}.popt i.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--kc)}
 .pcc{width:18px;height:18px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative;overflow:hidden}.pcc input{opacity:0;position:absolute;inset:0;cursor:pointer}
 #pwd{width:80px;accent-color:var(--ac)}.pwdv{width:28px;height:28px;display:grid;place-items:center}.pwdv::after{content:'';width:var(--d);height:var(--d);border-radius:50%;background:var(--kc)}
@@ -488,9 +489,10 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
-        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Zoom : encadrer ce qu’on veut montrer (chez l’élève aussi) ; un clic = page entière"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg><span class="t2">Zoom</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="wh" title="Blanc : glisser un rectangle pour cacher une partie"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h8M8 14h5" stroke-dasharray="2 2"/></svg><span class="t2">Blanc</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" data-pt="sel" title="Découper : encadrer une partie du PDF, puis la glisser ou l’agrandir par les coins (⌫ = remettre)"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6M12 9v6"/></svg><span class="t2">Découper</span></button><span class="popt" id="popt"></span><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer les annotations de cette page"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
+        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Zoom : encadrer ce qu’on veut montrer (chez l’élève aussi) ; un clic = page entière"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg><span class="t2">Zoom</span></button><button class="ib" data-pt="pick" title="Sélection : cliquer sur une annotation ou encadrer plusieurs ; glisser = déplacer, coins = agrandir, ⌫ = effacer"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M3 13v-2M3 16v4h4M11 3h2M17 3h4v4" stroke-dasharray="0"/><path d="M12 12l8 3-3.5 1.5L15 20z"/></svg><span class="t2">Sélection</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer les annotations de cette page"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
         <span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span>
       </div></div></div>
+      <div class="zn pmo" data-z="pdf"><small class="znl">PDF</small><div class="znc"><div class="grp" id="ptools2"><button class="ib" data-pt="wh" title="Cacher (blanc) : glisser un rectangle pour cacher une partie"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h8M8 14h5" stroke-dasharray="2 2"/></svg><span class="t2">Cacher</span></button><button class="ib" data-pt="sel" title="Déplacer une partie du PDF : l’encadrer, puis la glisser ou l’agrandir par les coins (⌫ = remettre)"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6M12 9v6"/></svg><span class="t2">Déplacer</span></button></div></div></div>
       <div class="zn" data-z="moi"><small class="znl">Mon écran</small><div class="znc"><div class="grp">
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <button class="ib" data-a="deck" id="deckB" title="Afficher ou cacher les réglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="t">Réglages</span></button>
@@ -515,7 +517,7 @@ body.dark.viewer .bars{background:#16191e}
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
     <div class="ctx hid" id="ctx"></div>
-    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><div class="pwrap" id="pwrap"><canvas id="pcv"></canvas><canvas id="pink"></canvas><div class="pcsel" id="pcsel"><i data-ph="tl"></i><i data-ph="tr"></i><i data-ph="bl"></i><i data-ph="br"></i></div></div><div class="psel" id="psel"></div><div class="pem" id="pem"></div></div>
+    <div class="pdfv" id="pdfv"><div class="popt" id="popt"></div><div class="pfr" id="pfr"><div class="pwrap" id="pwrap"><canvas id="pcv"></canvas><canvas id="pink"></canvas><div class="pcsel" id="pcsel"><i data-ph="tl"></i><i data-ph="tr"></i><i data-ph="bl"></i><i data-ph="br"></i></div></div><div class="psel" id="psel"></div><div class="pem" id="pem"></div></div>
       <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <span class="zm pz"><button class="ib" data-pz="-1" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zv" id="pzv" data-pz="0" title="Revenir à 100 % (0)"></button><button class="ib" data-pz="1" title="Zoom avant (+) · ou pincer sur le trackpad"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
@@ -770,7 +772,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.06';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.07';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1668,6 +1670,7 @@ document.getElementById('sheet').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); if (S.view === 'pdf') pUndo(); else act.back(); return; }
+  if (S.view === 'pdf' && pTool === 'pick' && pPick.length && (e.key === 'Backspace' || e.key === 'Delete') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); pPush(); pSetList(pList().filter((a, i) => !pPick.includes(i))); pPick = []; pChanged(true); return; }
   if (S.view === 'pdf' && pSel >= 0 && (e.key === 'Backspace' || e.key === 'Delete') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); pPush(); pList().splice(pSel, 1); pSel = -1; pChanged(true); return; }
   if (S.view === 'pdf' && pTool && e.key === 'Escape') { pToolSet(pTool); return; }
   if (e.key === 'Escape' && sel.length) { sel = []; selLast = null; paintSel(); return; }
@@ -1877,10 +1880,10 @@ function pdfDot(m) {
   d.style.left = (r.left + m.fx * r.width) + 'px'; d.style.top = (r.top + m.fy * r.height) + 'px'; d.style.display = 'block';
 }
 /* ======================= Annotations du PDF (recettes de ctmSCORE) : coordonnées 0–1 de la page, tailles en millièmes de la largeur ======================= */
-var pTool = null, pSel = -1, pHist = [], pSendT = 0, pSaveT = 0, pViewList = [], pDrag = null;
+var pPick = [], pTool = null, pSel = -1, pHist = [], pSendT = 0, pSaveT = 0, pViewList = [], pDrag = null;
 const PT_COLS = { shp: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'], pen: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'], hl: ['#ffe14d', '#7ee081', '#ff8fc8', '#7cc4ff', '#ffb35c'], txt: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'] };
 const PT_W = { shp: [1, 16, 3], pen: [1, 16, 3], hl: [5, 60, 18], txt: [10, 90, 30], er: [4, 90, 20] };   // min, max, départ
-const PT_NAMES = { zm: 'Zoom', shp: 'Formes', pen: 'Crayon', hl: 'Surligneur', txt: 'Texte', wh: 'Blanc', er: 'Gomme', sel: 'Découper' };
+const PT_NAMES = { pick: 'Sélection', zm: 'Zoom', shp: 'Formes', pen: 'Crayon', hl: 'Surligneur', txt: 'Texte', wh: 'Blanc', er: 'Gomme', sel: 'Découper' };
 function r4(v) { return Math.round(v * 10000) / 10000; }
 function ptSet(t) { S.ptool = S.ptool || {}; if (!S.ptool[t]) S.ptool[t] = { c: (PT_COLS[t] || [''])[0], w: PT_W[t] ? PT_W[t][2] : 0 }; return S.ptool[t]; }
 function pKey() { return S.pdf && S.pdf.id ? S.pdf.id : null; }
@@ -1889,7 +1892,7 @@ function pList() { const k = pKey(); if (!k) return []; S.pann = S.pann || {}; c
 function pSetList(a) { const k = pKey(); if (!k) return; S.pann = S.pann || {}; (S.pann[k] = S.pann[k] || {})[pPg()] = a; }
 function pAnnMsg() { return S.pannHide ? [] : pList(); }
 function pPush() { const k = pKey(); if (!k) return; pHist.push({ k, pg: pPg(), a: JSON.stringify(pList()) }); if (pHist.length > 60) pHist.shift(); }
-function pUndo() { const h = pHist.pop(); if (!h) return; S.pann = S.pann || {}; (S.pann[h.k] = S.pann[h.k] || {})[h.pg] = JSON.parse(h.a); pSel = -1; pChanged(true); }
+function pUndo() { const h = pHist.pop(); if (!h) return; S.pann = S.pann || {}; (S.pann[h.k] = S.pann[h.k] || {})[h.pg] = JSON.parse(h.a); pSel = -1; pPick = []; pChanged(true); }
 function pChanged(fin) {
   pinkDraw(); pSelPaint();
   if (!pSendT) pSendT = setTimeout(() => { pSendT = 0; send({ t: 'pann', a: pAnnMsg() }); }, 30);
@@ -1907,7 +1910,10 @@ function pDrawOne(g, a, W, H) {
     g.save(); g.strokeStyle = a.c; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
     if (a.k === 'rect') g.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
     else if (a.k === 'ell') g.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
-    else { g.moveTo(x1, y1); g.lineTo(x2, y2);
+    else { if (a.k !== 'barr') { g.moveTo(x1, y1); g.lineTo(x2, y2); }
+      if (a.k === 'barr') { g.stroke(); g.beginPath(); const an = Math.atan2(y2 - y1, x2 - x1), L = Math.max(22, lw * 8.5), bx = x2 - L * 0.8 * Math.cos(an), by = y2 - L * 0.8 * Math.sin(an);
+        g.lineWidth = lw * 2.4; g.lineCap = 'butt'; g.moveTo(x1, y1); g.lineTo(bx, by); g.stroke(); g.beginPath(); g.fillStyle = a.c;
+        g.moveTo(x2, y2); g.lineTo(x2 - L * Math.cos(an) + L * .62 * Math.sin(an), y2 - L * Math.sin(an) - L * .62 * Math.cos(an)); g.lineTo(x2 - L * Math.cos(an) - L * .62 * Math.sin(an), y2 - L * Math.sin(an) + L * .62 * Math.cos(an)); g.closePath(); g.fill(); g.restore(); return; }
       if (a.k === 'arrow') { const an = Math.atan2(y2 - y1, x2 - x1), L = Math.max(10, lw * 4.5); [0.45, -0.45].forEach(d => { g.moveTo(x2, y2); g.lineTo(x2 - L * Math.cos(an + d), y2 - L * Math.sin(an + d)); }); } }
     g.stroke(); g.restore();
   } else if (a.t === 'txt') {
@@ -1940,7 +1946,7 @@ function pBox(a) {
 }
 function pHitShp(a, p, tol, asp) {
   const b = pBox(a), d = (x, y) => Math.hypot(x - p[0], (y - p[1]) * asp);
-  if (a.k === 'line' || a.k === 'arrow') { const dx = a.x2 - a.x1, dy = (a.y2 - a.y1) * asp, l2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((p[0] - a.x1) * dx + (p[1] - a.y1) * asp * dy) / l2)); return d(a.x1 + t * dx, a.y1 + t * (a.y2 - a.y1)) < tol; }
+  if (a.k === 'line' || a.k === 'arrow' || a.k === 'barr') { const dx = a.x2 - a.x1, dy = (a.y2 - a.y1) * asp, l2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((p[0] - a.x1) * dx + (p[1] - a.y1) * asp * dy) / l2)); return d(a.x1 + t * dx, a.y1 + t * (a.y2 - a.y1)) < tol; }
   return p[0] >= b.x - tol && p[0] <= b.x + b.w + tol && p[1] >= b.y - tol / asp && p[1] <= b.y + b.h + tol / asp;
 }
 /* crayon tenu à la fin du trait : ligne, ellipse ou rectangle */
@@ -1960,8 +1966,36 @@ function pRecog(a, asp) {
   const rErr = P.reduce((t, q) => t + Math.min(Math.abs(q[0] - x0) / rx, Math.abs(q[0] - x1) / rx, Math.abs(q[1] - y0) / ry, Math.abs(q[1] - y1) / ry), 0) / P.length;
   return mk(rErr < eErr ? 'rect' : 'ell', x0, y0, x1, y1);
 }
+/* sélection : boîte de chaque annotation (coordonnées de la page) */
+function pBB(a, asp) {
+  const pad = (a.w || 0) / 2000;
+  if (a.t === 'pen' || a.t === 'hl') { const xs = a.p.filter((v, i) => i % 2 === 0), ys = a.p.filter((v, i) => i % 2); const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad / asp; return { x, y, w: Math.max(...xs) + pad - x, h: Math.max(...ys) + pad / asp - y }; }
+  if (a.t === 'txt') { const l = String(a.v).split('\n'); return { x: a.x, y: a.y, w: Math.max(...l.map(t => t.length)) * a.s * 0.58 / 1000, h: l.length * a.s * 1.2 / 1000 / asp }; }
+  if (a.t === 'shp') { const b = pBox(a); return { x: b.x - pad, y: b.y - pad / asp, w: b.w + 2 * pad, h: b.h + 2 * pad / asp }; }
+  return { x: a.x, y: a.y, w: a.w, h: a.h };
+}
+function pUnion(ix, asp) { const L = pList(), bs = ix.map(i => L[i]).filter(Boolean).map(a => pBB(a, asp)); if (!bs.length) return null;
+  const x = Math.min(...bs.map(b => b.x)), y = Math.min(...bs.map(b => b.y)); return { x, y, w: Math.max(...bs.map(b => b.x + b.w)) - x, h: Math.max(...bs.map(b => b.y + b.h)) - y }; }
+function pHitAny(a, p, asp) {
+  const tol = 0.012;
+  if (a.t === 'pen' || a.t === 'hl') { const t2 = tol + a.w / 2000; for (let i = 0; i < a.p.length; i += 2) if (Math.hypot(a.p[i] - p[0], (a.p[i + 1] - p[1]) * asp) < t2) return true; return false; }
+  if (a.t === 'shp') return pHitShp(a, p, tol + a.w / 2000, asp);
+  const b = pBB(a, asp); return p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h;
+}
+/* déplacer / agrandir : nouvelle annotation à partir de l'originale o */
+function pXf(o, fx, fy, k) {
+  const a = JSON.parse(JSON.stringify(o));
+  if (a.p) { for (let i = 0; i < a.p.length; i += 2) { a.p[i] = r4(fx(o.p[i])); a.p[i + 1] = r4(fy(o.p[i + 1])); } a.w = o.w * k; }
+  else if (a.t === 'shp') { a.x1 = r4(fx(o.x1)); a.x2 = r4(fx(o.x2)); a.y1 = r4(fy(o.y1)); a.y2 = r4(fy(o.y2)); a.w = o.w * k; }
+  else if (a.t === 'txt') { a.x = r4(fx(o.x)); a.y = r4(fy(o.y)); a.s = o.s * k; }
+  else { a.x = r4(fx(o.x)); a.y = r4(fy(o.y)); a.w = r4(o.w * k); a.h = r4(o.h * k); }
+  return a;
+}
 function pSelPaint() {
   const el = document.getElementById('pcsel'); if (!el) return; const a = pList()[pSel];
+  if (!VUE && pTool === 'pick') { const ink = document.getElementById('pink'), b = pPick.length && pUnion(pPick, ink.height / ink.width);
+    if (!b) { el.style.display = 'none'; return; }
+    Object.assign(el.style, { display: 'block', left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' }); return; }
   if (VUE || pTool !== 'sel' || !a || (a.t !== 'cut' && a.t !== 'shp')) { el.style.display = 'none'; return; }
   const b = pBox(a); Object.assign(el.style, { display: 'block', left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' });
 }
@@ -2009,20 +2043,20 @@ function pTextAt(p, old) {
   inp.addEventListener('blur', fin);
 }
 function pToolSet(t) {
-  pTool = pTool === t ? null : t; pSel = -1;
+  pTool = pTool === t ? null : t; pSel = -1; pPick = [];
   document.body.classList.toggle('ptool', !!pTool); document.body.dataset.pt = pTool || '';
   if (pTool && ptrOn) act.ptr();
   pToolsPaint(); pinkDraw(); pSelPaint();
 }
 function pToolsPaint() {
   if (VUE) return; const bar = document.getElementById('ptools'); if (!bar) return;
-  bar.querySelectorAll('[data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === pTool));
+  document.querySelectorAll('#ptools [data-pt],#ptools2 [data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === pTool));
   document.getElementById('peye').classList.toggle('on', !!S.pannHide);
   const o = document.getElementById('popt'), t = pTool;
   if (!t || !PT_W[t]) { o.innerHTML = ''; o.style.display = 'none'; return; }
   const st = ptSet(t), cols = PT_COLS[t] || [], W = PT_W[t];
   o.style.display = '';
-  o.innerHTML = (t === 'shp' ? `<span class="pshk">${[['arrow', '<path d="M4 20L20 4M20 4h-7M20 4v7"/>', 'Flèche'], ['line', '<path d="M4 20L20 4"/>', 'Ligne'], ['rect', '<rect x="4" y="6" width="16" height="12" rx="1"/>', 'Rectangle'], ['ell', '<ellipse cx="12" cy="12" rx="8" ry="6"/>', 'Ellipse']].map(([k, d, n]) => `<button data-pk="${k}" class="${(st.k || 'arrow') === k ? 'on' : ''}" title="${n}"><svg viewBox="0 0 24 24">${d}</svg></button>`).join('')}</span>` : '') + cols.map(c => `<i data-pc="${c}" class="${st.c === c ? 'on' : ''}" style="--kc:${c}"></i>`).join('') + (cols.length ? `<label class="pcc" title="Autre couleur" style="--kc:${cols.includes(st.c) ? '#fff' : st.c}"><input type="color" id="pcc" value="${st.c}"></label>` : '')
+  o.innerHTML = (t === 'shp' ? `<span class="pshk">${[['arrow', '<path d="M4 20L20 4M20 4h-7M20 4v7"/>', 'Flèche'], ['barr', '<path d="M5 19L13 11" stroke-width="4"/><path d="M20 4l-2.5 10L10 6.5z" fill="currentColor"/>', 'Flèche épaisse'], ['line', '<path d="M4 20L20 4"/>', 'Ligne'], ['rect', '<rect x="4" y="6" width="16" height="12" rx="1"/>', 'Rectangle'], ['ell', '<ellipse cx="12" cy="12" rx="8" ry="6"/>', 'Ellipse']].map(([k, d, n]) => `<button data-pk="${k}" class="${(st.k || 'arrow') === k ? 'on' : ''}" title="${n}"><svg viewBox="0 0 24 24">${d}</svg></button>`).join('')}</span>` : '') + cols.map(c => `<i data-pc="${c}" class="${st.c === c ? 'on' : ''}" style="--kc:${c}"></i>`).join('') + (cols.length ? `<label class="pcc" title="Autre couleur" style="--kc:${cols.includes(st.c) ? '#fff' : st.c}"><input type="color" id="pcc" value="${st.c}"></label>` : '')
     + `<input type="range" id="pwd" min="${W[0]}" max="${W[1]}" value="${st.w}" title="Taille"><b class="pwdv" style="--d:${Math.min(26, Math.max(3, st.w * (t === 'txt' ? .5 : t === 'pen' || t === 'shp' ? 1.4 : .5)))}px;--kc:${t === 'er' ? 'var(--mut)' : st.c}${t === 'hl' ? ';opacity:.5' : ''}"></b>`;
 }
 if (!VUE) {
@@ -2033,7 +2067,16 @@ if (!VUE) {
     const p = pPt(e), id = e.pointerId, L = pList();
     if (pTool === 'txt') { pTextAt(p); return; }
     let mv = null; const asp = ink.height / ink.width;
-    if (pTool === 'zm') { pDrag = { box: null, zm: 1 }; mv = q => { pDrag.box = { x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) }; pinkDraw(); }; }
+    if (pTool === 'pick') {
+      const U = pPick.length && pUnion(pPick, asp), inU = U && p[0] >= U.x && p[0] <= U.x + U.w && p[1] >= U.y && p[1] <= U.y + U.h;
+      if (!inU) { const hit = L.map((x, i) => i).reverse().find(i => pHitAny(L[i], p, asp));
+        if (hit != null) pPick = e.shiftKey ? (pPick.includes(hit) ? pPick.filter(i => i !== hit) : pPick.concat(hit)) : [hit]; else pPick = e.shiftKey ? pPick : []; }
+      pSelPaint();
+      if (inU || (pPick.length && pPick.some(i => pHitAny(L[i], p, asp)))) { pPush(); const O = pPick.map(i => L[i]);
+        mv = q => { const dx = q[0] - p[0], dy = q[1] - p[1]; pPick.forEach((i, j) => { L[i] = pXf(O[j], x => x + dx, y => y + dy, 1); }); pChanged(); }; }
+      else { pDrag = { box: null, pick: 1, add: e.shiftKey }; mv = q => { pDrag.box = { x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) }; pinkDraw(); }; }
+    }
+    else if (pTool === 'zm') { pDrag = { box: null, zm: 1 }; mv = q => { pDrag.box = { x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) }; pinkDraw(); }; }
     else if (pTool === 'shp') { pPush(); const st = ptSet('shp'), a = { t: 'shp', k: st.k || 'arrow', c: st.c, w: st.w, x1: r4(p[0]), y1: r4(p[1]), x2: r4(p[0]), y2: r4(p[1]) }; L.push(a); mv = q => { a.x2 = r4(q[0]); a.y2 = r4(q[1]); pChanged(); }; }
     else if (pTool === 'sel') {
       const hit = L.map((x, i) => i).reverse().find(i => (L[i].t === 'shp' && pHitShp(L[i], p, 0.012, asp)) || (L[i].t === 'cut' && p[0] >= L[i].x && p[0] <= L[i].x + L[i].w && p[1] >= L[i].y && p[1] <= L[i].y + L[i].h));
@@ -2051,6 +2094,9 @@ if (!VUE) {
     const onMv = ev => { if (ev.pointerId !== id) return; if (pTool === 'pen' || pTool === 'hl') mv(null, ev); else mv(pPt(ev)); };
     const onUp = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', onMv); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
       if (pDrag && pDrag.stop) { pDrag.stop(); pDrag = null; }
+      if (pTool === 'pick' && pDrag) { const b = pDrag.box, add = pDrag.add; pDrag = null;
+        if (b && (b.w > 0.005 || b.h > 0.005)) { const L4 = pList(), got = L4.map((a, i) => i).filter(i => { const c = pBB(L4[i], asp); return c.x < b.x + b.w && c.x + c.w > b.x && c.y < b.y + b.h && c.y + c.h > b.y; }); pPick = add ? [...new Set(pPick.concat(got))] : got; }
+        pinkDraw(); pSelPaint(); return; }
       if (pTool === 'zm' && pDrag) { const b = pDrag.box; pDrag = null; pinkDraw(); const rr = ink.getBoundingClientRect();
         if (b && b.w > 0.01 && b.h > 0.01) pdfBox({ x: b.x * rr.width, y: b.y * rr.height, w: b.w * rr.width, h: b.h * rr.height }); else if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); }
         return; }
@@ -2064,6 +2110,12 @@ if (!VUE) {
   });
   /* poignées de la découpe : agrandir / rétrécir en gardant la forme */
   document.getElementById('pcsel').addEventListener('pointerdown', e => {
+    if (pTool === 'pick') { const h = e.target.closest('[data-ph]'); e.preventDefault(); e.stopPropagation(); if (!h || !pPick.length) return;
+      const asp = ink.height / ink.width, L = pList(), o = pUnion(pPick, asp), c = h.dataset.ph, ax = c.includes('l') ? o.x + o.w : o.x, ay = c.includes('t') ? o.y + o.h : o.y, O = pPick.map(i => L[i]), id = e.pointerId; pPush();
+      const onMv = ev => { if (ev.pointerId !== id) return; const q = pPt(ev), k = Math.max(0.1, Math.abs(q[0] - ax) / (o.w || 1e-9));
+        pPick.forEach((i, j) => { L[i] = pXf(O[j], x => ax + (x - ax) * k, y => ay + (y - ay) * k, k); }); pChanged(); };
+      const onUp = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', onMv); removeEventListener('pointerup', onUp); pChanged(true); };
+      addEventListener('pointermove', onMv); addEventListener('pointerup', onUp); return; }
     const h = e.target.closest('[data-ph]'), a = pList()[pSel]; if (!a) return; e.preventDefault(); e.stopPropagation();
     if (!h) return;
     pPush(); const id = e.pointerId, c = h.dataset.ph, o = pBox(a), oa = Object.assign({}, a), ax = c.includes('l') ? o.x + o.w : o.x, ay = c.includes('t') ? o.y + o.h : o.y, ratio = o.h / (o.w || 1e-9);
@@ -2077,13 +2129,14 @@ if (!VUE) {
     const onUp = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', onMv); removeEventListener('pointerup', onUp); pChanged(true); };
     addEventListener('pointermove', onMv); addEventListener('pointerup', onUp);
   });
-  document.getElementById('ptools').addEventListener('click', e => {
+  const ptClick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pt) pToolSet(b.dataset.pt);
     else if (b.id === 'pund') pUndo();
-    else if (b.id === 'pclr') { if (!pList().length) return; pPush(); pSetList([]); pSel = -1; pChanged(true); toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
+    else if (b.id === 'pclr') { if (!pList().length) return; pPush(); pSetList([]); pSel = -1; pPick = []; pChanged(true); toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
     else if (b.id === 'peye') { S.pannHide = !S.pannHide; pToolsPaint(); pChanged(true); }
-  });
+  };
+  document.getElementById('ptools').addEventListener('click', ptClick); document.getElementById('ptools2').addEventListener('click', ptClick);
   const popt = document.getElementById('popt');
   popt.addEventListener('click', e => { const k = e.target.closest('[data-pk]'); if (k) { ptSet('shp').k = k.dataset.pk; save(); pToolsPaint(); return; } const c = e.target.closest('[data-pc]'); if (c && pTool) { ptSet(pTool).c = c.dataset.pc; save(); pToolsPaint(); } });
   popt.addEventListener('input', e => { if (!pTool) return; if (e.target.id === 'pwd') { ptSet(pTool).w = +e.target.value; const d = popt.querySelector('.pwdv'); if (d) d.style.setProperty('--d', Math.min(26, Math.max(3, ptSet(pTool).w * (pTool === 'txt' ? .5 : pTool === 'pen' || pTool === 'shp' ? 1.4 : .5))) + 'px'); } if (e.target.id === 'pcc') ptSet(pTool).c = e.target.value; });
