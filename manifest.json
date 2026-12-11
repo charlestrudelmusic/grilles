@@ -1,6 +1,6 @@
 {
-  "name": "Grilles",
-  "short_name": "Grilles",
+  "name": "ctmGRID",
+  "short_name": "ctmGRID",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#17151f",

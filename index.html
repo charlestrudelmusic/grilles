@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grilles</title>
+<title>ctmGRID</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -489,7 +489,7 @@ body.dark.viewer .bars{background:#16191e}
 
   <section class="main">
     <div class="bar">
-      <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles</span> <small class="appv" id="appv"></small></span>
+      <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">ctmGRID</span> <small class="appv" id="appv"></small></span>
       <div class="zn" data-z="aff"><small class="znl">Afficher</small><div class="znc"><div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div></div></div>
       <div class="zn" data-z="gri"><small class="znl">Grille</small><div class="znc">
       <div class="grp">
@@ -817,7 +817,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.16';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.17';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1789,7 +1789,7 @@ document.addEventListener('keydown', e => {
 function vueFull() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
 if (VUE) {
   document.body.classList.add('viewer', 'pres');
-  document.title = 'Grilles — écran élève';
+  document.title = 'ctmGRID — écran élève';
   document.getElementById('sheet').innerHTML = '<div class="empty">En attente de la fenêtre principale…</div>';
   document.body.insertAdjacentHTML('beforeend', `<div class="vtools"><button class="ib" data-v="hl" title="Surligner (S)">Surligner</button><button class="ib" data-v="rep" title="Reprise (R)">Reprise</button><button class="ib" data-v="back" title="Annuler (←)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib" data-v="dark" title="Clair / sombre"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ib" data-v="zout" title="Plus petit (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="ib" data-v="zin" title="Plus gros (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button><button class="ib" data-v="fs" title="Plein écran (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>`);
   document.querySelector('.vtools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const v = b.dataset.v; if (v === 'fs') vueFull(); else if (v === 'dark') bc && bc.postMessage({ t: 'vdark', v: !document.body.classList.contains('dark') }); else act[v](); });
