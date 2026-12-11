@@ -352,6 +352,8 @@ body.dark .pfr{background:#101216}
 .vbox .line{grid-template-columns:96px minmax(0,1fr);padding:2px 0}.vbox .seg{min-width:0}.vbox .seg button{min-width:0;padding-left:3px;padding-right:3px;flex:1}
 .vtg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px;padding-top:7px;border-top:1px solid var(--line)}.vtg label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;color:#5c6475}
 body.dark .vtg label{color:#a2a9b7}
+.gl.gx li{align-items:center}.gl.gx .gnm{min-width:8.5em}.gst{height:2.6em;width:auto;flex:none;color:var(--ink)}.gkb{height:1.7em;width:auto;flex:none}
+.gkb rect{fill:#fff;stroke:#9aa1ad;stroke-width:.8}.gkb rect.bk{fill:#2a2f3a;stroke:#2a2f3a}.gkb rect.on{fill:var(--ac)}.gkb rect.bk.on{fill:var(--ac);stroke:#1c2230}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
 body.gm #pan .fbox,body.gm .hasd,body.gm #fillB,body.gm #hlB,body.gm #repB,body.gm #ptrB,body.gm [data-a="blank"],body.gm .vtools [data-v="hl"],body.gm .vtools [data-v="rep"]{display:none!important}
@@ -638,6 +640,8 @@ body.dark.viewer .bars{background:#16191e}
           <button data-v="0">Toutes d'un coup</button>
           <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
         </div>
+        <div class="lab">À côté de chaque gamme</div>
+        <div class="seg" id="gshw"><button data-v="st">Portée</button><button data-v="kb">Piano</button></div>
     </section>
 
     <section class="box vbox" style="--c:var(--c4)">
@@ -740,6 +744,34 @@ const GFAM = [
   ['Autres', [['pmaj','pentatonique majeure','Penta. majeure',0],['pmin','pentatonique mineure','Penta. mineure',1],['ton','par tons','Par tons',0],['dht','diminuée demi-ton–ton','Dim. ½ – 1',0],['dth','diminuée ton–demi-ton','Dim. 1 – ½',0]]],
 ];
 const GAMS = GFAM.flatMap(f => f[1]);
+/* notes de chaque gamme : [demi-tons], [degrés de lettre] (7 sons : lettres 0 à 6) */
+const SC7 = st => [st, [0, 1, 2, 3, 4, 5, 6]];
+const GSC = { maj: SC7([0,2,4,5,7,9,11]), dor: SC7([0,2,3,5,7,9,10]), phr: SC7([0,1,3,5,7,8,10]), lyd: SC7([0,2,4,6,7,9,11]), mix: SC7([0,2,4,5,7,9,10]), eol: SC7([0,2,3,5,7,8,10]), loc: SC7([0,1,3,5,6,8,10]),
+  mm: SC7([0,2,3,5,7,9,11]), dorb2: SC7([0,1,3,5,7,9,10]), lydaug: SC7([0,2,4,6,8,9,11]), lyddom: SC7([0,2,4,6,7,9,10]), mixb6: SC7([0,2,4,5,7,8,10]), locn2: SC7([0,2,3,5,6,8,10]), alt: SC7([0,1,3,4,6,8,10]),
+  mh: SC7([0,2,3,5,7,8,11]), locn6: SC7([0,1,3,5,6,9,10]), ionaug: SC7([0,2,4,5,8,9,11]), dors4: SC7([0,2,3,6,7,9,10]), phrdom: SC7([0,1,4,5,7,8,10]), lyds2: SC7([0,3,4,6,7,9,11]), sld: SC7([0,1,3,4,6,8,9]),
+  pmaj: [[0,2,4,7,9], [0,1,2,4,5]], pmin: [[0,3,5,7,10], [0,2,3,4,6]], ton: [[0,2,4,6,8,10], [0,1,2,3,4,6]], dht: [[0,1,3,4,6,7,9,10], [0,1,2,2,3,4,5,6]], dth: [[0,2,3,5,6,8,9,11], [0,1,2,3,4,5,5,6]] };
+/* la gamme sur une portée (montante, avec l'octave) */
+function gStaff(c) {
+  const sc = GSC[c.q]; if (!sc || typeof Portees === 'undefined') return '';
+  try {
+    const d0 = (c.n.l >= 4 ? 21 : 28) + c.n.l;   // à partir de G, on part une octave plus bas
+    const ns = sc[0].map((se, i) => { const n = tr(c.n, sc[1][i], se); return { d: d0 + sc[1][i], acc: n.a }; }); ns.push({ d: d0 + 7, acc: c.n.a });
+    const G = Portees.geo('sol', ns.map(n => n.d), false), arm = { carte: {}, liste: [] }, W = 60 + ns.length * Portees.PAS_G;
+    const fr = Portees.cadre(G, 'sol', arm, 2, W - 2);
+    return `<svg class="gst" viewBox="0 0 ${W} ${G.H}" style="--staff:currentColor">${fr.svg}${Portees.gamme(G, ns, fr.x + 14, 'sol', arm, () => 'currentColor')}</svg>`;
+  } catch (e) { console.error('Portée de la gamme :', e); return ''; }
+}
+/* la gamme sur un petit clavier de 2 octaves (de do à si), à partir de la fondamentale */
+function gKeys(c) {
+  const sc = GSC[c.q]; if (!sc) return '';
+  const r = pc(c.n), on = new Set(sc[0].map(se => r + se).concat([r + 12])), WK = [0, 2, 4, 5, 7, 9, 11], BK = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
+  let w = '', b = '';
+  for (let o = 0; o < 2; o++) {
+    WK.forEach((p, i) => { const x = (o * 7 + i) * 14; w += `<rect x="${x}" y="0" width="14" height="52" rx="2" class="${on.has(o * 12 + p) ? 'on' : ''}"/>`; });
+    Object.keys(BK).forEach(p => { const x = (o * 7 + BK[p]) * 14 - 4.5; b += `<rect x="${x}" y="0" width="9" height="32" rx="1.5" class="bk${on.has(o * 12 + +p) ? ' on' : ''}"/>`; });
+  }
+  return `<svg class="gkb" viewBox="-1 -1 198 54">${w}${b}</svg>`;
+}
 /* Gammes en tableau : une rangée par famille, une colonne par degré ; noms courts (nom complet au survol) */
 const GROW = ['Maj.', 'Mél.', 'Harm.', 'Autres'];
 const GSHORT = { maj:'Ion', dor:'Dor', phr:'Phr', lyd:'Lyd', mix:'Mixo', eol:'Éol', loc:'Loc', mm:'mi mél', dorb2:'Dor♭2', lydaug:'Lyd+', lyddom:'Lyd dom', mixb6:'Mixo♭6', locn2:'Loc♮2', alt:'Alt',
@@ -785,7 +817,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.13';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.14';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -796,7 +828,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : 
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
 const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc|pann)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', kbs: !!S.kbs, ksOff: S.ksOff || {}, bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pann: S.view === 'pdf' ? pAnnMsg() : null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', kbs: !!S.kbs, ksOff: S.ksOff || {}, gshw: S.gshw || {}, bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pann: S.view === 'pdf' ? pAnnMsg() : null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1315,7 +1347,8 @@ function render() {
   document.getElementById('back').disabled = !hist.length;
   if (!cur) { sh.innerHTML = `<div class="empty">Choisissez au moins une tonalité et ${S.src === 'gam' ? 'une gamme' : 'un accord'}.</div>`; return; }
   if (cur.gl) {
-    sh.innerHTML = `<ol class="gl">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span>${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span></li>`).join('')}</ol>` +
+    const gx = S.gshw || {};
+    sh.innerHTML = `<ol class="gl${gx.st || gx.kb ? ' gx' : ''}">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span class="gnm">${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span>${gx.st ? gStaff(c) : ''}${gx.kb ? gKeys(c) : ''}</li>`).join('')}</ol>` +
       (VUE ? '' : `<div class="gnav"><button class="ib" data-gn="-1" title="Cacher la dernière (←)"${cur.shown ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${cur.shown} / ${cur.gl.length}</span><button class="ib go" data-gn="1" title="Montrer la suivante (→)"${cur.shown < cur.gl.length ? '' : ' disabled'}>Suivante<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`);
     document.getElementById('fillB').classList.add('hid'); totalBars = 0; return;
   }
@@ -1479,6 +1512,8 @@ function paint() {
     `<button class="sca" data-sadd="1" title="Ajouter une section">+</button>`;
   ['src', 'qmode', 'gnb', 'tq', 'tI', 'form', 'rep'].forEach(id => seg(id, id));
   seg('gone', 'gone', () => cur && cur.gl ? gShow(S.gone === '1' ? 0 : cur.gl.length) : generate());
+  document.querySelectorAll('#gshw button').forEach(b => b.classList.toggle('on', !!(S.gshw || {})[b.dataset.v]));
+  document.getElementById('gshw').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.gshw = Object.assign({}, S.gshw); S.gshw[b.dataset.v] = !S.gshw[b.dataset.v]; save(); paint(); if (cur) render(); };
   seg('cpb', 'cpb', rebuild); seg('tog', 'tog', rebuild);
   seg('bars', 'bars', moreBars);
   seg('lines', 'lines', moreLines);
@@ -1762,7 +1797,7 @@ if (VUE) {
   if (bc) {
     bc.onmessage = ({ data: m }) => {
       if (m.t === 'state') { if (m.v && m.v !== CODEV && sessionStorage.getItem('ctm-vue-rl') !== String(m.v)) { sessionStorage.setItem('ctm-vue-rl', m.v); location.reload(); return; }
-        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.kbs = !!m.kbs; S.ksOff = m.ksOff || {}; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
+        cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.kbs = !!m.kbs; S.ksOff = m.ksOff || {}; S.gshw = m.gshw || {}; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
       else if (m.t === 'pann') { pViewList = m.a || []; pinkDraw(); }
