@@ -754,14 +754,15 @@ const tonChord = (k, d) => ({ n: tr(parse(k), d[1], d[2]), q: S.tq === '4' ? d[4
 let tonUsed = {};   // degrés déjà joués par tonalité (Répéter : pas dans la ligne / jamais)
 function fillTonal(nb, row0) {
   const keys = tonKeys.length ? tonKeys : KEYS.filter(k => S.keys.includes(k)), on = tdegOn(), degs = TDEG.filter((_, i) => on[i]);
-  const per = +S.cpb, base = Q / per, ev = [], used = S.rep === 'ligne' ? {} : tonUsed; let last = null;
-  for (let b = 0; b < nb; b++) {
+  const per = +S.cpb, base = Q / per, ev = [], used = S.rep === 'ligne' ? {} : tonUsed; let last = null, stop = false;
+  for (let b = 0; b < nb && !stop; b++) {
     const row = row0 + Math.floor(b / 4), k = keys[row % keys.length];
     for (let j = 0; j < per; j++) {
       const kst = j === 0 && b % 4 === 0 && (row === 0 || keys.length > 1), first = kst && S.tI !== '0';   // kst : début d'une tonalité
       let d = TDEG[0];
       const u = used[k] || (used[k] = new Set());
-      if (S.rep !== 'oui' && j === 0 && b % 4 === 0 && degs.filter(x => !u.has(x[0])).length < Math.min(4 * per, degs.length)) u.clear();   // pas assez pour la rangée : on repart, sans doublon dans la rangée
+      if (S.rep === 'ligne' && j === 0 && b % 4 === 0 && degs.filter(x => !u.has(x[0])).length < Math.min(4 * per, degs.length)) u.clear();   // pas assez pour la rangée : on repart, sans doublon dans la rangée
+      if (S.rep === 'non' && (first ? u.has(TDEG[0][0]) : !degs.some(x => !u.has(x[0])))) { stop = true; break; }   // Jamais : tous les degrés joués, la grille s'arrête là
       if (!first && degs.length) {
         let pool = degs;
         if (S.rep !== 'oui') { const free = degs.filter(x => !u.has(x[0])); if (!free.length) u.clear(); else pool = free; }   // tous joués : on recommence
@@ -773,7 +774,7 @@ function fillTonal(nb, row0) {
       ev.push({ c: Object.assign({}, c, { dur: base }), start: b * Q + j * base, dur: base });
     }
   }
-  return { ev, used: [], end: nb * Q };
+  return { ev, used: [], end: stop ? Math.ceil(ev.length / per) * Q : nb * Q };
 }
 const PCOL = ['#ff6a3d', '#e5383b', '#2fbf71', '#2f80ed', '#9b51e0', '#f2c94c'];   // couleurs du pointeur   // les gammes s'écrivent en lettres (B majeur, C♯ dorien)
 
@@ -784,7 +785,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.10';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.11';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
