@@ -248,6 +248,9 @@ body.viewer .kbt{font-size:6vh}
 .ktl button{display:inline-flex;align-items:center;gap:5px}.ktl svg{width:20px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
 .kswb{width:30px;height:17px;border-radius:9px;border:0;background:var(--line);position:relative;cursor:pointer;padding:0}.kswb::after{content:'';position:absolute;top:2.5px;left:2.5px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}.kswb.on{background:var(--c)}.kswb.on::after{left:15.5px}
 .kbox .klst{margin-top:8px}
+.kbf{display:flex;flex-direction:column;justify-content:center;gap:.5em;font-size:calc(16px * var(--z));min-width:2.4em;flex:none}body.viewer .kbf{font-size:2.6vh}
+.kbfd{display:flex;align-items:center;gap:.25em;height:1em}.kbfd i{width:1em;height:1em;border-radius:50%;display:block;flex:none}.kbfd b{font-size:.85em;width:1em;line-height:1}
+.kbs .kbf{flex-direction:row;font-size:11px;gap:.6em}.kbs .kbfd{flex-direction:column;height:auto}
 body:not(.viewer) .kbo.rvh{opacity:.2}body.viewer .kbo.rvh{visibility:hidden}
 body.km .kbv.k4.lyc{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-items:stretch;justify-items:stretch;gap:12px;padding:12px}
 .kbv.k4.lyc .kbo{justify-content:center;border:1.5px solid var(--line);border-radius:16px}.kbv.k4.lyc .kbnum{top:10px;left:12px;font-size:calc(16px * var(--z))}body.viewer .kbv.k4.lyc .kbnum{font-size:3vh}
@@ -745,7 +748,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.97';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.98';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2074,6 +2077,14 @@ function kbMove(R, P, N) {
   const colOf = i => KCOL[(P.keys.find(k => k.i === i) || {}).c || 0];
   return { was, now, dep: new Set(dep), pairs, colOf, depCol: d => { const p = pairs.find(x => x[0] === d); return p ? colOf(p[1]) : KCOL[0]; }, depNm: d => (Q.keys.find(k => k.i === d) || {}).nm || '' };
 }
+/* Mouvement : les doigts, une pastille par note de l'aigu (haut) au grave (bas) : gris = reste, couleur + ▲/▼ = bouge */
+function kbFingers(R, P, N) {
+  if (!R.mv || R.n !== 4) return '';
+  const is = [...new Set((P.keys || []).map(k => k.i).filter(i => i < N))].sort((a, b) => b - a); if (!is.length) return '<div class="kbf"></div>';
+  const M = kbMove(R, P, N), col = i => KCOL[((P.keys.find(k => k.i === i) || {}).c) || 0];
+  return '<div class="kbf">' + is.map(i => { const st = M && M.was.has(i), p = M && M.pairs.find(x => x[1] === i), d = p ? Math.sign(i - p[0]) : 0;
+    return `<span class="kbfd${st ? ' st' : ''}"><i style="background:${st ? KMV_ST : col(i)}"></i><b style="color:${col(i)}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}</b></span>`; }).join('') + '</div>';
+}
 function kbKeys(R, P, N, NW) {
   const cols = new Map(), nm = new Map(), M = kbMove(R, P, N);
   (P.keys || []).forEach(k => { if (k.i >= N) return; if (!cols.has(k.i)) cols.set(k.i, []); const a = cols.get(k.i), cc = M && M.was.has(k.i) ? KMV_ST : KCOL[k.c || 0]; if (!a.includes(cc)) a.push(cc); nm.set(k.i, k.nm); });
@@ -2096,11 +2107,11 @@ function kbDraw() {
   R.b.forEach(B => { const cs = [...new Set((B.keys || []).map(k => k.c || 0))].sort((x, y) => (y === R.col) - (x === R.col)); cs.forEach(c => kbDedupe(B, c)); });   // anciens doublons : on garde la couleur choisie
   const ly = n === 4 ? 'h' : '';   // 4 claviers : toujours de haut en bas (le plus clair)
   v.classList.toggle('k4', n === 4); ['l', 'c', 'h'].forEach(x => v.classList.toggle('ly' + x, ly === x)); v.style.setProperty('--nw', NW);
-  v.innerHTML = R.b.slice(0, n).map((P, j) => `<div class="kbo${n === 4 && j === R.a ? ' act' : ''}${kbHid(R, j)}" data-bo="${j}">${n === 4 ? `<span class="kbnum">${j + 1}</span>` : ''}<div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, N, NW)}</div>${kbStaff(R, P)}</div>`).join('');
+  v.innerHTML = R.b.slice(0, n).map((P, j) => `<div class="kbo${n === 4 && j === R.a ? ' act' : ''}${kbHid(R, j)}" data-bo="${j}">${n === 4 ? `<span class="kbnum">${j + 1}</span>` : ''}<div class="kbt">${kbTitle(R, P)}</div>${kbFingers(R, P, N)}<div class="pkb">${kbKeys(R, P, N, NW)}</div>${kbStaff(R, P)}</div>`).join('');
   const t = v.querySelector('.kbt'), th = Math.max(t.offsetHeight, 30), VW = v.clientWidth, VH = v.clientHeight;
   let avail, sth, cw, ch;
   if (ly === 'h') {   // de haut en bas : numéro + nom à gauche, clavier, portée à droite
-    ch = VH / 4 - 30; sth = R.pt ? ch : 0; cw = VW * .94 - t.offsetWidth - 60 - (R.pt ? sth * 1.35 + 16 : 0);
+    ch = VH / 4 - 30; sth = R.pt ? ch : 0; cw = VW * .94 - t.offsetWidth - 60 - (R.pt ? sth * 1.35 + 16 : 0) - (R.mv ? 60 : 0);
   } else {
     avail = (ly === 'c' ? VH / 2 - 24 : VH) - th - 60; sth = R.pt ? Math.min(avail * .45, 300) : 0;   // la portée prend sa part de la hauteur
     cw = ly === 'c' ? VW / 2 * .9 - 40 : n === 4 ? (VW * .96) / 4 - 24 : VW * .96; ch = avail - sth;
@@ -2143,7 +2154,7 @@ const kbHid = (R, j) => R.n === 4 && R.rv && (j >= R.rv || (R.rp && j < R.rv - 2
 function kbStrip(sh) {
   if (!S.kbs || !S.pk) return;
   const R = kbRoot(), d = document.createElement('div'); d.className = 'kbs';
-  d.innerHTML = R.b.slice(0, 4).map((P, j) => `<div class="kbo${R.n === 4 && j === R.a ? ' act' : ''}${kbHid(R, j)}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div><div class="pkb">${kbKeys(R, P, 25, 15)}</div>${kbStaff(R, P)}</div>`).join('');
+  d.innerHTML = R.b.slice(0, 4).map((P, j) => `<div class="kbo${R.n === 4 && j === R.a ? ' act' : ''}${kbHid(R, j)}" data-bo="${j}"><div class="kbt">${kbTitle(R, P)}</div>${kbFingers(R, P, 25)}<div class="pkb">${kbKeys(R, P, 25, 15)}</div>${kbStaff(R, P)}</div>`).join('');
   const sec = sh.querySelector('.sec'), b = sec && sec.querySelector('.bars');
   sh.appendChild(d);
   if (b) { const rs = sec.getBoundingClientRect(), rb = b.getBoundingClientRect(); d.style.marginLeft = (rb.left - rs.left) + 'px'; d.style.width = rb.width + 'px'; }
