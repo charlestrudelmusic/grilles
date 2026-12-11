@@ -745,7 +745,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.95';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.96';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2049,14 +2049,18 @@ function kbStaff(R, P) {
   try { return kbStaff0(R, P); } catch (err) { console.error('Portée :', err); return ''; }
 }
 function kbStaff0(R, P) {
+  const ns = kbStNotes(P), all = R.b.slice(0, R.n === 4 ? 4 : 1).flatMap(B => kbStNotes(B).map(n => n.d));   // même hauteur de portée pour tous les claviers
+  const G = Portees.geo('sol', all.concat([30, 38]), false), arm = { carte: {}, liste: [] }, W = 150;
+  const fr = Portees.cadre(G, 'sol', arm, 2, W - 2), cx = fr.x + (W - fr.x) / 2;
+  return `<svg class="kbst" viewBox="0 0 ${W} ${G.H}">${fr.svg}${Portees.accord(G, ns, cx, 'sol', arm, n => n.col, 'ronde', n => n.acc || null)}</svg>`;
+}
+function kbStNotes(P) {
   const ns = (P.keys || []).slice().sort((a, b) => a.i - b.i).map(k => {
     const L = LET.indexOf(k.nm[0]), a = (k.nm.match(/♯/g) || []).length - (k.nm.match(/♭/g) || []).length, pitch = 48 + k.i;   // 1re touche = do3
     return { d: (Math.floor((pitch - a) / 12) - 1) * 7 + L, acc: a, col: KCOL[k.c || 0] };
   }).filter((n, j, A) => A.findIndex(m => m.d === n.d && m.acc === n.acc) === j);
-  if (ns.length) { const m = ns.reduce((x, n) => x + n.d, 0) / ns.length, sh = Math.round((34 - m) / 7) * 7; ns.forEach(n => n.d += sh); }   // l'accord centré dans la clé de sol (octave ajustée)
-  const G = Portees.geo('sol', ns.map(n => n.d).concat([30, 38]), false), arm = { carte: {}, liste: [] }, W = 150;
-  const fr = Portees.cadre(G, 'sol', arm, 2, W - 2), cx = fr.x + (W - fr.x) / 2;
-  return `<svg class="kbst" viewBox="0 0 ${W} ${G.H}">${fr.svg}${Portees.accord(G, ns, cx, 'sol', arm, n => n.col, 'ronde', n => n.acc || null)}</svg>`;
+  { const pm = 48 + Math.floor(kbN() / 2), dm = (Math.floor(pm / 12) - 1) * 7 + [0,0,1,1,2,3,3,4,4,5,5,6][pm % 12], sh = Math.round((34 - dm) / 7) * 7; ns.forEach(n => n.d += sh); }   // même décalage pour tous les claviers : le milieu du clavier = le milieu de la portée ; une octave plus haut au clavier = une octave plus haut sur la portée, et les claviers restent conjoints entre eux
+  return ns;
 }
 /* Mouvement (4 claviers) : ce qui reste (gris), ce qui part (contour) et ce qui arrive (couleur), avec une flèche de la note de départ à la note d'arrivée */
 const KMV_ST = '#c3c8d2';
