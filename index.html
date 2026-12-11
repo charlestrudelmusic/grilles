@@ -298,6 +298,7 @@ body.ptool #pink{pointer-events:auto;cursor:crosshair;touch-action:none}body[dat
 .popt i{width:18px;height:18px;border-radius:50%;background:var(--kc);cursor:pointer;box-shadow:0 0 0 1px #0002;display:block}.popt i.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--kc)}
 .pcc{width:18px;height:18px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative;overflow:hidden}.pcc input{opacity:0;position:absolute;inset:0;cursor:pointer}
 #pwd{width:80px;accent-color:var(--ac)}.pwdv{width:28px;height:28px;display:grid;place-items:center}.pwdv::after{content:'';width:var(--d);height:var(--d);border-radius:50%;background:var(--kc)}
+.prst{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;padding:4px;display:flex;flex-direction:column}.prst button{border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:7px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.prst button:hover{background:var(--soft)}
 #peye .pslash{display:none}#peye.on .pslash{display:inline}
 .psel{position:absolute;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:3px;pointer-events:none;display:none}
 .pem{inset:0;display:flex;align-items:center;justify-content:center}
@@ -489,7 +490,7 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
-        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Zoom : encadrer ce qu’on veut montrer (chez l’élève aussi) ; un clic = page entière"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg><span class="t2">Zoom</span></button><button class="ib" data-pt="pick" title="Sélection : cliquer sur une annotation ou encadrer plusieurs ; glisser = déplacer, coins = agrandir, ⌫ = effacer"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M3 13v-2M3 16v4h4M11 3h2M17 3h4v4" stroke-dasharray="0"/><path d="M12 12l8 3-3.5 1.5L15 20z"/></svg><span class="t2">Sélection</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer les annotations de cette page"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
+        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Zoom : encadrer ce qu’on veut montrer (chez l’élève aussi) ; un clic = page entière"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg><span class="t2">Zoom</span></button><button class="ib" data-pt="pick" title="Sélection : cliquer sur une annotation ou encadrer plusieurs ; glisser = déplacer, coins = agrandir, ⌫ = effacer"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M3 13v-2M3 16v4h4M11 3h2M17 3h4v4" stroke-dasharray="0"/><path d="M12 12l8 3-3.5 1.5L15 20z"/></svg><span class="t2">Sélection</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer la page, ou revenir au PDF d’origine"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
         <span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span>
       </div></div></div>
       <div class="zn pmo" data-z="pdf"><small class="znl">PDF</small><div class="znc"><div class="grp" id="ptools2"><button class="ib" data-pt="wh" title="Cacher (blanc) : glisser un rectangle pour cacher une partie"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h8M8 14h5" stroke-dasharray="2 2"/></svg><span class="t2">Cacher</span></button><button class="ib" data-pt="sel" title="Déplacer une partie du PDF : l’encadrer, puis la glisser ou l’agrandir par les coins (⌫ = remettre)"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6M12 9v6"/></svg><span class="t2">Déplacer</span></button></div></div></div>
@@ -772,7 +773,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.07';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.08';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1892,7 +1893,7 @@ function pList() { const k = pKey(); if (!k) return []; S.pann = S.pann || {}; c
 function pSetList(a) { const k = pKey(); if (!k) return; S.pann = S.pann || {}; (S.pann[k] = S.pann[k] || {})[pPg()] = a; }
 function pAnnMsg() { return S.pannHide ? [] : pList(); }
 function pPush() { const k = pKey(); if (!k) return; pHist.push({ k, pg: pPg(), a: JSON.stringify(pList()) }); if (pHist.length > 60) pHist.shift(); }
-function pUndo() { const h = pHist.pop(); if (!h) return; S.pann = S.pann || {}; (S.pann[h.k] = S.pann[h.k] || {})[h.pg] = JSON.parse(h.a); pSel = -1; pPick = []; pChanged(true); }
+function pUndo() { const h = pHist.pop(); if (!h) return; S.pann = S.pann || {}; if (h.all != null) { S.pann[h.k] = JSON.parse(h.all); pSel = -1; pPick = []; pChanged(true); return; } (S.pann[h.k] = S.pann[h.k] || {})[h.pg] = JSON.parse(h.a); pSel = -1; pPick = []; pChanged(true); }
 function pChanged(fin) {
   pinkDraw(); pSelPaint();
   if (!pSendT) pSendT = setTimeout(() => { pSendT = 0; send({ t: 'pann', a: pAnnMsg() }); }, 30);
@@ -1990,6 +1991,20 @@ function pXf(o, fx, fy, k) {
   else if (a.t === 'txt') { a.x = r4(fx(o.x)); a.y = r4(fy(o.y)); a.s = o.s * k; }
   else { a.x = r4(fx(o.x)); a.y = r4(fy(o.y)); a.w = r4(o.w * k); a.h = r4(o.h * k); }
   return a;
+}
+/* corbeille : effacer la page, ou revenir au PDF d'origine (toutes les pages, page entière) */
+function pResetMenu(btn) {
+  let m = document.getElementById('prst'); if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.id = 'prst'; m.className = 'prst';
+  m.innerHTML = '<button data-r="pg">Effacer les annotations de cette page</button><button data-r="all">Revenir au PDF d’origine (toutes les pages)</button>';
+  const r = btn.getBoundingClientRect(); Object.assign(m.style, { left: r.left + 'px', top: r.bottom + 6 + 'px' }); document.body.appendChild(m);
+  const close = ev => { if (!m.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) { m.remove(); removeEventListener('pointerdown', close, true); } };
+  addEventListener('pointerdown', close, true);
+  m.addEventListener('click', ev => { const c = ev.target.closest('[data-r]'); if (!c) return; m.remove(); removeEventListener('pointerdown', close, true);
+    if (c.dataset.r === 'pg') { if (pList().length) { pPush(); pSetList([]); } toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
+    else { const k = pKey(); if (!k) return; S.pann = S.pann || {}; pHist.push({ k, all: JSON.stringify(S.pann[k] || {}) }); S.pann[k] = {};
+      S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); toast('PDF d’origine (⌘Z pour remettre les annotations)'); }
+    pSel = -1; pPick = []; pChanged(true); });
 }
 function pSelPaint() {
   const el = document.getElementById('pcsel'); if (!el) return; const a = pList()[pSel];
@@ -2133,7 +2148,7 @@ if (!VUE) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pt) pToolSet(b.dataset.pt);
     else if (b.id === 'pund') pUndo();
-    else if (b.id === 'pclr') { if (!pList().length) return; pPush(); pSetList([]); pSel = -1; pPick = []; pChanged(true); toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
+    else if (b.id === 'pclr') pResetMenu(b);
     else if (b.id === 'peye') { S.pannHide = !S.pannHide; pToolsPaint(); pChanged(true); }
   };
   document.getElementById('ptools').addEventListener('click', ptClick); document.getElementById('ptools2').addEventListener('click', ptClick);
