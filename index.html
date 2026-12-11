@@ -257,7 +257,8 @@ body.km .kbv.k4.lyc{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;ali
 body.km .kbv.k4.lyh{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);align-items:stretch;justify-items:stretch;gap:8px;padding:8px 12px}
 .kbv.k4.lyh .kbo{flex-direction:row;justify-content:flex-start;gap:24px;border-bottom:1px solid var(--line);border-radius:0;padding:4px 8px}.kbv.k4.lyh .kbo:last-child{border-bottom:0}
 .kbv.k4.lyh .kbnum{position:static;flex:none}.kbv.k4.lyh .kbt{min-width:5.5em;justify-content:center}
-.kvk button{position:relative;padding:6px 7px!important}.kvk small{position:absolute;top:-1px;right:1px;font-size:8px;font-weight:800;color:var(--c)}.kbv.k4.lyh .kbst{margin-top:0}
+.kvk button{position:relative;padding:6px 4px!important;min-width:2.3em;text-align:center}#kva.off{opacity:.3;pointer-events:none}
+.kbv.k4.lyh .kbo{min-height:0;overflow:hidden}.kbv.k4.lyh .kbf{font-size:min(calc(16px * var(--z)), calc(var(--kfh, 200px) / 7.5))}.kvk small{position:absolute;top:-1px;right:1px;font-size:8px;font-weight:800;color:var(--c)}.kbv.k4.lyh .kbst{margin-top:0}
 body.km .kbv.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:center;justify-items:center;align-content:center}
 .kbv.k4 .kbt{font-size:calc(24px * var(--z))}body.viewer .kbv.k4 .kbt{font-size:4vh}
 body:not(.viewer) .kbv.k4 .kbo{cursor:pointer;outline:2px solid transparent}body:not(.viewer) .kbv.k4 .kbo.act{outline-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 6%,transparent)}
@@ -637,8 +638,8 @@ body.dark.viewer .bars{background:#16191e}
     <section class="box kbox" id="kbox" style="--c:var(--c2)">
       <div class="kgs">
         <div class="kg"><div class="kgl">Piano</div><div class="kgi"><div class="seg kbn" id="kbn"><button data-v="1" title="Un grand clavier"><svg viewBox="0 0 24 16"><rect x="2" y="3" width="20" height="10" rx="1.5"/></svg></button><button data-v="4" title="4 claviers (enchaînement)"><svg viewBox="0 0 24 16"><rect x="1" y="5" width="4.5" height="6" rx=".8"/><rect x="7" y="5" width="4.5" height="6" rx=".8"/><rect x="13" y="5" width="4.5" height="6" rx=".8"/><rect x="19" y="5" width="4" height="6" rx=".8"/></svg></button></div></div></div>
-        <div class="kg"><div class="kgl">Accords</div><div class="kgi"><button class="ib kbg" id="kbg" title="Remplir les 4 claviers avec les accords de la grille, renversements les plus proches (recliquer = les 4 suivants)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 15l3 3 3-3M18 9v9"/></svg><span>Depuis la grille</span><small id="kbgn"></small></button><div class="seg" id="kvl"><button data-v="f">Fondamentale</button><button data-v="c">Notes communes</button><button data-v="v" title="Les voicings II–V–I main droite, position A (C à F) ou B (F♯ à B)">Voicings A/B</button></div></div></div>
-        <div class="kg kvg" id="kvg"><div class="kgl">II–V–I</div><div class="kgi"><div class="seg" id="kvm"><button data-v="M">Majeur</button><button data-v="m">Mineur</button></div><div class="seg kvk" id="kvk"></div><div class="seg" id="kva" title="V altéré"></div></div></div>
+        <div class="kg"><div class="kgl">Accords</div><div class="kgi"><button class="ib kbg" id="kbg" title="Remplir les 4 claviers avec les accords de la grille, renversements les plus proches (recliquer = les 4 suivants)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15 15l3 3 3-3M18 9v9"/></svg><span>Depuis la grille</span><small id="kbgn"></small></button><div class="seg" id="kvl"><button data-v="f">Fondamentale</button><button data-v="c">Notes communes</button><button data-v="v" title="Les voicings II–V–I main droite, position A (C à F) ou B (F♯ à B)">II–V–I</button></div></div></div>
+        <div class="kg kvg" id="kvg"><div class="kgl">Voicings A/B</div><div class="kgi"><div class="seg" id="kvm"><button data-v="M">Majeur</button><button data-v="m">Mineur</button></div><div class="seg kvk" id="kvk"></div><div class="seg" id="kva" title="V altéré"></div></div></div>
         <div class="kg kly"><div class="kgl">Un à la fois <button class="kswb" id="krv" title="Montrer les claviers un après l’autre (↓ ↑)"></button></div><div class="kgi"><span class="krvn" id="krvn"><button class="ib" data-rv="-1" title="Cacher le dernier (↑)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b id="krvt"></b><button class="ib" data-rv="1" title="Montrer le suivant (↓)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></span><div class="seg krp" id="krp"><button data-v="0" title="Les claviers s’ajoutent et restent">Garder</button><button data-v="1" title="Un mouvement à la fois : l’accord d’avant et le nouveau seulement">2 à la fois</button><button data-v="2" title="Un seul clavier à la fois : suivant (↓), précédent (↑)">1 seul</button></div></div></div>
         <div class="kg"><div class="kgl"><span id="kact">Clavier</span></div><div class="kgi"><div class="seg" id="kinv"><button data-v="0">Fond.</button><button data-v="1">1<sup>er</sup></button><button data-v="2">2<sup>e</sup></button><button data-v="3">3<sup>e</sup></button></div><span class="zm kboc"><button class="ib" data-ko="-1" title="Une octave plus bas"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib" data-ko="1" title="Une octave plus haut"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></span><button class="ib" id="klB" title="Montrer / cacher les listes Fondamentale et Accord (on peut écrire l’accord au clavier dans la case du piano)"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="ib" data-kb="clr" title="Tout éteindre"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg></button></div></div>
         <div class="kg"><div class="kgl">Couleurs</div><div class="kgi"><span class="kcols" id="kcols"></span><span class="kgsep"></span><span class="kcols ktc" id="ktc" title="Couleur des noms d’accords"></span></div></div>
@@ -750,7 +751,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.99';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.00';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2153,7 +2154,7 @@ function kbDraw() {
     avail = (ly === 'c' ? VH / 2 - 24 : VH) - th - 60; sth = R.pt ? Math.min(avail * .45, 300) : 0;   // la portée prend sa part de la hauteur
     cw = ly === 'c' ? VW / 2 * .9 - 40 : n === 4 ? (VW * .96) / 4 - 24 : VW * .96; ch = avail - sth;
   }
-  v.style.setProperty('--sth', sth + 'px');
+  v.style.setProperty('--sth', sth + 'px'); v.style.setProperty('--kfh', ch + 'px');
   const W = Math.max(160, Math.min(cw, ch * NW / 4.4));   // le plus grand qui entre
   v.querySelectorAll('.pkb').forEach(kb => { kb.style.setProperty('--kw2', W + 'px'); kb.style.setProperty('--kw', W / NW + 'px'); });
 }
@@ -2172,8 +2173,8 @@ function kbPaint0() {
   document.querySelectorAll('#kvl button').forEach(b => b.classList.toggle('on', b.dataset.v === (R.vl || 'c')));
   { const vm = R.vm === 'm' ? 'm' : 'M'; document.getElementById('kvg').style.display = R.vl === 'v' ? '' : 'none';
     document.querySelectorAll('#kvm button').forEach(b => b.classList.toggle('on', b.dataset.v === vm));
-    document.getElementById('kvk').innerHTML = KVK[vm].map((k, i) => { const n = parse(k); return `<button data-v="${i}" class="${(R.vk || 0) === i ? 'on' : ''}">${LET[n.l]}${acc(n.a)}${vm === 'm' ? 'm' : ''}<small>${i < 6 ? 'A' : 'B'}</small></button>`; }).join('');
-    const ka = document.getElementById('kva'); ka.style.display = vm === 'm' ? '' : 'none';
+    document.getElementById('kvk').innerHTML = KVK[vm].map((k, i) => { const n = parse(k); return `<button data-v="${i}" class="${(R.vk || 0) === i ? 'on' : ''}">${LET[n.l]}${acc(n.a)}<small>${i < 6 ? 'A' : 'B'}</small></button>`; }).join('');
+    const ka = document.getElementById('kva'); ka.classList.toggle('off', vm !== 'm');   // toujours là (rien ne bouge), grisé en majeur
     ka.innerHTML = KVA.map((a, i) => `<button data-v="${i}" class="${(R.va || 0) === i ? 'on' : ''}">${kvTxt(a[0])} ${kvTxt(a[1])}</button>`).join(''); }
   document.getElementById('kbgn').textContent = R.n === 4 && R.gt ? `${R.gf + 1}–${Math.min(R.gf + 4, R.gt)} / ${R.gt}` : '';
   document.getElementById('kcols').innerHTML = KCOL.map((c, j) => `<button data-kc="${j}" class="${(R.col || 0) === j ? 'on' : ''}" style="--kc:${c}" title="Couleur ${j + 1}"></button>`).join('');
