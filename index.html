@@ -285,10 +285,22 @@ body.pm .pbox{display:block}body.pm .deck{grid-template-columns:1fr;height:auto}
 body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],body.pm #back,body.pm #fillB,body.pm #hlB,body.pm #repB,body.pm .playw,body.pm [data-a="blank"],body.pm .bar .zm:not(.vz),body.pm .vz [data-a^="vz"],body.pm .vz .zv{display:none!important}
 .pfr{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:auto;display:flex;box-shadow:0 4px 18px #0001;overscroll-behavior:contain}
 .pfr canvas{display:none;flex:none;margin:auto}
+.pwrap{position:relative;flex:none;margin:auto;line-height:0}.pfr #pcv{margin:0}
+#pink{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+body.ptool #pink{pointer-events:auto;cursor:crosshair;touch-action:none}body[data-pt="sel"] #pink{cursor:default}body[data-pt="txt"] #pink{cursor:text}
+.pcsel{position:absolute;display:none;outline:2px solid var(--ac);pointer-events:none}.pcsel i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--ac);border-radius:3px;pointer-events:auto;margin:-7px}
+.pcsel [data-ph="tl"]{left:0;top:0;cursor:nwse-resize}.pcsel [data-ph="tr"]{right:0;top:0;margin:-7px -7px 0 0;cursor:nesw-resize}.pcsel [data-ph="bl"]{left:0;bottom:0;margin:0 0 -7px -7px;cursor:nesw-resize}.pcsel [data-ph="br"]{right:0;bottom:0;margin:0 -7px -7px 0;cursor:nwse-resize}
+.ptxt{position:absolute;line-height:1.2;font-weight:600;font-family:-apple-system,system-ui,sans-serif;border:1px dashed var(--ac);background:#fff9;outline:0;resize:none;padding:0;margin:0;min-width:4em;overflow:hidden;field-sizing:content}
+.pmo{display:none}body.ptool .ptools .t2{display:none}body.pm:not(.viewer) .pmo{display:inline-flex;align-items:center;gap:2px}
+.popt{display:inline-flex;align-items:center;gap:5px;padding:0 8px;margin:0 4px;border-left:1px solid var(--line);border-right:1px solid var(--line)}.popt:empty{display:none}
+.popt i{width:18px;height:18px;border-radius:50%;background:var(--kc);cursor:pointer;box-shadow:0 0 0 1px #0002;display:block}.popt i.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--kc)}
+.pcc{width:18px;height:18px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;position:relative;overflow:hidden}.pcc input{opacity:0;position:absolute;inset:0;cursor:pointer}
+#pwd{width:80px;accent-color:var(--ac)}.pwdv{width:28px;height:28px;display:grid;place-items:center}.pwdv::after{content:'';width:var(--d);height:var(--d);border-radius:50%;background:var(--kc)}
+#peye .pslash{display:none}#peye.on .pslash{display:inline}
 .psel{position:absolute;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:3px;pointer-events:none;display:none}
 .pem{inset:0;display:flex;align-items:center;justify-content:center}
 body.viewer.pm .pfr{overflow:hidden}body.ptrmode .pfr canvas{cursor:none}
-.pem{position:absolute;color:var(--mut);font-size:14px}
+.pem{position:absolute;color:var(--mut);font-size:14px;pointer-events:none}
 .pnav{margin:10px 0 0}.pnav .seg,.pnav .pz{margin-left:14px}.pz .zv{border:0;background:transparent;cursor:pointer}
 .prec{display:flex;flex-wrap:wrap;gap:6px}
 .prec .pr{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
@@ -475,6 +487,7 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
+        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="wh" title="Blanc : glisser un rectangle pour cacher une partie"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h8M8 14h5" stroke-dasharray="2 2"/></svg><span class="t2">Blanc</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" data-pt="sel" title="Découper : encadrer une partie du PDF, puis la glisser ou l’agrandir par les coins (⌫ = remettre)"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6M12 9v6"/></svg><span class="t2">Découper</span></button><span class="popt" id="popt"></span><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer les annotations de cette page"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
         <span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span>
       </div></div></div>
       <div class="zn" data-z="moi"><small class="znl">Mon écran</small><div class="znc"><div class="grp">
@@ -501,7 +514,7 @@ body.dark.viewer .bars{background:#16191e}
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
     <div class="ctx hid" id="ctx"></div>
-    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><canvas id="pcv"></canvas><div class="psel" id="psel"></div><div class="pem" id="pem"></div></div>
+    <div class="pdfv" id="pdfv"><div class="pfr" id="pfr"><div class="pwrap" id="pwrap"><canvas id="pcv"></canvas><canvas id="pink"></canvas><div class="pcsel" id="pcsel"><i data-ph="tl"></i><i data-ph="tr"></i><i data-ph="bl"></i><i data-ph="br"></i></div></div><div class="psel" id="psel"></div><div class="pem" id="pem"></div></div>
       <div class="gnav pnav"><button class="ib" data-pg="-1" title="Page précédente (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="pnum"></span><button class="ib" data-pg="1" title="Page suivante (→ ou Espace)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <span class="zm pz"><button class="ib" data-pz="-1" title="Zoom arrière (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button class="zv" id="pzv" data-pz="0" title="Revenir à 100 % (0)"></button><button class="ib" data-pz="1" title="Zoom avant (+) · ou pincer sur le trackpad"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
         <div class="seg" id="pfit"><button data-v="page">Page entière</button><button data-v="width">Largeur</button></div></div></div></div>
@@ -756,7 +769,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.04';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.05';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -766,8 +779,8 @@ const save = () => { if (!VUE) localStorage.setItem('ctm-grilles', JSON.stringif
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('ctm-grilles') : null;
 let quiet = false;   // vrai pendant qu'on affiche ce que l'autre fenêtre a envoyé
 let frz = null;   // écran élève figé : ce qu'il montre ({ cur, look, nums }) pendant qu'on prépare
-const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc)$/.test(m.t)) return; bc.postMessage(m); };
-const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', kbs: !!S.kbs, bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
+const send = m => { if (!bc || quiet) return; if (frz && /^(ptr|ptrxy|bar|pptr|psc|pann)$/.test(m.t)) return; bc.postMessage(m); };
+const stateMsg = () => Object.assign({ t: 'state', v: CODEV, ts: S.ts || '', note: S.note || '', kbs: !!S.kbs, bv: S.bv || '', trom: S.trom || '0', pcol: S.pcol || '#ff6a3d', cur, look: S.look, nums: S.nums, kcol: !!S.kcol, view: S.view || 'grille', pdf: S.pdf || null, pann: S.view === 'pdf' ? pAnnMsg() : null, pk: S.pk || null }, frz || {}, { vdark: !!S.vdark, vhide: !!S.vhide });
 const degOn = () => { const T = TYPES[S.type], d = S.deg[S.type]; return T.d.map((_, i) => d && i < d.length ? !!d[i] : true); };
 
 /* ======================= matériau ======================= */
@@ -1653,7 +1666,9 @@ document.getElementById('sheet').addEventListener('click', e => {
   if (b.dataset.re !== undefined) generate(+b.dataset.re); else if (b.dataset.dl !== undefined) delLine(+b.dataset.dl); else if (b.dataset.rx) { const [si, a] = b.dataset.rx.split(':').map(Number); delRow(si, a); } else toggleLock(+b.dataset.lk);
 });
 document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); act.back(); return; }
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') { e.preventDefault(); if (S.view === 'pdf') pUndo(); else act.back(); return; }
+  if (S.view === 'pdf' && pSel >= 0 && (e.key === 'Backspace' || e.key === 'Delete') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); pPush(); pList().splice(pSel, 1); pSel = -1; pChanged(true); return; }
+  if (S.view === 'pdf' && pTool && e.key === 'Escape') { pToolSet(pTool); return; }
   if (e.key === 'Escape' && sel.length) { sel = []; selLast = null; paintSel(); return; }
   if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
   if (VUE) {
@@ -1706,6 +1721,7 @@ if (VUE) {
         cur = m.cur; S.ts = m.ts || ''; S.bv = m.bv || ''; S.note = m.note || ''; S.kbs = !!m.kbs; S.trom = m.trom || '0'; if (m.pcol) document.documentElement.style.setProperty('--pc', m.pcol); S.look = m.look; S.nums = m.nums; S.kcol = m.kcol; pdfFromState(m); S.pk = m.pk; S.view = m.view; document.body.classList.toggle('km', m.view === 'piano'); if (m.view === 'piano') kbDraw(); document.body.classList.toggle('dark', !!m.vdark); document.body.classList.toggle('vhide', !!m.vhide); if (!document.querySelector('.m.edit')) { quiet = true; render(); quiet = false; } }
       else if (m.t === 'vz') setZoom(m.z);
       else if (m.t === 'pptr') pdfDot(m);
+      else if (m.t === 'pann') { pViewList = m.a || []; pinkDraw(); }
       else if (m.t === 'psc') { if (S.pdf) { S.pdf.sx = m.x; S.pdf.sy = m.y; } pdfScroll(); }
       else if (m.t === 'ptr') { ptrBar = -1; ptrSet(m.bar); if (m.bar < 0 || m.pin) document.getElementById('pdot').style.display = 'none'; else { const el = document.querySelector(`#sheet .m[data-i="${m.bar}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } }
       else if (m.t === 'ptrxy') {
@@ -1769,10 +1785,10 @@ function pdfLayout() {
 async function pdfDraw() {
   const P = S.pdf, cv = document.getElementById('pcv'), em = document.getElementById('pem'), fr = document.getElementById('pfr');
   const n = ++pdrawN;
-  if (!P || !P.id) { cv.style.display = 'none'; em.textContent = VUE ? '' : 'Glissez un PDF ici'; pNum = 0; pdfNav(); return; }
+  if (!P || !P.id) { cv.style.display = 'none'; pinkDraw(); em.textContent = VUE ? '' : 'Glissez un PDF ici'; pNum = 0; pdfNav(); return; }
   let d; try { d = await pdfDoc(P.id); } catch (e) { d = null; }
   if (n !== pdrawN) return;
-  if (!d) { cv.style.display = 'none'; em.textContent = VUE ? '' : 'PDF introuvable'; pNum = 0; pdfNav(); return; }
+  if (!d) { cv.style.display = 'none'; pinkDraw(); em.textContent = VUE ? '' : 'PDF introuvable'; pNum = 0; pdfNav(); return; }
   em.textContent = ''; pNum = d.numPages;
   const pg = Math.min(Math.max(1, P.page || 1), d.numPages), page = await d.getPage(pg);
   if (n !== pdrawN) return;
@@ -1785,7 +1801,7 @@ async function pdfDraw() {
   try { await prTask.promise; } catch (e) { return; }
   if (n !== pdrawN) return;
   cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
-  cv.style.width = (off.width / dpr) + 'px'; cv.style.height = (off.height / dpr) + 'px'; cv.style.display = 'block';
+  cv.style.width = (off.width / dpr) + 'px'; cv.style.height = (off.height / dpr) + 'px'; cv.style.display = 'block'; pinkDraw();
   pdfScroll(); pdfNav();
 }
 function pdfShow() { pdfLayout(); pdfDraw(); if (!VUE) send(stateMsg()); }
@@ -1850,8 +1866,8 @@ function pdfFromState(m) {
   if (!on) { document.getElementById('pdot').style.display = 'none'; return; }
   // redessiner seulement si le fichier, la page, le cadrage ou le zoom ont changé (pas pour un simple défilement)
   const k = JSON.stringify(Object.assign({}, m.pdf, { sf: 0, sx: 0, sy: 0 }));
-  S.pdf = m.pdf; S.view = 'pdf';
-  if (k !== pShownKey) { pShownKey = k; pdfLayout(); pdfDraw(); } else pdfScroll();
+  S.pdf = m.pdf; S.view = 'pdf'; pViewList = m.pann || [];
+  if (k !== pShownKey) { pShownKey = k; pdfLayout(); pdfDraw(); } else { pdfScroll(); pinkDraw(); }
 }
 function pdfDot(m) {
   const d = document.getElementById('pdot'), cv = document.getElementById('pcv');
@@ -1859,29 +1875,191 @@ function pdfDot(m) {
   const r = cv.getBoundingClientRect();
   d.style.left = (r.left + m.fx * r.width) + 'px'; d.style.top = (r.top + m.fy * r.height) + 'px'; d.style.display = 'block';
 }
+/* ======================= Annotations du PDF (recettes de ctmSCORE) : coordonnées 0–1 de la page, tailles en millièmes de la largeur ======================= */
+var pTool = null, pSel = -1, pHist = [], pSendT = 0, pSaveT = 0, pViewList = [], pDrag = null;
+const PT_COLS = { pen: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'], hl: ['#ffe14d', '#7ee081', '#ff8fc8', '#7cc4ff', '#ffb35c'], txt: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'] };
+const PT_W = { pen: [1, 16, 3], hl: [5, 60, 18], txt: [10, 90, 30], er: [4, 90, 20] };   // min, max, départ
+const PT_NAMES = { pen: 'Crayon', hl: 'Surligneur', txt: 'Texte', wh: 'Blanc', er: 'Gomme', sel: 'Découper' };
+function r4(v) { return Math.round(v * 10000) / 10000; }
+function ptSet(t) { S.ptool = S.ptool || {}; if (!S.ptool[t]) S.ptool[t] = { c: (PT_COLS[t] || [''])[0], w: PT_W[t] ? PT_W[t][2] : 0 }; return S.ptool[t]; }
+function pKey() { return S.pdf && S.pdf.id ? S.pdf.id : null; }
+function pPg() { return String((S.pdf && S.pdf.page) || 1); }
+function pList() { const k = pKey(); if (!k) return []; S.pann = S.pann || {}; const d = S.pann[k] || (S.pann[k] = {}); return d[pPg()] || (d[pPg()] = []); }
+function pSetList(a) { const k = pKey(); if (!k) return; S.pann = S.pann || {}; (S.pann[k] = S.pann[k] || {})[pPg()] = a; }
+function pAnnMsg() { return S.pannHide ? [] : pList(); }
+function pPush() { const k = pKey(); if (!k) return; pHist.push({ k, pg: pPg(), a: JSON.stringify(pList()) }); if (pHist.length > 60) pHist.shift(); }
+function pUndo() { const h = pHist.pop(); if (!h) return; S.pann = S.pann || {}; (S.pann[h.k] = S.pann[h.k] || {})[h.pg] = JSON.parse(h.a); pSel = -1; pChanged(true); }
+function pChanged(fin) {
+  pinkDraw(); pSelPaint();
+  if (!pSendT) pSendT = setTimeout(() => { pSendT = 0; send({ t: 'pann', a: pAnnMsg() }); }, 30);
+  if (fin) { clearTimeout(pSaveT); pSaveT = setTimeout(save, 300); }
+}
+function pDrawOne(g, a, W, H) {
+  if (a.t === 'pen' || a.t === 'hl') {
+    const p = a.p; if (!p || p.length < 2) return;
+    g.save(); g.globalAlpha = a.t === 'hl' ? 0.38 : 1; g.strokeStyle = a.c; g.lineWidth = Math.max(1, a.w / 1000 * W);
+    g.lineCap = a.t === 'hl' ? 'butt' : 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(p[0] * W, p[1] * H);
+    if (p.length === 2) g.lineTo(p[0] * W + 0.5, p[1] * H); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i] * W, p[i + 1] * H);
+    g.stroke(); g.restore();
+  } else if (a.t === 'txt') {
+    const fs = a.s / 1000 * W; g.fillStyle = a.c; g.font = `600 ${fs}px -apple-system,system-ui,sans-serif`; g.textBaseline = 'top';
+    String(a.v).split('\n').forEach((l, i) => g.fillText(l, a.x * W, a.y * H + i * fs * 1.2));
+  }
+}
+/* l'ordre : blancs et découpes d'abord (sous tout), puis les traits */
+function pinkDraw() {
+  const ink = document.getElementById('pink'), cv = document.getElementById('pcv'); if (!ink) return;
+  if (cv.style.display === 'none' || !cv.width) { ink.width = 1; ink.height = 1; return; }
+  if (ink.width !== cv.width || ink.height !== cv.height) { ink.width = cv.width; ink.height = cv.height; }
+  const g = ink.getContext('2d'), W = ink.width, H = ink.height; g.clearRect(0, 0, W, H);
+  if (VUE ? false : S.pannHide) return;
+  const L = VUE ? pViewList || [] : pList(), cuts = L.filter(a => a.t === 'cut');
+  g.fillStyle = '#fff';
+  L.forEach(a => { if (a.t === 'wh') g.fillRect(a.x * W, a.y * H, a.w * W, a.h * H); });
+  cuts.forEach(a => g.fillRect(a.sx * W - 1, a.sy * H - 1, a.sw * W + 2, a.sh * H + 2));
+  cuts.forEach(a => { g.fillStyle = '#fff'; g.fillRect(a.x * W, a.y * H, a.w * W, a.h * H); try { g.drawImage(cv, a.sx * W, a.sy * H, a.sw * W, a.sh * H, a.x * W, a.y * H, a.w * W, a.h * H); } catch (e) {} });
+  L.forEach(a => pDrawOne(g, a, W, H));
+  if (!VUE && (pTool === 'wh' || pTool === 'er' || pTool === 'sel')) {   // repérer les blancs et les découpes pendant qu'on travaille (pas chez l'élève)
+    g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#0003'; g.lineWidth = 1;
+    L.forEach(a => { if (a.t === 'wh' || a.t === 'cut') g.strokeRect(a.x * W + .5, a.y * H + .5, a.w * W, a.h * H); }); g.restore();
+  }
+  if (!VUE && pDrag && pDrag.box) { const b = pDrag.box; g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#2f6fdc'; g.lineWidth = 2; g.strokeRect(b.x * W, b.y * H, b.w * W, b.h * H); g.restore(); }
+}
+function pSelPaint() {
+  const el = document.getElementById('pcsel'); if (!el) return; const a = pList()[pSel];
+  if (VUE || pTool !== 'sel' || !a || a.t !== 'cut') { el.style.display = 'none'; return; }
+  Object.assign(el.style, { display: 'block', left: a.x * 100 + '%', top: a.y * 100 + '%', width: a.w * 100 + '%', height: a.h * 100 + '%' });
+}
+/* gomme : enlève les morceaux de traits sous la gomme ; un blanc, une découpe ou un texte touché disparaît en entier */
+function pErase(p) {
+  const ink = document.getElementById('pink'), asp = ink.height / ink.width, R = ptSet('er').w / 1000, L = pList(), out = []; let ch = false;
+  const d = (x, y) => Math.hypot(x - p[0], (y - p[1]) * asp);
+  L.forEach(a => {
+    if (a.t === 'pen' || a.t === 'hl') {
+      const R2 = R + a.w / 2000, segs = []; let seg = [], any = false, q = [];
+      for (let i = 0; i < a.p.length; i += 2) {   // points ajoutés le long des longs segments, pour couper au bon endroit
+        if (i >= 2) { const x0 = a.p[i - 2], y0 = a.p[i - 1], n = Math.ceil(Math.hypot(a.p[i] - x0, (a.p[i + 1] - y0) * asp) / (R / 2)); for (let k = 1; k < n; k++) q.push(x0 + (a.p[i] - x0) * k / n, y0 + (a.p[i + 1] - y0) * k / n); }
+        q.push(a.p[i], a.p[i + 1]);
+      }
+      if (!q.some((v, i) => i % 2 === 0 && d(v, q[i + 1]) < R2)) { out.push(a); return; }
+      for (let i = 0; i < q.length; i += 2) { q[i] = r4(q[i]); q[i + 1] = r4(q[i + 1]); }
+      a = Object.assign({}, a, { p: q });
+      for (let i = 0; i < a.p.length; i += 2) {
+        const hit = d(a.p[i], a.p[i + 1]) < R2;
+        if (hit) { any = true; if (seg.length) segs.push(seg); seg = []; } else seg.push(a.p[i], a.p[i + 1]);
+      }
+      if (!any) { out.push(a); return; }
+      ch = true; if (seg.length) segs.push(seg); segs.filter(s => s.length >= 4).forEach(s => out.push(Object.assign({}, a, { p: s })));
+    } else if (a.t === 'txt') {
+      const lines = String(a.v).split('\n'), w = Math.max(...lines.map(l => l.length)) * a.s * 0.58 / 1000, h = lines.length * a.s * 1.2 / 1000 / asp;
+      if (p[0] >= a.x - R && p[0] <= a.x + w + R && p[1] >= a.y - R / asp && p[1] <= a.y + h + R / asp) ch = true; else out.push(a);
+    } else if ((a.t === 'wh' || a.t === 'cut') && p[0] >= a.x && p[0] <= a.x + a.w && p[1] >= a.y && p[1] <= a.y + a.h) ch = true;
+    else out.push(a);
+  });
+  if (ch) { pSetList(out); pChanged(); }
+  return ch;
+}
+function pTextAt(p, old) {
+  const pw = document.getElementById('pwrap'), ink = document.getElementById('pink'), st = ptSet('txt'), inp = document.createElement('textarea');
+  const fs = (old ? old.s : st.w) / 1000 * ink.getBoundingClientRect().width;
+  inp.className = 'ptxt'; inp.rows = 1; inp.value = old ? old.v : '';
+  Object.assign(inp.style, { left: p[0] * 100 + '%', top: p[1] * 100 + '%', fontSize: fs + 'px', color: old ? old.c : st.c });
+  pw.appendChild(inp); setTimeout(() => inp.focus(), 0);
+  let done = false;
+  const fin = () => { if (done) return; done = true; const v = inp.value.replace(/\s+$/, ''); inp.remove();
+    if (!v) return; pPush(); pList().push({ t: 'txt', c: old ? old.c : st.c, s: old ? old.s : st.w, x: r4(p[0]), y: r4(p[1]), v }); pChanged(true); };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fin(); } else if (e.key === 'Escape') { inp.value = ''; fin(); } });
+  inp.addEventListener('input', () => { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; });
+  inp.addEventListener('blur', fin);
+}
+function pToolSet(t) {
+  pTool = pTool === t ? null : t; pSel = -1;
+  document.body.classList.toggle('ptool', !!pTool); document.body.dataset.pt = pTool || '';
+  if (pTool && ptrOn) act.ptr();
+  pToolsPaint(); pinkDraw(); pSelPaint();
+}
+function pToolsPaint() {
+  if (VUE) return; const bar = document.getElementById('ptools'); if (!bar) return;
+  bar.querySelectorAll('[data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === pTool));
+  document.getElementById('peye').classList.toggle('on', !!S.pannHide);
+  const o = document.getElementById('popt'), t = pTool;
+  if (!t || !PT_W[t]) { o.innerHTML = ''; o.style.display = 'none'; return; }
+  const st = ptSet(t), cols = PT_COLS[t] || [], W = PT_W[t];
+  o.style.display = '';
+  o.innerHTML = cols.map(c => `<i data-pc="${c}" class="${st.c === c ? 'on' : ''}" style="--kc:${c}"></i>`).join('') + (cols.length ? `<label class="pcc" title="Autre couleur" style="--kc:${cols.includes(st.c) ? '#fff' : st.c}"><input type="color" id="pcc" value="${st.c}"></label>` : '')
+    + `<input type="range" id="pwd" min="${W[0]}" max="${W[1]}" value="${st.w}" title="Taille"><b class="pwdv" style="--d:${Math.min(26, Math.max(3, st.w * (t === 'txt' ? .5 : t === 'pen' ? 1.4 : .5)))}px;--kc:${t === 'er' ? 'var(--mut)' : st.c}${t === 'hl' ? ';opacity:.5' : ''}"></b>`;
+}
+if (!VUE) {
+  const pw = document.getElementById('pwrap'), ink = document.getElementById('pink');
+  const pPt = e => { const r = ink.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  ink.addEventListener('pointerdown', e => {
+    if (!pTool || e.button > 0 || !S.pdf) return; e.preventDefault(); e.stopPropagation();
+    const p = pPt(e), id = e.pointerId, L = pList();
+    if (pTool === 'txt') { pTextAt(p); return; }
+    let mv = null;
+    if (pTool === 'sel') {
+      const hit = L.map((x, i) => i).reverse().find(i => L[i].t === 'cut' && p[0] >= L[i].x && p[0] <= L[i].x + L[i].w && p[1] >= L[i].y && p[1] <= L[i].y + L[i].h);
+      if (hit != null) { pSel = hit; pPush(); const c = L[hit], o = { x: c.x, y: c.y }; pSelPaint(); mv = q => { c.x = r4(o.x + q[0] - p[0]); c.y = r4(o.y + q[1] - p[1]); pChanged(); }; }
+      else { pSel = -1; pSelPaint(); pDrag = { box: null }; mv = q => { pDrag.box = { x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) }; pinkDraw(); }; }
+    } else if (pTool === 'er') { pPush(); pErase(p); mv = q => pErase(q); }
+    else if (pTool === 'wh') { pPush(); const a = { t: 'wh', x: p[0], y: p[1], w: 0, h: 0 }; L.push(a); mv = q => { a.x = r4(Math.min(p[0], q[0])); a.y = r4(Math.min(p[1], q[1])); a.w = r4(Math.abs(q[0] - p[0])); a.h = r4(Math.abs(q[1] - p[1])); pChanged(); }; }
+    else { pPush(); const st = ptSet(pTool), a = { t: pTool, c: st.c, w: st.w, p: [r4(p[0]), r4(p[1])] }; L.push(a); pChanged();
+      mv = (q, ev) => { const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; (evs.length ? evs : [ev]).forEach(x => { const r = pPt(x); a.p.push(r4(r[0]), r4(r[1])); }); pChanged(); }; }
+    const onMv = ev => { if (ev.pointerId !== id) return; if (pTool === 'pen' || pTool === 'hl') mv(null, ev); else mv(pPt(ev)); };
+    const onUp = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', onMv); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      if (pTool === 'sel' && pDrag) { const b = pDrag.box; pDrag = null;
+        if (b && b.w > 0.01 && b.h > 0.005) { pPush(); const r = { sx: r4(b.x), sy: r4(b.y), sw: r4(b.w), sh: r4(b.h) }; L.push(Object.assign({ t: 'cut' }, r, { x: r.sx, y: r.sy, w: r.sw, h: r.sh })); pSel = L.length - 1; }
+        pChanged(true); return; }
+      const L2 = pList(); const last = L2[L2.length - 1]; if (pTool === 'wh' && last && last.t === 'wh' && (last.w < 0.003 || last.h < 0.003)) L2.pop();
+      pChanged(true); };
+    addEventListener('pointermove', onMv); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+  });
+  /* poignées de la découpe : agrandir / rétrécir en gardant la forme */
+  document.getElementById('pcsel').addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-ph]'), a = pList()[pSel]; if (!a) return; e.preventDefault(); e.stopPropagation();
+    if (!h) return;
+    pPush(); const id = e.pointerId, c = h.dataset.ph, o = { x: a.x, y: a.y, w: a.w, h: a.h }, ax = c.includes('l') ? o.x + o.w : o.x, ay = c.includes('t') ? o.y + o.h : o.y, ratio = o.h / o.w;
+    const onMv = ev => { if (ev.pointerId !== id) return; const q = pPt(ev); let w = Math.max(0.02, Math.abs(q[0] - ax)); const hh = w * ratio;
+      a.w = r4(w); a.h = r4(hh); a.x = r4(c.includes('l') ? ax - w : ax); a.y = r4(c.includes('t') ? ay - hh : ay); pChanged(); };
+    const onUp = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', onMv); removeEventListener('pointerup', onUp); pChanged(true); };
+    addEventListener('pointermove', onMv); addEventListener('pointerup', onUp);
+  });
+  document.getElementById('ptools').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pt) pToolSet(b.dataset.pt);
+    else if (b.id === 'pund') pUndo();
+    else if (b.id === 'pclr') { if (!pList().length) return; pPush(); pSetList([]); pSel = -1; pChanged(true); toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
+    else if (b.id === 'peye') { S.pannHide = !S.pannHide; pToolsPaint(); pChanged(true); }
+  });
+  const popt = document.getElementById('popt');
+  popt.addEventListener('click', e => { const c = e.target.closest('[data-pc]'); if (c && pTool) { ptSet(pTool).c = c.dataset.pc; save(); pToolsPaint(); } });
+  popt.addEventListener('input', e => { if (!pTool) return; if (e.target.id === 'pwd') { ptSet(pTool).w = +e.target.value; const d = popt.querySelector('.pwdv'); if (d) d.style.setProperty('--d', Math.min(26, Math.max(3, ptSet(pTool).w * (pTool === 'txt' ? .5 : pTool === 'pen' ? 1.4 : .5))) + 'px'); } if (e.target.id === 'pcc') ptSet(pTool).c = e.target.value; });
+  popt.addEventListener('change', () => { save(); pToolsPaint(); });
+  pToolsPaint();
+}
 function vSize() { if (bc) bc.postMessage({ t: 'vsize', w: innerWidth, h: innerHeight }); }
 if (!VUE) {
-  const cv = document.getElementById('pcv'), fr = document.getElementById('pfr');
-  cv.addEventListener('mousemove', e => {
+  const cv = document.getElementById('pcv'), fr = document.getElementById('pfr'), pw = document.getElementById('pwrap');
+  pw.addEventListener('mousemove', e => {
     if (!ptrOn) return;
     const r = cv.getBoundingClientRect(), d = document.getElementById('pdot'); pPtrMsg = { t: 'pptr', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height };
     d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px'; d.style.display = 'block';   // aperçu : le même point que chez l'élève
     if (!pPtrT) pPtrT = setTimeout(() => { pPtrT = 0; send(pPtrMsg); }, 25);
   });
   /* glisser sur la page = n'afficher que ce rectangle (chez moi et chez l'élève) ; Échap = page entière */
-  cv.addEventListener('mousedown', e => {
-    if (e.button !== 0 || !S.pdf) return; e.preventDefault();
+  pw.addEventListener('mousedown', e => {
+    if (e.button !== 0 || !S.pdf || pTool || e.target.closest('.pcsel,.ptxt')) return; e.preventDefault();
     const sel = document.getElementById('psel'), r0 = cv.getBoundingClientRect(), x0 = e.clientX - r0.left, y0 = e.clientY - r0.top;
     let box = null;
     const mv = ev => { const r = cv.getBoundingClientRect(), x = Math.min(Math.max(ev.clientX - r.left, 0), r.width), y = Math.min(Math.max(ev.clientY - r.top, 0), r.height);
       box = { x: Math.min(x0, x), y: Math.min(y0, y), w: Math.abs(x - x0), h: Math.abs(y - y0) };
       if (box.w < 8 && box.h < 8) { sel.style.display = 'none'; return; }
-      Object.assign(sel.style, { display: 'block', left: cv.offsetLeft + box.x + 'px', top: cv.offsetTop + box.y + 'px', width: box.w + 'px', height: box.h + 'px' }); };
+      Object.assign(sel.style, { display: 'block', left: pw.offsetLeft + box.x + 'px', top: pw.offsetTop + box.y + 'px', width: box.w + 'px', height: box.h + 'px' }); };
     const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); sel.style.display = 'none';
       if (box && box.w >= 8 && box.h >= 8) pdfBox(box); };
     addEventListener('mousemove', mv); addEventListener('mouseup', up);
   });
-  cv.addEventListener('mouseleave', () => { document.getElementById('pdot').style.display = 'none'; if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
+  pw.addEventListener('mouseleave', () => { document.getElementById('pdot').style.display = 'none'; if (ptrOn) { clearTimeout(pPtrT); pPtrT = 0; send({ t: 'pptr', fx: -1 }); } });
   fr.addEventListener('scroll', () => {
     if (!S.pdf || pScrolling) return;
     S.pdf.sx = fr.scrollLeft / Math.max(1, fr.scrollWidth - fr.clientWidth); S.pdf.sy = fr.scrollTop / Math.max(1, fr.scrollHeight - fr.clientHeight);
