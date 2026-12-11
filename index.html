@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:6px}
 /* réglages en bas, sur toute la largeur */
-.deck{display:grid;grid-template-columns:1.8fr 1fr 1.15fr .9fr;gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:280px;flex:none}
+.deck{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.8fr) minmax(0,1.05fr);gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:316px;flex:none}
 .deck .box{margin:0;overflow:auto;scrollbar-width:thin}
 body.nodeck .deck{display:none}
 #deckB.on{background:var(--soft)}
@@ -298,9 +298,29 @@ body.dark .pfr{background:#101216}
 #tdeg{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0}#tdeg .pill{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;text-align:center;font-weight:700}
 #src button{padding-left:7px;padding-right:7px}#src{min-width:0}
 .gbox{display:none}body.gm .gbox{display:block}
+/* boîte Accords : à gauche le choix, à droite tonalités + hasard ; Nouvelle grille = petit bouton bleu dans l'en-tête */
+.box>header .sgo{margin-left:auto;height:30px;padding:0 12px;font-size:13px;border-radius:9px;gap:6px}.box>header .sgo svg{width:15px;height:15px;stroke:#fff}.box>header .sgo span{margin:0;color:#fff;font-size:13px;font-weight:650}
+.asub{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.62fr);gap:12px;align-items:start}
+.aright{background:var(--soft);border-radius:11px;padding:8px 10px 10px}.aright .lab{margin:0 0 6px}.aright .lab span{font-size:12px;text-transform:none;letter-spacing:0}.aright .lab a{color:var(--c);cursor:pointer}
+.aright .kb{height:70px}.hasd .lab{margin-top:10px}.hasd .line{grid-template-columns:1fr auto}.hasd .line.col{display:block}.hasd .line.col>span{display:block;margin-bottom:5px}
+.qtri button{font-size:15px;font-weight:700;padding:4px 2px}
+.qrows{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;align-items:start}
+.ql{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding-top:6px;white-space:nowrap}
+.qc{display:flex;flex-wrap:wrap;gap:3px}
+.qc button,.gtab button{border:1px solid transparent;background:var(--soft);border-radius:7px;padding:4px 7px;font-size:12.5px;min-width:38px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.qc button.on,.gtab button.on{background:color-mix(in srgb,var(--c) 18%,var(--card));border-color:var(--c);color:var(--c);font-weight:650}
+.qc .all{background:none;border:1px dashed var(--line);color:var(--c)}
+.gtab{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));gap:4px;align-items:center;margin-top:2px}
+.gtab .gn{font-size:10px;color:var(--mut);text-align:center;font-weight:700}.gtab button{min-width:0;padding:4px 1px;white-space:normal;line-height:1.1;font-size:12px;min-height:28px}
+.gtab .gl0{background:none;color:var(--mut);font-size:11px;font-weight:700;text-align:right;padding-right:6px}
+.fbox .line{grid-template-columns:74px minmax(0,1fr)}.fbox .seg{min-width:0}.fbox .seg button{min-width:0;padding-left:3px;padding-right:3px;flex:1}
+/* boîte Affichage : tout le visuel au même endroit */
+.vbox .line{grid-template-columns:96px minmax(0,1fr);padding:2px 0}.vbox .seg{min-width:0}.vbox .seg button{min-width:0;padding-left:3px;padding-right:3px;flex:1}
+.vtg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:6px;padding-top:7px;border-top:1px solid var(--line)}.vtg label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px;color:#5c6475}
+body.dark .vtg label{color:#a2a9b7}
 .gl li.off{opacity:.18}body.viewer .gl li.off{visibility:hidden}
 body.pres .gl{font-size:calc(5vw * var(--z))}
-body.gm #pan .box:nth-child(3),body.gm #pan .box:nth-child(4),body.gm #fillB,body.gm #hlB,body.gm #repB,body.gm #ptrB,body.gm [data-a="blank"],body.gm .vtools [data-v="hl"],body.gm .vtools [data-v="rep"]{display:none!important}
+body.gm #pan .fbox,body.gm .hasd,body.gm #fillB,body.gm #hlB,body.gm #repB,body.gm #ptrB,body.gm [data-a="blank"],body.gm .vtools [data-v="hl"],body.gm .vtools [data-v="rep"]{display:none!important}
 .ch .ac{font-size:.8em;position:relative;top:-.4em;margin:0 .03em 0 .04em}
 .ch sup,.kbt sup{font-size:.55em;font-weight:500;margin-left:1px;vertical-align:.6em}.kbt sup{line-height:0}
 .h .bt{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
@@ -435,9 +455,7 @@ body.dark.viewer .bars{background:#16191e}
     <div class="bar">
       <span class="brand"><img class="bico" src="icon.svg" alt=""><span class="bt">Grilles</span> <small class="appv" id="appv"></small></span>
       <div class="zn" data-z="aff"><small class="znl">Afficher</small><div class="znc"><div class="seg vsw" id="view"><button data-v="grille">Grille</button><button data-v="pdf">PDF</button><button data-v="piano">Piano</button></div></div></div>
-      <div class="zn" data-z="gri"><small class="znl">Grille</small><div class="znc"><button class="ib go" data-a="gen" title="Nouvelle grille (Espace)">
-        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="t4">Nouvelle grille</span>
-      </button>
+      <div class="zn" data-z="gri"><small class="znl">Grille</small><div class="znc">
       <div class="grp">
         <button class="ib" data-a="back" id="back" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
         <button class="ib" data-a="blank" title="Effacer : grille vide, à écrire"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M5.6 14.4 14.3 5.7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10 20H7.4l-1.8-1.8a2.7 2.7 0 0 1 0-3.8z"/><path d="M9.5 10.5l5 5"/></svg><span class="t">Grille vide</span></button>
@@ -447,13 +465,7 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
-      </div></div></div>
-      <span class="sp"></span>
-      <div class="zn" data-z="elv"><small class="znl">Élève</small><div class="znc"><div class="grp stu">
-        <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="slab">Élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
-        <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
-        <button class="ib" data-a="kbs" id="kbsB" title="4 pianos sous la grille (montrer / cacher)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="9" rx="1.5"/><path d="M12 3v9"/><rect x="3" y="15" width="18" height="6" rx="1"/><path d="M7.5 15v3.5M12 15v3.5M16.5 15v3.5"/></svg><span class="t2">Pianos</span></button>
-        <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
+        <span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span>
       </div></div></div>
       <div class="zn" data-z="moi"><small class="znl">Mon écran</small><div class="znc"><div class="grp">
         <span class="zm" title="Taille de la grille (− et +)"><button class="ib" data-a="zout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="zv"></span><button class="ib" data-a="zin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
@@ -461,37 +473,21 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="pres" id="presB" title="Plein écran (P)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
         <span class="gearW"><button class="ib" data-a="gear" id="gearB" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           <div class="pop hid" id="pop">
-            <div class="lab">Affichage</div>
-            <div class="seg" id="look" style="--c:var(--ac)">
-              <button data-v="cases">Cases</button>
-              <button data-v="mesures">Mesures</button>
-            </div>
-            <div class="lab" style="margin-top:12px">Numéros de mesure</div>
-            <div class="seg" id="nums" style="--c:var(--ac)">
-              <button data-v="0">Aucun</button>
-              <button data-v="p">Petits</button>
-              <button data-v="m">Moyens</button>
-              <button data-v="g">Gros</button>
-            </div>
-            <div class="lab" style="margin-top:12px">Chiffre indicateur</div>
-            <div class="seg" id="ts" style="--c:var(--ac)">
-              <button data-v="">Aucun</button><button data-v="2/4">2/4</button><button data-v="3/4">3/4</button><button data-v="4/4">4/4</button><button data-v="5/4">5/4</button><button data-v="6/8">6/8</button><button data-v="12/8">12/8</button>
-            </div>
-            <div class="lab" style="margin-top:12px">Sous les accords</div>
-            <div class="seg" id="bv" style="--c:var(--ac)"><button data-v="">Rien</button><button data-v="sl" title="Slash"><svg viewBox="0 0 40 16"><path d="M5 14 9 2M15 14l4-12M25 14l4-12M35 14l4-12"/></svg></button><button data-v="t" title="Temps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/></svg></button><button data-v="tc" title="Temps et contretemps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/><path d="M9 10v4M19 10v4M29 10v4M39 10v4" stroke-width="1.2"/></svg></button></div>
             <div class="lab" style="margin-top:12px">Barre du haut</div>
             <div class="seg" id="barS" style="--c:var(--ac)"><button data-v="n">Avec noms</button><button data-v="c">Avec couleurs</button></div>
-            <div class="row"><span>Mode sombre · mon écran</span><button class="sw" id="dark"></button></div>
-            <div class="row"><span>Mode sombre · écran élève</span><button class="sw" id="vdark"></button></div>
-            <div class="row"><span>Couleur du pointeur</span><span class="pcs" id="pcs"></span></div>
-            <div class="row"><span>Couleur par tonalité</span><button class="sw" id="kcol" title="Enchaînements : chaque tonalité a sa couleur"></button></div>
-            <div class="row"><span>Suivre au tempo</span><span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span></div>
             <button class="ib act" data-a="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copier la grille en texte</button>
             <div class="ver" id="ver"></div>
           </div>
         </span>
       </div>
     </div></div>
+      <span class="sp"></span>
+      <div class="zn" data-z="elv"><small class="znl">Élève</small><div class="znc"><div class="grp stu">
+        <span class="zm vz" title="Taille de la grille à l'écran élève"><button class="ib" data-a="vue" title="Ouvrir l'écran élève (2e fenêtre)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="1.5"/><rect x="9" y="9" width="13" height="10" rx="1.5"/></svg><span class="slab">Élève</span></button><button class="ib" data-a="vzout"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span class="zv" id="vzv"></span><button class="ib" data-a="vzin"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></span>
+        <button class="ib" data-a="frz" id="frzB" title="Figer l'écran élève : préparer sans qu'il change (F)"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="frzT"></span></button>
+        <button class="ib" data-a="kbs" id="kbsB" title="4 pianos sous la grille (montrer / cacher)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="9" rx="1.5"/><path d="M12 3v9"/><rect x="3" y="15" width="18" height="6" rx="1"/><path d="M7.5 15v3.5M12 15v3.5M16.5 15v3.5"/></svg><span class="t2">Pianos</span></button>
+        <button class="ib" data-a="vhide" id="vhB" title="Montrer ou cacher la grille à l'écran élève (H)"><svg viewBox="0 0 24 24" id="vhI"></svg><span id="vhT"></span></button>
+      </div></div></div>
     </div>
     <div class="stage"><div class="sheet" id="sheet"></div>
     <div class="ctx hid" id="ctx"></div>
@@ -503,12 +499,16 @@ body.dark.viewer .bars{background:#16191e}
     <div class="deck" id="pan">
     <section class="box" style="--c:var(--c1)">
       <header><i><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>Accords
-        <div class="seg" id="src" style="margin-left:auto">
+        <div class="seg" id="src" style="margin-left:6px">
           <button data-v="ench">Enchaînements</button>
           <button data-v="qual">Accords seuls</button>
           <button data-v="deg">Degrés</button>
           <button data-v="gam">Gammes</button>
-        </div></header>
+        </div>
+        <button class="ib go sgo" data-a="gen" title="Nouvelle grille (Espace)">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Nouvelle grille</span>
+      </button></header>
+      <div class="asub"><div class="aleft">
       <div id="ench">
         <div class="lab">Enchaînement</div>
         <div class="pills" id="type"></div>
@@ -521,8 +521,8 @@ body.dark.viewer .bars{background:#16191e}
         <div class="pills" id="deg"></div>
       </div>
       <div id="qual" class="hid">
-        <div class="ftabs" id="ftabs"></div>
-        <div class="pills fchips" id="quals"></div>
+        <div class="ftabs qtri" id="ftabs"></div>
+        <div class="qrows" id="quals"></div>
         <div class="lab">Dans chaque tonalité <span class="tot" id="qtot"></span></div>
         <div class="seg" id="qmode">
           <button data-v="mix" title="Chaque tonalité reçoit un des accords choisis, au hasard">Un des accords, au hasard</button>
@@ -532,23 +532,29 @@ body.dark.viewer .bars{background:#16191e}
       <div id="dgs" class="hid">
         <div class="line"><span>Degrés</span><div class="pills" id="tdeg"></div></div>
         <div class="line"><span>Accords</span><div class="seg" id="tq"><button data-v="3">Triades</button><button data-v="4">Tétrades</button></div></div>
-        <div class="line"><span>Afficher</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1" title="Chiffres romains">Romains</button><button data-v="2">Les deux</button></div></div>
         <div class="line"><span>Départ</span><div class="seg" id="tI"><button data-v="1">Sur le I</button><button data-v="0">Au hasard</button></div></div>
       </div>
       <div id="gam" class="hid">
-        <div class="ftabs" id="gtabs"></div>
-        <div class="pills fchips" id="gams"></div>
-
+                <div class="gtab" id="gams"></div>
       </div>
+      </div>
+      <div class="aright">
+        <div class="lab">Tonalités <span><a data-a="kall">Toutes</a> · <a data-a="knone">Aucune</a></span></div>
+        <div class="kb" id="keys"></div>
+        <div class="hasd"><div class="lab">Hasard</div>
+        <div class="line"><span>Cohérence</span><button class="sw" id="coh" title="Enchaîner les accords de façon logique"></button></div>
+        <div class="line col"><span>Un accord peut revenir</span>
+        <div class="seg" id="rep">
+          <button data-v="oui">Oui</button>
+          <button data-v="ligne">Pas dans la ligne</button>
+          <button data-v="non">Jamais</button>
+        </div>
+      </div></div>
+      </div></div>
     </section>
 
-    <section class="box" style="--c:var(--c2)">
-      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v10M13 4v10M8 14v6M13 14v6M18 14v6"/></svg></i>Tonalités <span><a data-a="kall">Toutes</a> · <a data-a="knone">Aucune</a></span></header>
-      <div class="kb" id="keys"></div>
-    </section>
-
-    <section class="box" style="--c:var(--c3)">
-      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg></i>Grille</header>
+    <section class="box fbox" style="--c:var(--c3)">
+      <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg></i>Forme</header>
       <div class="line"><span>Forme</span>
         <div class="seg" id="form">
           <button data-v="libre">Libre</button>
@@ -583,16 +589,39 @@ body.dark.viewer .bars{background:#16191e}
       </div>
     </section>
 
-    <section class="box" style="--c:var(--c4)">
-      <header><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg></i>Hasard</header>
-      <div class="line"><span>Cohérence</span><button class="sw" id="coh" title="Enchaîner les accords de façon logique"></button></div>
-      <div class="line col"><span>Un accord peut revenir</span>
-        <div class="seg" id="rep">
-          <button data-v="oui">Oui</button>
-          <button data-v="ligne">Pas dans la ligne</button>
-          <button data-v="non">Jamais</button>
+    <section class="box gbox" style="--c:var(--c3)">
+      <header><i><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></i>Liste</header>
+        <div class="lab">Combien <span class="tot" id="gtot"></span></div>
+        <div class="seg" id="gnb">
+          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité choisie">Toutes</button>
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
         </div>
-      </div>
+        <div class="lab">Montrer à l'élève</div>
+        <div class="seg" id="gone">
+          <button data-v="0">Toutes d'un coup</button>
+          <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
+        </div>
+    </section>
+
+    <section class="box vbox" style="--c:var(--c4)">
+      <header><i><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg></i>Affichage</header>
+      <div class="line"><span>Style</span><div class="seg" id="look" style="--c:var(--ac)">
+              <button data-v="cases">Cases</button>
+              <button data-v="mesures">Mesures</button>
+            </div></div>
+      <div class="line"><span>Sous les accords</span><div class="seg" id="bv" style="--c:var(--ac)"><button data-v="">Rien</button><button data-v="sl" title="Slash"><svg viewBox="0 0 40 16"><path d="M5 14 9 2M15 14l4-12M25 14l4-12M35 14l4-12"/></svg></button><button data-v="t" title="Temps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/></svg></button><button data-v="tc" title="Temps et contretemps"><svg viewBox="0 0 40 16"><path d="M4 2v12M14 6v8M24 4v10M34 6v8"/><path d="M9 10v4M19 10v4M29 10v4M39 10v4" stroke-width="1.2"/></svg></button></div></div>
+      <div class="line trl"><span>Degrés</span><div class="seg" id="trom"><button data-v="0">Accords</button><button data-v="1" title="Chiffres romains">Romains</button><button data-v="2">Les deux</button></div></div>
+      <div class="line"><span>N° de mesure</span><div class="seg" id="nums" style="--c:var(--ac)">
+              <button data-v="0">Aucun</button>
+              <button data-v="p">Petits</button>
+              <button data-v="m">Moyens</button>
+              <button data-v="g">Gros</button>
+            </div></div>
+      <div class="line"><span>Chiffre</span><div class="seg" id="ts" style="--c:var(--ac)">
+              <button data-v="">Aucun</button><button data-v="2/4">2/4</button><button data-v="3/4">3/4</button><button data-v="4/4">4/4</button><button data-v="5/4">5/4</button><button data-v="6/8">6/8</button><button data-v="12/8">12/8</button>
+            </div></div>
+      <div class="vtg"><label>Couleur par tonalité <button class="sw" id="kcol"></button></label><label>Pointeur <span class="pcs" id="pcs"></span></label>
+      <label>Sombre · mon écran <button class="sw" id="dark"></button></label><label>Sombre · élève <button class="sw" id="vdark"></button></label></div>
     </section>
 
     <section class="box pbox" style="--c:var(--c2)">
@@ -614,19 +643,6 @@ body.dark.viewer .bars{background:#16191e}
       <div class="line klst"><span>Accord</span><div class="seg" id="kq"></div></div>
     </section>
 
-    <section class="box gbox" style="--c:var(--c3)">
-      <header><i><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg></i>Liste</header>
-        <div class="lab">Combien <span class="tot" id="gtot"></span></div>
-        <div class="seg" id="gnb">
-          <button data-v="all" title="Chaque gamme choisie, dans chaque tonalité choisie">Toutes</button>
-          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button>
-        </div>
-        <div class="lab">Montrer à l'élève</div>
-        <div class="seg" id="gone">
-          <button data-v="0">Toutes d'un coup</button>
-          <button data-v="1" title="→ ou clic = la suivante, ← = cacher la dernière">Une à la fois</button>
-        </div>
-    </section>
     </div>
   </section>
 </div>
@@ -667,6 +683,15 @@ const QFAM = [
   ['Dim. / aug.', [['°','°'],['°7','°7'],['°(Maj7)','°(Maj7)'],['mi7(♭5)','mi7(♭5)'],['mi9(♭5)','mi9(♭5)'],['mi11(♭5)','mi11(♭5)'],['+','+'],['+7','+7'],['+(Maj7)','+(Maj7)'],['+9','+9']]],
 ];
 const QUALS = QFAM.flatMap(f => f[1]);
+/* Accords seuls, rangés comme dans les livres de Charles : par triade, puis 6 / 7e / extensions */
+const QTRI = [
+  ['M', 'Triade majeure', [['Triade', ['', 'add9']], ['6', ['6', '6/9', '6/9(♯11)']], ['Maj7', ['Maj7', 'Maj9', 'Maj13', 'Maj7(♯11)', 'Maj9(♯11)', 'Maj13(♯11)']], ['7', ['7', '9', '13', '7(♯11)', '9(♯11)', '13(♯11)', '7(♭5)', '9(♭5)']], ['7 alt.', ['7(♭9)', '7(♯9)', '13(♭9)', '13(♯9)', '7(♭13)', '7(♭9,♭13)', '7(♯9,♭13)', '7(♭9,♯9)', '7(♭9,♯11)', '7alt']]]],
+  ['mi', 'Triade mineure', [['Triade', ['mi', 'mi(add9)']], ['6', ['mi6', 'mi6/9', 'mi(♭6)']], ['Maj7', ['mi(Maj7)', 'mi9(Maj7)']], ['7', ['mi7', 'mi9', 'mi11', 'mi13', 'mi7(♭9)']]]],
+  ['°', 'Triade diminuée', [['Triade', ['°']], ['7', ['mi7(♭5)', 'mi9(♭5)', 'mi11(♭5)']], ['°7', ['°7']], ['Maj7', ['°(Maj7)']]]],
+  ['+', 'Triade augmentée', [['Triade', ['+']], ['Maj7', ['+(Maj7)', 'Maj7(♯5)', 'Maj9(♯5)']], ['7', ['+7', '7(♯5)', '9(♯5)', '+9']]]],
+  ['sus', 'Sans tierce', [['Triade', ['sus2', 'sus4']], ['Maj7', ['Maj7sus4']], ['7', ['7sus4', '7sus2', '9sus4', '13sus4', '7sus4(♭9)', '13sus4(♭9)']]]],
+];
+const QTRI_ALL = t => QTRI[t][2].flatMap(r => r[1]);
 /* Gammes : [code, nom dans le titre, bouton] */
 /* Gammes et modes, par famille : [code, titre montré à l'élève, bouton, mineure ? (C♯ plutôt que D♭)] */
 const GFAM = [
@@ -676,6 +701,10 @@ const GFAM = [
   ['Autres', [['pmaj','pentatonique majeure','Penta. majeure',0],['pmin','pentatonique mineure','Penta. mineure',1],['ton','par tons','Par tons',0],['dht','diminuée demi-ton–ton','Dim. ½ – 1',0],['dth','diminuée ton–demi-ton','Dim. 1 – ½',0]]],
 ];
 const GAMS = GFAM.flatMap(f => f[1]);
+/* Gammes en tableau : une rangée par famille, une colonne par degré ; noms courts (nom complet au survol) */
+const GROW = ['Maj.', 'Mél.', 'Harm.', 'Autres'];
+const GSHORT = { maj:'Ion', dor:'Dor', phr:'Phr', lyd:'Lyd', mix:'Mixo', eol:'Éol', loc:'Loc', mm:'mi mél', dorb2:'Dor♭2', lydaug:'Lyd+', lyddom:'Lyd dom', mixb6:'Mixo♭6', locn2:'Loc♮2', alt:'Alt',
+  mh:'mi harm', locn6:'Loc♮6', ionaug:'Ion+', dors4:'Dor♯4', phrdom:'Phr dom', lyds2:'Lyd♯2', sld:'SupLoc°', pmaj:'Penta M', pmin:'Penta m', ton:'Tons', dht:'Dim ½-1', dth:'Dim 1-½' };
 const SOLF = LET;
 /* Degrés d'une tonalité majeure : [libellé, pas de lettre, demi-tons, triade, tétrade] */
 const TDEG = [['I',0,0,'','Maj7'],['ii',1,2,'mi','mi7'],['iii',2,4,'mi','mi7'],['IV',3,5,'','Maj7'],['V',4,7,'','7'],['vi',5,9,'mi','mi7'],['vii',6,11,'°','mi7(♭5)']];
@@ -716,7 +745,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '0.94';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '0.95';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1339,11 +1368,12 @@ function paint() {
   const on = degOn(), T = TYPES[S.type];
   document.getElementById('deg').innerHTML = T.d.map((d, i) => `<button class="pill${on[i] ? ' on' : ''}" data-d="${i}">${d[0]} <span class="q">${d[3].replace(/\(b(\d)\)/g, '(♭$1)')}</span></button>`).join('');
   document.getElementById('togG').classList.toggle('hid', on.filter(Boolean).length < 2);
-  const ft = S.ftab || 0, F = QFAM[ft][1];
-  document.getElementById('ftabs').innerHTML = QFAM.map((f, fi) => { const n = f[1].filter(q => S.quals.includes(q[0])).length;
-    return `<button class="${fi === ft ? 'on' : ''}" data-ft="${fi}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
-  document.getElementById('quals').innerHTML = F.map(q => `<button class="pill${S.quals.includes(q[0]) ? ' on' : ''}" data-q="${q[0]}">${q[1]}</button>`).join('') +
-    `<button class="pill all" data-fam="${ft}">${F.every(q => S.quals.includes(q[0])) ? 'Aucun' : 'Tous'}</button>`;
+  const ft = Math.min(S.ftab || 0, QTRI.length - 1), FA = QTRI_ALL(ft);
+  document.getElementById('ftabs').innerHTML = QTRI.map((f, fi) => { const n = QTRI_ALL(fi).filter(q => S.quals.includes(q)).length;
+    return `<button class="${fi === ft ? 'on' : ''}" data-ft="${fi}" title="${f[1]}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
+  document.getElementById('quals').innerHTML = QTRI[ft][2].map(([lab, qs]) => `<span class="ql">${lab}</span><div class="qc">` +
+    qs.map(q => `<button class="${S.quals.includes(q) ? 'on' : ''}" data-q="${q}">${q === '' ? 'M' : q}</button>`).join('') + '</div>').join('') +
+    `<span></span><div class="qc"><button class="all" data-fam="${ft}">${FA.every(q => S.quals.includes(q)) ? 'Aucun' : 'Tous'}</button></div>`;
   const nk = S.keys.length, nq = QUALS.filter(q => S.quals.includes(q[0])).length;
   document.getElementById('qtot').textContent = nk && nq ? '= ' + (S.qmode === 'all' ? nk * nq : nk) + ' accords' : '';
   document.body.classList.toggle('nodeck', !!S.nodeck);
@@ -1351,14 +1381,12 @@ function paint() {
   document.getElementById('ench').classList.toggle('hid', S.src !== 'ench');
   document.getElementById('qual').classList.toggle('hid', S.src !== 'qual');
   document.getElementById('gam').classList.toggle('hid', S.src !== 'gam');
-  document.getElementById('dgs').classList.toggle('hid', S.src !== 'deg');
+  document.getElementById('dgs').classList.toggle('hid', S.src !== 'deg'); document.querySelector('.trl').classList.toggle('hid', S.src !== 'deg');
   const ton = tdegOn();
   document.getElementById('tdeg').innerHTML = TDEG.map((d, i) => `<button class="pill${ton[i] ? ' on' : ''}" data-td="${i}" title="${d[0]} ${S.tq === '4' ? d[4] : d[3]}">${d[0]}${S.tq === '4' ? (/♭5/.test(d[4]) ? 'ø' : '') : d[3] === '°' ? '°' : ''}</button>`).join('');
-  const gt = S.gtab || 0, GF = GFAM[gt][1];
-  document.getElementById('gtabs').innerHTML = GFAM.map((f, fi) => { const n = f[1].filter(g => S.gams.includes(g[0])).length;
-    return `<button class="${fi === gt ? 'on' : ''}" data-gt="${fi}">${f[0]}${n ? `<i>${n}</i>` : ''}</button>`; }).join('');
-  document.getElementById('gams').innerHTML = GF.map(g => `<button class="pill${S.gams.includes(g[0]) ? ' on' : ''}" data-g="${g[0]}">${g[2]}</button>`).join('') +
-    `<button class="pill all" data-gfam="${gt}">${GF.every(g => S.gams.includes(g[0])) ? 'Aucun' : 'Tous'}</button>`;
+  document.getElementById('gams').innerHTML = '<span></span>' + [1, 2, 3, 4, 5, 6, 7].map(n => `<span class="gn">${n}</span>`).join('') +
+    GFAM.map((f, fi) => `<button class="gl0" data-gfam="${fi}" title="Toute la famille : ${f[0]}">${GROW[fi]}</button>` +
+      [0, 1, 2, 3, 4, 5, 6].map(i => { const g = f[1][i]; return g ? `<button class="${S.gams.includes(g[0]) ? 'on' : ''}" data-g="${g[0]}" title="${g[2]}">${GSHORT[g[0]] || g[2]}</button>` : '<span></span>'; }).join('')).join('');
   const ng = S.gams.length;
   document.getElementById('gtot').textContent = S.gnb === 'all' && nk && ng ? '= ' + nk * ng + ' gammes' : '';
   document.body.classList.toggle('gm', S.src === 'gam' && (S.view || 'grille') === 'grille');
@@ -1399,6 +1427,8 @@ function paint() {
 }
 document.getElementById('pan').addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.a === 'gen') { act.gen(); return; }
+  if (t.closest('.vbox')) return;
   if (t.dataset.ft) { S.ftab = +t.dataset.ft; save(); paint(); return; }
   if (t.dataset.gt) { S.gtab = +t.dataset.gt; save(); paint(); return; }
   const NBS = [1, 2, 4, 6, 8, 10, 12, 16, 24, 32], LETS = 'ABCDEFGH';
@@ -1417,7 +1447,7 @@ document.getElementById('pan').addEventListener('click', e => {
   if (t.dataset.k) { const k = t.dataset.k; S.keys = S.keys.includes(k) ? S.keys.filter(x => x !== k) : S.keys.concat(k); }
   else if (t.dataset.t) S.type = t.dataset.t;
   else if (t.dataset.d) { const on = degOn(); on[+t.dataset.d] = !on[+t.dataset.d]; S.deg = Object.assign({}, S.deg, { [S.type]: on }); save(); paint(); rebuild(); return; }
-  else if (t.dataset.fam) { const f = QFAM[+t.dataset.fam][1].map(q => q[0]), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
+  else if (t.dataset.fam) { const f = QTRI_ALL(+t.dataset.fam), all = f.every(q => S.quals.includes(q)); S.quals = S.quals.filter(q => !f.includes(q)).concat(all ? [] : f); }
   else if (t.dataset.td) { const on = tdegOn(); on[+t.dataset.td] = !on[+t.dataset.td]; S.tdeg = on; }
   else if (t.dataset.gfam) { const f = GFAM[+t.dataset.gfam][1].map(g => g[0]), all = f.every(g => S.gams.includes(g)); S.gams = S.gams.filter(g => !f.includes(g)).concat(all ? [] : f); }
   else if (t.dataset.g) { const g = t.dataset.g; S.gams = S.gams.includes(g) ? S.gams.filter(x => x !== g) : S.gams.concat(g); }
@@ -1429,12 +1459,13 @@ document.getElementById('pan').addEventListener('click', e => {
   save(); paint(); generate();
 });
 
-document.getElementById('pop').addEventListener('click', e => {
+document.querySelector('.vbox').addEventListener('click', e => {
   const pc = e.target.closest('[data-pc]'); if (pc) { S.pcol = pc.dataset.pc; save(); paint(); send(stateMsg()); return; }
   const t = e.target.closest('.sw'); if (!t) return;
   S[t.id] = !S[t.id]; save(); paint(); if (cur) render();
 });
 document.addEventListener('mousedown', e => { if (!e.target.closest('.gearW')) document.getElementById('pop').classList.add('hid'); });
+if (QTRI.flatMap((_, i) => QTRI_ALL(i)).sort().join('|') !== QUALS.map(q => q[0]).sort().join('|')) console.warn('QTRI ≠ banque d’accords');
 /* ======================= barre du haut ======================= */
 let timer = null, beat = 0, totalBars = 0;
 function stop() {
