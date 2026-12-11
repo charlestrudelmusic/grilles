@@ -817,7 +817,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.17';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.18';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1348,8 +1348,8 @@ function render() {
   if (!cur) { sh.innerHTML = `<div class="empty">Choisissez au moins une tonalité et ${S.src === 'gam' ? 'une gamme' : 'un accord'}.</div>`; return; }
   if (cur.gl) {
     const gx = S.gshw || {};
-    sh.innerHTML = `<ol class="gl${gx.st || gx.kb ? ' gx' : ''}">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${i < cur.shown ? '' : 'off'}"><i>${i + 1}.</i><span class="gnm">${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span>${gx.st ? gStaff(c) : ''}${gx.kb ? gKeys(c) : ''}</li>`).join('')}</ol>` +
-      (VUE ? '' : `<div class="gnav"><button class="ib" data-gn="-1" title="Cacher la dernière (←)"${cur.shown ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${cur.shown} / ${cur.gl.length}</span><button class="ib go" data-gn="1" title="Montrer la suivante (→)"${cur.shown < cur.gl.length ? '' : ' disabled'}>Suivante<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`);
+    sh.innerHTML = `<ol class="gl${gx.st || gx.kb ? ' gx' : ''}">${cur.gl.map((c, i) => `<li data-gi="${i}" class="${gVis()[i] ? '' : 'off'}"><i>${i + 1}.</i><span class="gnm">${SOLF[c.n.l]}${acc(c.n.a)} <small>${(GAMS.find(g => g[0] === c.q) || [, ''])[1]}</small></span>${gx.st ? gStaff(c) : ''}${gx.kb ? gKeys(c) : ''}</li>`).join('')}</ol>` +
+      (VUE ? '' : `<div class="gnav"><button class="ib" data-gn="-1" title="Cacher la dernière montrée (←)"${cur.shown ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${cur.shown} / ${cur.gl.length}</span><button class="ib go" data-gn="1" title="Montrer la suivante (→) · ou cliquer une gamme pour la montrer / cacher"${cur.shown < cur.gl.length ? '' : ' disabled'}>Suivante<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`);
     document.getElementById('fillB').classList.add('hid'); totalBars = 0; return;
   }
   const kc = {};   // couleur par tonalité : dans l'ordre où les tonalités paraissent
@@ -1614,7 +1614,14 @@ const bpmEl = document.getElementById('bpm');
 bpmEl.value = S.bpm;
 bpmEl.onchange = () => { S.bpm = Math.min(320, Math.max(30, +bpmEl.value || 100)); bpmEl.value = S.bpm; save(); if (timer) { clearInterval(timer); timer = setInterval(tick, 60000 / S.bpm); } };
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 1400); }
-function gShow(n) { if (!cur || !cur.gl) return false; n = Math.max(0, Math.min(cur.gl.length, n)); if (n !== cur.shown) { cur = Object.assign({}, cur, { shown: n }); render(); } return true; }
+/* gammes montrées : chacune à part (clic = montrer / cacher celle-là) ; ord = l'ordre où elles ont été montrées, pour ← */
+function gVis() { return cur.vis || cur.gl.map((_, i) => i < cur.shown); }
+function gSet(vis, ord) { cur = Object.assign({}, cur, { vis, ord, shown: vis.filter(Boolean).length }); render(); }
+function gShow(n) { if (!cur || !cur.gl) return false; n = Math.max(0, Math.min(cur.gl.length, n)); const v = cur.gl.map((_, i) => i < n); gSet(v, v.map((x, i) => i).filter(i => v[i])); return true; }
+function gToggle(i) { const v = gVis().slice(), o = (cur.ord || v.map((x, j) => j).filter(j => v[j])).filter(j => j !== i); v[i] = !v[i]; if (v[i]) o.push(i); gSet(v, o); }
+function gStep(d) { if (!cur || !cur.gl) return; const v = gVis().slice(), o = (cur.ord || v.map((x, j) => j).filter(j => v[j])).slice();
+  if (d > 0) { const i = v.indexOf(false); if (i < 0) return; v[i] = true; o.push(i); } else { const i = o.pop(); if (i == null) return; v[i] = false; }
+  gSet(v, o); }
 const act = {
   gen: () => { const was = !!timer; generate(); if (was) { beat = 0; } },
   back: () => { if (VUE) { bc && bc.postMessage({ t: 'undo' }); return; } if (!hist.length) return; const h = hist.pop();
@@ -1734,8 +1741,8 @@ sheetEl.addEventListener('dragend', () => { document.querySelectorAll('.drg,.ove
 sheetEl.addEventListener('dragover', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== h && x.classList.remove('over')); h.classList.add('over'); });
 sheetEl.addEventListener('drop', e => { const h = e.target.closest('.h'); if (!h || !drag) return; e.preventDefault(); swapSlots(+drag.dataset.p, +drag.dataset.s, +h.dataset.p, +h.dataset.s); });
 document.getElementById('sheet').addEventListener('click', e => {
-  const gn = e.target.closest('[data-gn]'); if (gn) { gShow(cur.shown + +gn.dataset.gn); return; }
-  const gi = e.target.closest('.gl li'); if (gi) { if (!VUE) { const i = +gi.dataset.gi; gShow(i < cur.shown ? i : i + 1); } return; }
+  const gn = e.target.closest('[data-gn]'); if (gn) { gStep(+gn.dataset.gn); return; }
+  const gi = e.target.closest('.gl li'); if (gi) { if (!VUE) gToggle(+gi.dataset.gi); return; }
   const b = e.target.closest('.mini');
   if (!b && (e.metaKey || e.ctrlKey || e.shiftKey) && !hlMode) { const m = e.target.closest('.m'); if (m && !m.classList.contains('edit')) selClick(m, e.shiftKey); return; }
   if (!b && sel.length) { sel = []; selLast = null; paintSel(); }
@@ -1770,7 +1777,7 @@ document.addEventListener('keydown', e => {
     if (S.pdf && (e.key === '0' || (e.key === 'Escape' && (S.pdf.zoom || 1) !== 1))) { S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); return; }
     if (/^[srSR]$/.test(e.key) || e.key === 'Enter') return;
   }
-  if (S.view !== 'pdf' && cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gShow(cur.shown + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)); return; }
+  if (S.view !== 'pdf' && cur && cur.gl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); gStep(e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1); return; }
   if (S.view !== 'pdf' && cur && cur.gl && /^[srlSRL]$/.test(e.key)) return;
   if (e.code === 'Space') { e.preventDefault(); act.gen(); }
   else if (e.key === 'ArrowLeft') act.back();
