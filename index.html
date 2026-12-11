@@ -296,7 +296,7 @@ body.pm .sheet,body.pm #ctx,body.pm #pan .box:not(.pbox),body.pm [data-a="gen"],
 .pfr canvas{display:none;flex:none;margin:auto}
 .pwrap{position:relative;flex:none;margin:auto;line-height:0}.pfr #pcv{margin:0}
 #pink{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
-body.ptool #pink{pointer-events:auto;cursor:crosshair;touch-action:none}body[data-pt="sel"] #pink{cursor:default}body[data-pt="zm"] #pink{cursor:zoom-in}
+body.ptool #pink{pointer-events:auto;cursor:crosshair;touch-action:none}body[data-pt="sel"] #pink{cursor:default}body[data-pt="zm"] #pink{cursor:crosshair}
 .pshk{display:inline-flex;gap:1px;background:var(--soft);border-radius:8px;padding:2px;margin-right:4px}.pshk button{border:0;background:transparent;border-radius:6px;width:28px;height:26px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}.pshk button.on{background:var(--card);box-shadow:0 1px 3px #0002;color:var(--ac)}.pshk svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}body[data-pt="txt"] #pink{cursor:text}
 .pcsel{position:absolute;display:none;outline:2px solid var(--ac);pointer-events:none}.pcsel i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--ac);border-radius:3px;pointer-events:auto;margin:-7px}
 .pcsel [data-ph="tl"]{left:0;top:0;cursor:nwse-resize}.pcsel [data-ph="tr"]{right:0;top:0;margin:-7px -7px 0 0;cursor:nesw-resize}.pcsel [data-ph="bl"]{left:0;bottom:0;margin:0 0 -7px -7px;cursor:nesw-resize}.pcsel [data-ph="br"]{right:0;bottom:0;margin:0 -7px -7px 0;cursor:nwse-resize}
@@ -499,7 +499,7 @@ body.dark.viewer .bars{background:#16191e}
         <button class="ib" data-a="hl" id="hlB" title="Surligner les accords à jouer (S) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span><i class="hsw"></i></button>
         <button class="ib" data-a="rep" id="repB" title="Reprise (R) · ⌘-clic sur des mesures d'abord, ou glisser"><svg viewBox="0 0 32 24" class="rpi"><path d="M3 4v16" stroke-width="2.8"/><path d="M7.5 4v16" stroke-width="1.4"/><circle cx="11.5" cy="9.5" r="1.4"/><circle cx="11.5" cy="14.5" r="1.4"/><circle cx="20.5" cy="9.5" r="1.4"/><circle cx="20.5" cy="14.5" r="1.4"/><path d="M24.5 4v16" stroke-width="1.4"/><path d="M29 4v16" stroke-width="2.8"/></svg><span class="t2">Reprise</span></button>
         <button class="ib" data-a="ptr" id="ptrB" title="Pointeur : la mesure sous la souris s'allume, aussi chez l'élève (L)"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span class="t2">Pointeur</span></button>
-        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Zoom : encadrer ce qu’on veut montrer (chez l’élève aussi) ; un clic = page entière"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></svg><span class="t2">Zoom</span></button><button class="ib" data-pt="pick" title="Sélection : cliquer sur une annotation ou encadrer plusieurs ; glisser = déplacer, coins = agrandir, ⌫ = effacer"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M3 13v-2M3 16v4h4M11 3h2M17 3h4v4" stroke-dasharray="0"/><path d="M12 12l8 3-3.5 1.5L15 20z"/></svg><span class="t2">Sélection</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer la page, ou revenir au PDF d’origine"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
+        <span class="pmo ptools" id="ptools"><button class="ib" data-pt="zm" title="Ce que l’élève voit : encadrer une partie, l’élève ne voit qu’elle (en grand) ; chez moi, le reste s’assombrit. Un clic = toute la page"><svg viewBox="0 0 24 24"><path d="M3 8V4h5M16 4h5v4M21 16v4h-5M8 20H3v-4"/><path d="M7 12s2-3.5 5-3.5 5 3.5 5 3.5-2 3.5-5 3.5S7 12 7 12z"/><circle cx="12" cy="12" r="1.3"/></svg><span class="t2">Cadre élève</span></button><button class="ib" data-pt="pick" title="Sélection : cliquer sur une annotation ou encadrer plusieurs ; glisser = déplacer, coins = agrandir, ⌫ = effacer"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M3 13v-2M3 16v4h4M11 3h2M17 3h4v4" stroke-dasharray="0"/><path d="M12 12l8 3-3.5 1.5L15 20z"/></svg><span class="t2">Sélection</span></button><button class="ib" data-pt="pen" title="Crayon"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="t2">Crayon</span></button><button class="ib" data-pt="hl" title="Surligneur"><svg viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="t2">Surligner</span></button><button class="ib" data-pt="shp" title="Formes : flèche, ligne, rectangle, ellipse (au crayon : tenir à la fin du trait = forme redressée)"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="9" height="9" rx="1"/><circle cx="16" cy="8" r="5"/></svg><span class="t2">Formes</span></button><button class="ib" data-pt="txt" title="Texte : cliquer sur la page, écrire, Entrée"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M9 19h6"/></svg><span class="t2">Texte</span></button><button class="ib" data-pt="er" title="Gomme : efface les morceaux de traits touchés"><svg viewBox="0 0 24 24"><path d="M7 20h11M4 15l8-8 6 6-5 5H8z"/></svg><span class="t2">Gomme</span></button><button class="ib" id="pund" title="Annuler (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="ib" id="pclr" title="Effacer la page, ou revenir au PDF d’origine"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button class="ib" id="peye" title="Cacher / montrer les annotations (aussi chez l’élève)"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" class="pslash"/></svg></button></span>
         <span class="playw"><button class="ib" data-a="play" id="play" title="Démarrer / arrêter (Entrée)"><svg viewBox="0 0 24 24" id="playI"><path d="M7 4v16l13-8z"/></svg></button><span class="bpm"><input id="bpm" type="number" min="30" max="320">bpm</span><span class="dots" id="dots"><i></i><i></i><i></i><i></i></span></span>
       </div></div></div>
       <div class="zn pmo" data-z="pdf"><small class="znl">PDF</small><div class="znc"><div class="grp" id="ptools2"><button class="ib" data-pt="wh" title="Cacher (blanc) : glisser un rectangle pour cacher une partie"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 10h8M8 14h5" stroke-dasharray="2 2"/></svg><span class="t2">Cacher</span></button><button class="ib" data-pt="sel" title="Déplacer une partie du PDF : l’encadrer, puis la glisser ou l’agrandir par les coins (⌫ = remettre)"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 12h6M12 9v6"/></svg><span class="t2">Déplacer</span></button></div></div></div>
@@ -785,7 +785,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.11';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.12';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1837,7 +1837,8 @@ async function pdfDraw() {
   const pg = Math.min(Math.max(1, P.page || 1), d.numPages), page = await d.getPage(pg);
   if (n !== pdrawN) return;
   const fw = fr.clientWidth, fh = fr.clientHeight, v1 = page.getViewport({ scale: 1 });
-  const sc = (P.fit === 'width' ? fw / v1.width : Math.min(fw / v1.width, fh / v1.height)) * (P.zoom || 1), dpr = devicePixelRatio || 1;
+  const s0 = P.fit === 'width' ? fw / v1.width : Math.min(fw / v1.width, fh / v1.height), F = VUE && P.frame;
+  const sc = F ? Math.min(fw / (F.w * v1.width), fh / (F.h * v1.height)) : s0 * (P.zoom || 1), dpr = devicePixelRatio || 1;   // cadre élève : la partie choisie, en grand
   const vp = page.getViewport({ scale: sc * dpr }), off = document.createElement('canvas');
   off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
   if (prTask) try { prTask.cancel(); } catch (e) {}
@@ -1864,6 +1865,8 @@ function pdfNav() {
   document.querySelectorAll('.pnav [data-pg]').forEach(b => { b.disabled = !pNum || (+b.dataset.pg < 0 ? (P.page || 1) <= 1 : (P.page || 1) >= pNum); });
 }
 function pdfScroll() { const fr = document.getElementById('pfr'), P = S.pdf || {}; pScrolling = true;
+  if (VUE && P.frame) { const cv = document.getElementById('pcv'), cw = parseFloat(cv.style.width) || 0, ch = parseFloat(cv.style.height) || 0, F = P.frame;
+    fr.scrollLeft = (F.x + F.w / 2) * cw - fr.clientWidth / 2; fr.scrollTop = (F.y + F.h / 2) * ch - fr.clientHeight / 2; setTimeout(() => { pScrolling = false; }, 50); return; }
   fr.scrollLeft = (P.sx || 0) * (fr.scrollWidth - fr.clientWidth); fr.scrollTop = (P.sy != null ? P.sy : P.sf || 0) * (fr.scrollHeight - fr.clientHeight);
   setTimeout(() => { pScrolling = false; }, 50); }
 /* zoom : boutons, + − 0, ou pincer sur le trackpad (autour du point sous les doigts) */
@@ -1880,7 +1883,7 @@ function pdfZoom(nz, cx, cy) {
 function pdfPage(d) {
   if (!S.pdf || !pNum) return;
   const p = Math.min(pNum, Math.max(1, (S.pdf.page || 1) + d)); if (p === S.pdf.page) return;
-  S.pdf = Object.assign({}, S.pdf, { page: p, sx: 0, sy: 0 });
+  S.pdf = Object.assign({}, S.pdf, { page: p, sx: 0, sy: 0, frame: null });
   S.precent = (S.precent || []).map(r => r.id === S.pdf.id ? Object.assign({}, r, { page: p }) : r);
   save(); pdfShow();
 }
@@ -1923,7 +1926,7 @@ function pdfDot(m) {
 var pPick = [], pTool = null, pSel = -1, pHist = [], pSendT = 0, pSaveT = 0, pViewList = [], pDrag = null;
 const PT_COLS = { shp: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'], pen: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'], hl: ['#ffe14d', '#7ee081', '#ff8fc8', '#7cc4ff', '#ffb35c'], txt: ['#e5484d', '#2f6fdc', '#2fbf71', '#1c2230', '#ff8a00', '#9b51e0'] };
 const PT_W = { shp: [1, 16, 3], pen: [1, 16, 3], hl: [5, 60, 18], txt: [10, 90, 30], er: [4, 90, 20] };   // min, max, départ
-const PT_NAMES = { pick: 'Sélection', zm: 'Zoom', shp: 'Formes', pen: 'Crayon', hl: 'Surligneur', txt: 'Texte', wh: 'Blanc', er: 'Gomme', sel: 'Découper' };
+const PT_NAMES = { pick: 'Sélection', zm: 'Cadre élève', shp: 'Formes', pen: 'Crayon', hl: 'Surligneur', txt: 'Texte', wh: 'Blanc', er: 'Gomme', sel: 'Découper' };
 function r4(v) { return Math.round(v * 10000) / 10000; }
 function ptSet(t) { S.ptool = S.ptool || {}; if (!S.ptool[t]) S.ptool[t] = { c: (PT_COLS[t] || [''])[0], w: PT_W[t] ? PT_W[t][2] : 0 }; return S.ptool[t]; }
 function pKey() { return S.pdf && S.pdf.id ? S.pdf.id : null; }
@@ -1962,12 +1965,20 @@ function pDrawOne(g, a, W, H) {
   }
 }
 /* l'ordre : blancs et découpes d'abord (sous tout), puis les traits */
+function pFrameDraw(g, W, H) {
+  const f = S.pdf && S.pdf.frame; if (!f) return;
+  const x = f.x * W, y = f.y * H, w = f.w * W, h = f.h * H;
+  g.save(); g.fillStyle = VUE ? getComputedStyle(document.body).backgroundColor : 'rgba(10,14,22,.55)';
+  g.beginPath(); g.rect(0, 0, W, H); g.rect(x, y, w, h); g.fill('evenodd');
+  if (!VUE) { g.strokeStyle = '#2f80ed'; g.lineWidth = Math.max(2, W / 400); g.strokeRect(x, y, w, h); }
+  g.restore();
+}
 function pinkDraw() {
   const ink = document.getElementById('pink'), cv = document.getElementById('pcv'); if (!ink) return;
   if (cv.style.display === 'none' || !cv.width) { ink.width = 1; ink.height = 1; return; }
   if (ink.width !== cv.width || ink.height !== cv.height) { ink.width = cv.width; ink.height = cv.height; }
   const g = ink.getContext('2d'), W = ink.width, H = ink.height; g.clearRect(0, 0, W, H);
-  if (VUE ? false : S.pannHide) return;
+  if (VUE ? false : S.pannHide) { pFrameDraw(g, W, H); return; }
   const L = VUE ? pViewList || [] : pList(), cuts = L.filter(a => a.t === 'cut');
   g.fillStyle = '#fff';
   L.forEach(a => { if (a.t === 'wh') g.fillRect(a.x * W, a.y * H, a.w * W, a.h * H); });
@@ -1978,6 +1989,7 @@ function pinkDraw() {
     g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#0003'; g.lineWidth = 1;
     L.forEach(a => { if (a.t === 'wh' || a.t === 'cut') g.strokeRect(a.x * W + .5, a.y * H + .5, a.w * W, a.h * H); }); g.restore();
   }
+  pFrameDraw(g, W, H);
   if (!VUE && pDrag && pDrag.box) { const b = pDrag.box; g.save(); g.setLineDash([6, 4]); g.strokeStyle = '#2f6fdc'; g.lineWidth = 2; g.strokeRect(b.x * W, b.y * H, b.w * W, b.h * H); g.restore(); }
 }
 function pBox(a) {
@@ -2042,7 +2054,7 @@ function pResetMenu(btn) {
   m.addEventListener('click', ev => { const c = ev.target.closest('[data-r]'); if (!c) return; m.remove(); removeEventListener('pointerdown', close, true);
     if (c.dataset.r === 'pg') { if (pList().length) { pPush(); pSetList([]); } toast('Annotations de la page effacées (⌘Z pour les remettre)'); }
     else { const k = pKey(); if (!k) return; S.pann = S.pann || {}; pHist.push({ k, all: JSON.stringify(S.pann[k] || {}) }); S.pann[k] = {};
-      S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); toast('PDF d’origine (⌘Z pour remettre les annotations)'); }
+      S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0, frame: null }); save(); pdfShow(); toast('PDF d’origine (⌘Z pour remettre les annotations)'); }
     pSel = -1; pPick = []; pChanged(true); });
 }
 function pSelPaint() {
@@ -2151,8 +2163,8 @@ if (!VUE) {
       if (pTool === 'pick' && pDrag) { const b = pDrag.box, add = pDrag.add; pDrag = null;
         if (b && (b.w > 0.005 || b.h > 0.005)) { const L4 = pList(), got = L4.map((a, i) => i).filter(i => { const c = pBB(L4[i], asp); return c.x < b.x + b.w && c.x + c.w > b.x && c.y < b.y + b.h && c.y + c.h > b.y; }); pPick = add ? [...new Set(pPick.concat(got))] : got; }
         pinkDraw(); pSelPaint(); return; }
-      if (pTool === 'zm' && pDrag) { const b = pDrag.box; pDrag = null; pinkDraw(); const rr = ink.getBoundingClientRect();
-        if (b && b.w > 0.01 && b.h > 0.01) pdfBox({ x: b.x * rr.width, y: b.y * rr.height, w: b.w * rr.width, h: b.h * rr.height }); else if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { zoom: 1, sx: 0, sy: 0 }); save(); pdfShow(); }
+      if (pTool === 'zm' && pDrag) { const b = pDrag.box; pDrag = null;
+        if (S.pdf) { S.pdf = Object.assign({}, S.pdf, { frame: b && b.w > 0.01 && b.h > 0.01 ? { x: r4(b.x), y: r4(b.y), w: r4(b.w), h: r4(b.h) } : null }); save(); pinkDraw(); send(stateMsg()); }
         return; }
       if (pTool === 'shp') { const L3 = pList(), z = L3[L3.length - 1]; if (z && z.t === 'shp' && Math.abs(z.x2 - z.x1) < 0.004 && Math.abs(z.y2 - z.y1) < 0.004) L3.pop(); }
       if (pTool === 'sel' && pDrag) { const b = pDrag.box; pDrag = null;
