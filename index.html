@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:6px}
 /* réglages en bas, sur toute la largeur */
-.deck{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,.8fr) minmax(0,1.05fr);gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:316px;flex:none}
+.deck{display:grid;grid-template-columns:minmax(0,1.85fr) 290px minmax(0,1.05fr);gap:12px;padding:12px 22px 16px;border-top:1px solid var(--line);background:var(--bg);height:316px;flex:none}
 .deck .box{margin:0;overflow:auto;scrollbar-width:thin}
 body.nodeck .deck{display:none}
 #deckB.on{background:var(--soft)}
@@ -86,6 +86,15 @@ body.nodeck .deck{display:none}
 .fchips .all{border-style:dashed;color:var(--c)}
 .tot{text-transform:none;letter-spacing:0;font-size:12px;color:var(--c);font-weight:600}
 .cust{display:flex;flex-wrap:wrap;gap:5px}
+.fpick{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:9px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer;min-width:130px;justify-self:start}.fpick svg{width:14px;height:14px}
+.fpop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:8px;width:300px;display:none}.fpop.open{display:block}
+.fpop #form{display:flex;flex-direction:column;gap:2px}.fpop #form button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}.fpop #form button:hover{background:var(--soft)}.fpop #form button.on{background:color-mix(in srgb,var(--c3) 14%,transparent)}
+.fpop #form b{width:54px;flex:none}.fpop #form small{color:var(--mut)}.fper{margin-top:6px;border-top:1px solid var(--line)!important;border-radius:0 0 8px 8px!important}
+.fblk{display:flex;gap:2px;width:120px}.fblk i{height:14px;border-radius:3px;background:var(--c3);opacity:.85}.fblk i.b{background:#2f80ed}
+#custG{padding:8px 10px 4px}.flab{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.fstep{display:inline-flex;align-items:center;background:var(--soft);border-radius:9px;padding:3px;justify-self:start}.fstep button{border:0;background:transparent;color:var(--ink);width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:16px}.fstep button:hover{background:var(--card)}.fstep button:disabled{opacity:.3;cursor:default}
+.fstep input{width:52px;border:0;background:transparent;color:var(--ink);text-align:center;font:inherit;font-weight:700;font-size:15px}.fstep input:focus{outline:2px solid var(--ac);border-radius:6px;background:var(--card)}
+.fbox .seg.fhid{display:none}
 .sc{display:inline-flex;align-items:center;background:var(--soft);border-radius:9px;padding:2px;position:relative}
 .sc button{border:0;background:transparent;padding:0;border-radius:6px}
 .scl{width:26px;height:26px;background:var(--card)!important;color:var(--c);font-weight:750;box-shadow:0 1px 2px #0000001a}
@@ -582,16 +591,17 @@ body.dark.viewer .bars{background:#16191e}
 
     <section class="box fbox" style="--c:var(--c3)">
       <header><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/></svg></i>Forme</header>
-      <div class="line"><span>Forme</span>
-        <div class="seg" id="form">
-          <button data-v="libre">Libre</button>
-          <button data-v="ab">AB</button>
-          <button data-v="aba">ABA</button>
-          <button data-v="aaba">AABA</button>
-          <button data-v="perso" title="Construire ta propre forme">Perso</button>
+      <div class="line"><span>Forme</span><button class="fpick" id="fpick"><span id="fpickT"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+      <div class="fpop" id="fpop">
+        <div id="form">
+          <button data-v="libre"><b>Libre</b><span class="fblk"><i class="" style="flex:1"></i></span></button>
+          <button data-v="ab"><b>AB</b><span class="fblk"><i class="" style="flex:1"></i><i class="b" style="flex:1"></i></span></button>
+          <button data-v="aba"><b>ABA</b><span class="fblk"><i class="" style="flex:1"></i><i class="b" style="flex:1"></i><i class="" style="flex:1"></i></span></button>
+          <button data-v="aaba"><b>AABA</b><span class="fblk"><i class="" style="flex:1"></i><i class="" style="flex:1"></i><i class="b" style="flex:1"></i><i class="" style="flex:1"></i></span></button>
+          <button data-v="perso" class="fper"><b>Perso</b><small>tes propres sections</small></button>
         </div>
+        <div id="custG"><small class="flab">Sections (mesures de chacune)</small><div class="cust" id="cust"></div></div>
       </div>
-      <div class="line" id="custG"><span>Sections</span><div class="cust" id="cust"></div></div>
       <div class="line" id="linesG"><span>Lignes</span>
         <div class="seg" id="lines">
           <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button>
@@ -774,7 +784,7 @@ const DEF = { keys:['C','F','G','Bb'], src:'ench', type:'iivi', deg:{}, tog:'1',
 let S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('ctm-grilles') || '{}'));
 if (S.slb && !S.bv) S.bv = 'sl'; delete S.slb;   // ancien interrupteur Slash
 const VUE = new URLSearchParams(location.search).has('vue');
-const APPV = '1.09';   // numéro de version : +0.01 à chaque mise en ligne
+const APPV = '1.10';   // numéro de version : +0.01 à chaque mise en ligne
 { const d = new Date(document.lastModified); setTimeout(() => { const v = document.getElementById('ver'); const a = document.getElementById('appv'); if (a) a.textContent = 'v' + APPV;
     if (v) v.textContent = 'Version ' + APPV + (isNaN(d) ? '' : ' · ' + d.toLocaleString('fr-CA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })); }); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1386,7 +1396,33 @@ function textOf() {
 function seg(id, key, cb) {
   const el = document.getElementById(id);
   el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(S[key])));
+  if (['form', 'lines', 'bars', 'cpb'].includes(id)) fPaint();
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(); paint(); cb ? cb() : generate(); };
+}
+/* boîte Forme compacte : la forme dans une petite fenêtre ; les nombres en − chiffre + (les boutons d'origine restent, cachés, et font le travail) */
+function fPaint() {
+  const b = document.querySelector('#form button.on'); document.getElementById('fpickT').textContent = b ? b.querySelector('b').textContent : '';
+  ['lines', 'bars', 'cpb'].forEach(id => { const sg = document.getElementById(id), st = sg.previousElementSibling; if (!st || !st.classList.contains('fstep')) return;
+    const bs = [...sg.querySelectorAll('button')], i = bs.findIndex(x => x.classList.contains('on')), inp = st.querySelector('input');
+    if (document.activeElement !== inp) inp.value = i >= 0 ? bs[i].textContent.trim() : '';
+    st.querySelector('[data-fd="-1"]').disabled = i <= 0; st.querySelector('[data-fd="1"]').disabled = i >= bs.length - 1; });
+}
+function fInit() {
+  ['lines', 'bars', 'cpb'].forEach(id => { const sg = document.getElementById(id); sg.classList.add('fhid');
+    const st = document.createElement('span'); st.className = 'fstep'; st.innerHTML = '<button data-fd="-1" title="Moins">−</button><input inputmode="numeric" title="Tape le chiffre puis Entrée (ou ↑ ↓)"><button data-fd="1" title="Plus">+</button>';
+    sg.parentNode.insertBefore(st, sg); const inp = st.querySelector('input'), bs = () => [...sg.querySelectorAll('button')];
+    const go = d => { const a = bs(), i = a.findIndex(x => x.classList.contains('on')), j = Math.max(0, Math.min(a.length - 1, (i < 0 ? 0 : i) + d)); if (j !== i) a[j].click(); };
+    st.addEventListener('click', e => { const b = e.target.closest('[data-fd]'); if (b) { e.stopPropagation(); go(+b.dataset.fd); } });
+    const pick = () => { const v = inp.value.trim().toLowerCase(), a = bs(); let b = a.find(x => x.textContent.trim().toLowerCase() === v);
+      if (!b && /^\d+$/.test(v)) { const n = +v; b = a.filter(x => /^\d+$/.test(x.textContent.trim())).sort((x, y) => Math.abs(+x.textContent - n) - Math.abs(+y.textContent - n))[0]; }   // le plus proche des choix
+      if (b && !b.classList.contains('on')) b.click(); else fPaint(); };
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); pick(); inp.blur(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); go(e.key === 'ArrowUp' ? 1 : -1); } else if (e.key === 'Escape') { inp.blur(); } });
+    inp.addEventListener('blur', () => fPaint()); inp.addEventListener('focus', () => inp.select());
+  });
+  const fp = document.getElementById('fpop'), pk = document.getElementById('fpick');
+  pk.addEventListener('click', e => { e.stopPropagation(); if (fp.classList.toggle('open')) { const r = pk.getBoundingClientRect(); fp.style.left = Math.min(r.left, innerWidth - 310) + 'px'; fp.style.top = Math.max(8, r.top - fp.offsetHeight - 6) + 'px'; } });
+  document.addEventListener('pointerdown', e => { if (fp.classList.contains('open') && !fp.contains(e.target) && !pk.contains(e.target)) fp.classList.remove('open'); }, true);
+  document.getElementById('form').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== 'perso') setTimeout(() => fp.classList.remove('open'), 0); else setTimeout(() => { const r = pk.getBoundingClientRect(); fp.style.top = Math.max(8, r.top - fp.offsetHeight - 6) + 'px'; }, 0); });
 }
 function paint() {
   const W = '(100% - 6px) / 7', kb = document.getElementById('keys');
@@ -1755,7 +1791,7 @@ if (VUE) {
     else if (m.t === 'undo') act.back();
     else if (m.t === 'vdark') { S.vdark = m.v; save(); paint(); render(); }
   };
-  paint();
+  fInit(); paint();
   let kept = null; try { kept = JSON.parse(localStorage.getItem('ctm-grilles-cur') || 'null'); } catch (e) {}
   if (kept && (kept.parts || kept.gl)) { cur = kept; render(); } else generate();
 }
